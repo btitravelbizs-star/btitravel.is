@@ -1,4 +1,49 @@
+# =====================
+# WordPress
+# =====================
+
+# WordPress core — never edit these, don't track them
+app/public/wp-admin/
+app/public/wp-includes/
+app/public/wp-*.php
+app/public/xmlrpc.php
+app/public/index.php
+app/public/license.txt
+app/public/readme.html
+
+# WordPress config — contains DB credentials
+app/public/wp-config.php
+
+# WordPress uploads — media files, large and environment-specific
+app/public/wp-content/uploads/
+
+# Default themes — only track your custom theme
+app/public/wp-content/themes/twentytwentythree/
+app/public/wp-content/themes/twentytwentyfour/
+app/public/wp-content/themes/twentytwentyfive/
+
+# WordPress default plugin placeholder
+app/public/wp-content/plugins/index.php
+app/public/wp-content/index.php
+
+# Local WP debug file
+app/public/local-xdebuginfo.php
+
+# =====================
+# Local WP (server config & logs)
+# =====================
+conf/
+logs/
+
+# =====================
+# macOS
+# =====================
+.DS_Store
+**/.DS_Store
+
+# =====================
 # Logs
+# =====================
 logs
 *.log
 npm-debug.log*
