@@ -14,6 +14,9 @@ app/public/readme.html
 # WordPress config — contains DB credentials
 app/public/wp-config.php
 
+# MCP config — contains API tokens
+app/public/.mcp.json
+
 # WordPress uploads — media files, large and environment-specific
 app/public/wp-content/uploads/
 
@@ -85,6 +88,9 @@ build/Release
 # Dependency directories
 node_modules/
 jspm_packages/
+
+# Theme build dependencies
+app/public/wp-content/themes/bti-travel-theme/node_modules/
 
 # Snowpack dependency directory (https://snowpack.dev/)
 web_modules/
