@@ -1,0 +1,77 @@
+// ============================================================
+// _bootstrap-build.scss
+// Bootstrap 5 — dark Iceland theme configuration
+// ============================================================
+
+$primary:   #228257;
+$secondary: #7A8BA8;
+$success:   #2D7A4F;
+$danger:    #C0392B;
+$warning:   #C9A870;
+$info:      #4A89C8;
+$light:     #1A2235;
+$dark:      #0B0E16;
+
+$font-family-sans-serif: 'Inter', system-ui, -apple-system, sans-serif;
+$headings-font-family:   'Trip Sans', sans-serif;
+$headings-font-weight:   700;
+$headings-line-height:   1.1;
+$font-size-base:         1rem;
+$line-height-base:       1.65;
+
+$link-color:             #C9A870;
+$link-decoration:        none;
+$link-hover-decoration:  none;
+
+$body-bg:    #0B0E16;
+$body-color: #161B19;
+
+$border-radius:      0.4rem;
+$border-radius-sm:   0.25rem;
+$border-radius-lg:   0.75rem;
+$border-radius-xl:   1.25rem;
+$border-radius-pill: 9999px;
+
+$enable-shadows:          true;
+$box-shadow:              0 2px 16px rgba(0, 0, 0, 0.4);
+$box-shadow-lg:           0 8px 40px rgba(0, 0, 0, 0.6);
+
+$navbar-dark-color:               rgba(255,255,255,0.85);
+$navbar-dark-hover-color:         #C9A870;
+$navbar-dark-active-color:        #C9A870;
+$navbar-dark-toggler-border-color: rgba(255,255,255,0.2);
+
+$card-bg:            #131820;
+$card-border-color:  rgba(255,255,255,0.08);
+$card-border-radius: 0.75rem;
+$card-color:         #EDE9E0;
+
+$btn-padding-y:          0.7rem;
+$btn-padding-x:          1.75rem;
+$btn-border-radius:      9999px;
+$btn-font-family:        'Inter', system-ui, sans-serif;
+$btn-font-weight:        600;
+$btn-font-size:          0.875rem;
+$btn-letter-spacing:     0.04em;
+
+$input-bg:                #1A2235;
+$input-border-color:      rgba(255,255,255,0.12);
+$input-color:             #EDE9E0;
+$input-placeholder-color: #7A8BA8;
+$input-border-radius:     0.4rem;
+$input-focus-border-color: #C9A870;
+$input-focus-box-shadow:  0 0 0 0.2rem rgba(201, 168, 112, 0.2);
+
+$form-label-color:        rgba(255,255,255,0.7);
+$form-label-font-weight:  500;
+$form-label-font-size:    0.75rem;
+
+$spacer: 1rem;
+$enable-negative-margins: true;
+$transition-base: all 0.25s ease;
+
+$container-max-widths: (
+  sm: 540px, md: 720px, lg: 960px, xl: 1140px, xxl: 1280px
+);
+
+@import 'bootstrap/scss/bootstrap';

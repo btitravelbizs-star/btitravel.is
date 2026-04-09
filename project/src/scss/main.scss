@@ -1,0 +1,20 @@
+// ============================================================
+// main.scss
+// Entry point — loads every partial in dependency order.
+// Uses @use (Sass Modules), never @import.
+// ============================================================
+
+// 1. Design tokens + mixins (no side-effects, no CSS output)
+@use 'variables';
+
+// 2. Global reset & base element styles
+@use 'base';
+
+// 3. Layout primitives (container, grid, header, hero, footer)
+@use 'layout';
+
+// 4. Reusable UI components (buttons, cards, forms, …)
+@use 'components';
+
+// 5. Single-purpose utility classes (last, so they win specificity)
+@use 'utilities';

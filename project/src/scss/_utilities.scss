@@ -1,0 +1,185 @@
+// ============================================================
+// _utilities.scss
+// Single-purpose helper classes
+// ============================================================
+@use 'variables' as *;
+
+// ------------------------------------------------------------
+// Display
+// ------------------------------------------------------------
+.d-flex  { display: flex; }
+.d-grid  { display: grid; }
+.d-block { display: block; }
+.d-none  { display: none; }
+
+@include bp-md {
+    .d-md-flex  { display: flex; }
+    .d-md-none  { display: none; }
+    .d-md-block { display: block; }
+}
+
+// ------------------------------------------------------------
+// Flex helpers
+// ------------------------------------------------------------
+.flex-center   { @include flex-center; }
+.flex-between  { display: flex; align-items: center; justify-content: space-between; }
+.flex-wrap     { flex-wrap: wrap; }
+.flex-col      { flex-direction: column; }
+.align-center  { align-items: center; }
+.justify-center{ justify-content: center; }
+
+// Gap scale
+.gap-xs { gap: $spacing-xs; }
+.gap-sm { gap: $spacing-sm; }
+.gap-md { gap: $spacing-md; }
+.gap-lg { gap: $spacing-lg; }
+
+// ------------------------------------------------------------
+// Text alignment
+// ------------------------------------------------------------
+.text-center { text-align: center; }
+.text-left   { text-align: left; }
+.text-right  { text-align: right; }
+
+// ------------------------------------------------------------
+// Text colors
+// ------------------------------------------------------------
+.text-primary { color: $color-primary; }
+.text-accent  { color: $color-accent; }
+.text-muted   { color: $color-muted; }
+.text-white   { color: $color-white; }
+.text-dark    { color: $color-dark; }
+
+// ------------------------------------------------------------
+// Font weight
+// ------------------------------------------------------------
+.fw-normal  { font-weight: $font-weight-normal; }
+.fw-medium  { font-weight: $font-weight-medium; }
+.fw-semibold{ font-weight: $font-weight-semibold; }
+.fw-bold    { font-weight: $font-weight-bold; }
+
+// ------------------------------------------------------------
+// Font size
+// ------------------------------------------------------------
+.fs-sm  { font-size: $font-size-sm; }
+.fs-md  { font-size: $font-size-md; }
+.fs-lg  { font-size: $font-size-lg; }
+.fs-xl  { font-size: $font-size-xl; }
+
+// ------------------------------------------------------------
+// Margin helpers
+// ------------------------------------------------------------
+.mt-xs { margin-top: $spacing-xs; }
+.mt-sm { margin-top: $spacing-sm; }
+.mt-md { margin-top: $spacing-md; }
+.mt-lg { margin-top: $spacing-lg; }
+.mt-xl { margin-top: $spacing-xl; }
+.mt-0  { margin-top: 0; }
+
+.mb-xs { margin-bottom: $spacing-xs; }
+.mb-sm { margin-bottom: $spacing-sm; }
+.mb-md { margin-bottom: $spacing-md; }
+.mb-lg { margin-bottom: $spacing-lg; }
+.mb-xl { margin-bottom: $spacing-xl; }
+.mb-0  { margin-bottom: 0; }
+
+.mx-auto { margin-inline: auto; }
+
+// ------------------------------------------------------------
+// Padding helpers
+// ------------------------------------------------------------
+.p-sm  { padding: $spacing-sm; }
+.p-md  { padding: $spacing-md; }
+.p-lg  { padding: $spacing-lg; }
+
+.px-sm { padding-inline: $spacing-sm; }
+.px-md { padding-inline: $spacing-md; }
+.py-sm { padding-block: $spacing-sm; }
+.py-md { padding-block: $spacing-md; }
+.py-lg { padding-block: $spacing-lg; }
+.py-xl { padding-block: $spacing-xl; }
+
+// ------------------------------------------------------------
+// Width
+// ------------------------------------------------------------
+.w-full  { width: 100%; }
+.w-auto  { width: auto; }
+.max-w-sm  { max-width: 480px; }
+.max-w-md  { max-width: 640px; }
+.max-w-lg  { max-width: 960px; }
+
+// ------------------------------------------------------------
+// Border radius
+// ------------------------------------------------------------
+.rounded    { border-radius: $radius; }
+.rounded-lg { border-radius: $radius-lg; }
+.rounded-full{ border-radius: $radius-full; }
+
+// ------------------------------------------------------------
+// Background
+// ------------------------------------------------------------
+.bg-light   { background-color: $color-light; }
+.bg-white   { background-color: $color-white; }
+.bg-dark    { background-color: $color-dark; }
+.bg-primary { background-color: $color-primary; }
+
+// ------------------------------------------------------------
+// Shadows
+// ------------------------------------------------------------
+.shadow    { box-shadow: $shadow; }
+.shadow-lg { box-shadow: $shadow-lg; }
+.shadow-none { box-shadow: none; }
+
+// ------------------------------------------------------------
+// Overflow
+// ------------------------------------------------------------
+.overflow-hidden { overflow: hidden; }
+
+// ------------------------------------------------------------
+// Position
+// ------------------------------------------------------------
+.relative { position: relative; }
+.absolute { position: absolute; }
+
+// ------------------------------------------------------------
+// Aspect ratios
+// ------------------------------------------------------------
+.aspect-square { aspect-ratio: 1; }
+.aspect-video  { aspect-ratio: 16 / 9; }
+.aspect-card   { aspect-ratio: 4 / 3; }
+
+// ------------------------------------------------------------
+// Object fit
+// ------------------------------------------------------------
+.object-cover   { object-fit: cover; }
+.object-contain { object-fit: contain; }
+
+// ------------------------------------------------------------
+// Cursor
+// ------------------------------------------------------------
+.cursor-pointer { cursor: pointer; }
+
+// ------------------------------------------------------------
+// Opacity
+// ------------------------------------------------------------
+.opacity-50 { opacity: 0.5; }
+.opacity-75 { opacity: 0.75; }
+
+// ------------------------------------------------------------
+// Transition
+// ------------------------------------------------------------
+.transition { transition: all $transition; }
+
+// ------------------------------------------------------------
+// Reveal animation (set by JS IntersectionObserver)
+// ------------------------------------------------------------
+.js-reveal {
+    opacity: 0;
+    transform: translateY(24px);
+    transition: opacity 0.55s ease, transform 0.55s ease;
+
+    &.is-visible {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}

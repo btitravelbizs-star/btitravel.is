@@ -1,0 +1,26 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(npm install:*)",
+      "Bash(npm run:*)",
+      "Bash(node_modules/.bin/sass --version)",
+      "WebFetch(domain:www.figma.com)",
+      "WebFetch(domain:s3-alpha.figma.com)",
+      "Bash(curl -s \"https://s3-alpha.figma.com/thumbnails/ffac48cf-1135-4526-867c-1eda3087c073?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Credential=AKIAQ4GOSFWC3LO4T7JF%2F20260322%2Fus-west-2%2Fs3%2Faws4_request&X-Amz-Date=20260322T120000Z&X-Amz-Expires=604800&X-Amz-SignedHeaders=host&X-Amz-Signature=f275761d1cdbe0a81de6281718bf7b82645b4c234b03c07dc024917c80665258\" -o /tmp/bti-figma-thumb.png)",
+      "Bash(curl -s \"https://s3-alpha.figma.com/thumbnails/820b0e7d-a369-4c20-b172-85efa78cea8e?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Credential=AKIAQ4GOSFWC3LO4T7JF%2F20260322%2Fus-west-2%2Fs3%2Faws4_request&X-Amz-Date=20260322T120000Z&X-Amz-Expires=604800&X-Amz-SignedHeaders=host&X-Amz-Signature=1dbc7be6a292113031bfaa9101dcd24098b6616de5f0cc1442c2f3e5c6544b3d\" -o /tmp/jay-figma-thumb.png)",
+      "WebFetch(domain:swiperjs.com)",
+      "WebFetch(domain:bokun.dev)",
+      "WebFetch(domain:api-docs.bokun.dev)",
+      "WebFetch(domain:docs.bokun.io)",
+      "WebFetch(domain:github.com)",
+      "WebSearch",
+      "WebFetch(domain:api-docs.bokun.io)",
+      "WebFetch(domain:www.bokun.io)",
+      "Bash(find '/Users/jaydoliente/Local Sites/btitravel/app/public' -iname *.mp4 -o -iname *.webm -o -iname *.mov)",
+      "WebFetch(domain:embed.figma.com)",
+      "WebFetch(domain:www.tripadvisor.com)",
+      "Bash(wp db:*)",
+      "Bash('/Users/jaydoliente/Library/Application Support/Local/lightning-services/mysql-8.0.35+4/bin/darwin-arm64/bin/mysql' -u root -proot -S '/Users/jaydoliente/Library/Application Support/Local/run/BKe1XRiTD/mysql/mysqld.sock' local -e ':*)"
+    ]
+  }
+}

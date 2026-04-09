@@ -1,0 +1,315 @@
+@use '../variables' as *;
+
+.hero-slide__video {
+    background: radial-gradient(69.35% 69.35% at 50% 30.65%, rgba(255, 255, 255, 0.00) 0%, rgba(0, 0, 0, 0.70) 100%);
+}
+
+// ============================================================
+// PUFFIN SECTION — YOUR JOURNEY / OUR EXPERTISE
+// Matches Figma node 1744:19787
+// ============================================================
+.puffin-section {
+    background: #fff;
+    padding-block: clamp(3rem, 7vw, 7.5rem); // Figma: 120px top/bottom
+    overflow-x: hidden;
+
+    // ── ① Action row ──────────────────────────────────────────
+    &__action {
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+        gap: 2rem;
+        flex-wrap: wrap;
+        padding-inline: clamp(1.5rem, 7vw, 7.5rem); // Figma: 120px sides
+        margin-bottom: clamp(2rem, 6vw, 7.5rem);     // Figma: 120px gap between rows
+    }
+
+    &__headline {
+        font-family: $font-display;
+        font-size: clamp(2rem, 6vw, 5rem); // Figma: 80px
+        font-weight: 900;
+        line-height: 0.9;                  // Figma: lineH=72 on 80px = 0.9
+        color: $color-primary;
+        text-transform: uppercase;
+        margin: 0;
+    }
+
+    &__cta {
+        display: flex;
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 1rem;
+        text-decoration: none;
+        flex-shrink: 0;
+    }
+
+    &__cta-icon {
+        width: 72px;
+        height: 72px;
+        background: #F4F4F4;              // Figma: #F4F4F4
+        border-radius: 999px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+        transition: background $transition, transform $transition;
+
+        .puffin-section__cta:hover & {
+            background: $color-surface-2;
+            transform: translateX(6px);
+        }
+    }
+
+    &__cta-text {
+        display: flex;
+        flex-direction: column;
+        gap: 0;
+    }
+
+    &__cta-read {
+        display: block;
+        font-family: $font-body;
+        font-size: 1.25rem;               // Figma: 20px
+        font-weight: 400;
+        line-height: 1.2;
+        color: $color-primary;
+    }
+
+    &__cta-about {
+        display: block;
+        font-family: $font-body;
+        font-size: 1.75rem;               // Figma: 28px
+        font-weight: 700;
+        line-height: 1.2;
+        color: $color-primary;
+    }
+
+    // ── ② Slide Gallery (full-bleed) ──────────────────────────
+    &__gallery {
+        margin-bottom: clamp(2rem, 6vw, 7.5rem); // Figma: 120px gap between rows
+    }
+
+    // Scrollable strip — Featured + slide images all scroll together
+    &__slides {
+        display: flex;
+        align-items: center;
+        gap: 1.5rem;                       // Figma: 24px
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+        scrollbar-width: none;
+        cursor: grab;
+        // Indent start so Featured aligns with action row text
+        padding-inline-start: clamp(1.5rem, 7vw, 7.5rem);
+        // Right padding so last slide has breathing room
+        padding-inline-end: clamp(1.5rem, 7vw, 7.5rem);
+
+        &::-webkit-scrollbar { display: none; }
+        &:active { cursor: grabbing; }
+    }
+
+    // Featured card — Figma: 828×416, radius=32
+    &__featured {
+        position: relative;
+        flex-shrink: 0;
+        width: clamp(260px, 43vw, 828px);
+        height: clamp(200px, 21vw, 416px);
+        border-radius: clamp(16px, 2vw, 32px);
+        overflow: hidden;
+    }
+
+    &__featured-img {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        display: block;
+    }
+
+    // Ellipse gradient — Figma: bottom-left radial, semi-transparent dark
+    &__featured-ellipse {
+        position: absolute;
+        bottom: -10%;
+        left: -8%;
+        width: 70%;
+        height: 95%;
+        border-radius: 50%;
+        background: radial-gradient(ellipse at center, rgba(0,0,0,.55) 0%, rgba(0,0,0,0) 70%);
+        pointer-events: none;
+    }
+
+    &__featured-body {
+        position: absolute;
+        inset: 0;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        padding: clamp(1.25rem, 3vw, 3rem); // Figma: 48px
+    }
+
+    &__featured-top {
+        display: flex;
+        flex-direction: column;
+        gap: 0.5rem;
+    }
+
+    &__avatars {
+        display: flex;
+        flex-direction: row;
+    }
+
+    &__avatar {
+        width: 32px;
+        height: 32px;
+        border-radius: 50%;
+        border: 2px solid #fff;
+        object-fit: cover;
+        margin-left: -8px;
+
+        &:first-child { margin-left: 0; }
+    }
+
+    &__rating {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+
+    &__rating-score {
+        font-family: $font-body;
+        font-size: 1rem;
+        font-weight: 400;
+        color: #fff;
+        line-height: 1.5;
+    }
+
+    &__stars {
+        display: flex;
+        align-items: center;
+        gap: 2px;
+
+        img {
+            // Star colour from Figma: #FFDD00
+            filter: brightness(0) saturate(100%) invert(90%) sepia(80%) saturate(900%) hue-rotate(5deg) brightness(108%);
+        }
+    }
+
+    &__featured-title {
+        font-family: $font-display;
+        font-size: clamp(1.5rem, 4vw, 3.75rem); // Figma: 60px, lineH=60
+        font-weight: 900;
+        line-height: 1;
+        color: #fff;
+        margin: 0;
+    }
+
+    // Slide images — Figma: 520×416, radius=32
+    &__slide {
+        flex-shrink: 0;
+        width: clamp(180px, 27vw, 520px);
+        height: clamp(200px, 21vw, 416px);
+        border-radius: clamp(16px, 2vw, 32px);
+        overflow: hidden;
+    }
+
+    &__slide-img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        display: block;
+    }
+
+    // ── ③ Bottom row ──────────────────────────────────────────
+    &__bottom {
+        display: flex;
+        flex-direction: column;
+        gap: 2.5rem;
+        align-items: flex-start;
+        padding-inline: clamp(1.5rem, 7vw, 7.5rem); // Figma: 120px sides
+
+        @include bp-md {
+            flex-direction: row;
+            align-items: center;
+            gap: clamp(3rem, 6vw, 7.5rem); // Figma: 120px gap
+        }
+    }
+
+    &__desc-group {
+        display: flex;
+        flex-direction: column;
+        gap: 1.25rem;
+        flex: 1;
+        max-width: 58rem; // ~923px
+    }
+
+    &__desc {
+        font-family: $font-body;
+        font-size: clamp(1rem, 1.5vw, 1.5rem); // Figma: 24px, lineH=28.8
+        font-weight: 400;
+        line-height: 1.2;
+        color: $color-primary;
+        margin: 0;
+    }
+
+    // Tripadvisor badge (Frame 147) — logo + info side by side
+    &__ta {
+        display: flex;
+        align-items: center;
+        gap: 3rem;                   // Figma: 48px
+        flex-shrink: 0;
+    }
+
+    &__ta-logo {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 0.75rem;
+        flex-shrink: 0;
+    }
+
+    &__ta-years {
+        font-family: $font-display;
+        font-size: 2rem;             // Figma: 32px
+        font-weight: 900;
+        color: #014722;              // Figma: rgba(1,71,34)
+        line-height: 1;
+        text-align: center;
+    }
+
+    &__ta-info {
+        display: flex;
+        flex-direction: column;
+        gap: 1.5rem;                 // Figma: 24px
+    }
+
+    &__ta-title {
+        font-family: $font-display;
+        font-size: clamp(1.75rem, 3vw, 3.125rem); // Figma: 50px
+        font-weight: 900;
+        line-height: 1;
+        color: #034C21;              // Figma: rgba(3,76,33)
+        margin: 0;
+    }
+
+    &__ta-visit {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+        background: #F1F1F1;         // Figma: rgba(241,241,241)
+        padding: 0.5rem 1rem;        // Figma: 8px 16px
+        border-radius: 6px;
+        text-decoration: none;
+        font-family: $font-body;
+        font-size: 0.75rem;          // Figma: 12px
+        font-weight: 700;
+        color: $color-primary;
+        letter-spacing: 0.04em;
+        align-self: flex-start;
+        white-space: nowrap;
+        transition: background $transition;
+
+        img { display: block; }
+
+        &:hover { background: $color-surface-2; }
+    }
+}

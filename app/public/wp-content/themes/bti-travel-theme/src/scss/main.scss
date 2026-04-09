@@ -1,0 +1,21 @@
+// ============================================================
+// main.scss
+// Entry point — @use only, no @import.
+//
+// Bootstrap is compiled inside _bootstrap-build.scss, which
+// is intentionally isolated because Bootstrap 5 requires
+// @import for variable overrides (not yet on Sass Modules).
+// ============================================================
+
+// 1. Self-hosted fonts (must be first so Bootstrap picks up font names)
+@use 'fonts';
+
+// 3. Bootstrap (full build with our variable overrides)
+@use 'bootstrap-build';
+
+// 4. Bootstrap Icons
+@use 'bi';
+
+// 5. Theme-specific styles extending Bootstrap
+@use 'theme';
+@use 'pages';

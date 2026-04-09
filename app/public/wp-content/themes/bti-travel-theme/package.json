@@ -1,0 +1,27 @@
+{
+  "name": "bti-travel-theme",
+  "version": "1.0.0",
+  "description": "BTI Travel WordPress theme – Bootstrap 5 + SCSS + vanilla JS build pipeline",
+  "private": true,
+  "scripts": {
+    "sass:build": "sass --load-path=node_modules --quiet-deps --silence-deprecation=import src/scss/main.scss dist/css/main.min.css --style=compressed --no-source-map",
+    "sass:watch": "sass --load-path=node_modules --quiet-deps --silence-deprecation=import src/scss/main.scss dist/css/main.min.css --style=compressed --watch",
+    "js:build": "terser src/js/main.js -o dist/js/main.min.js --compress --mangle",
+    "js:watch": "chokidar 'src/js/**/*.js' -c 'npm run js:build'",
+    "bootstrap:js": "cp node_modules/bootstrap/dist/js/bootstrap.bundle.min.js dist/js/bootstrap.bundle.min.js",
+    "bootstrap:icons-fonts": "cp node_modules/bootstrap-icons/font/fonts/* dist/css/fonts/",
+    "build": "npm run sass:build && npm run js:build && npm run bootstrap:js && npm run bootstrap:icons-fonts",
+    "bs": "browser-sync start --proxy 'localhost:10004' --files 'dist/css/*.css,dist/js/main.min.js,**/*.php' --no-notify --open",
+    "dev": "npm-run-all --parallel sass:watch js:watch bs"
+  },
+  "devDependencies": {
+    "@fontsource-variable/inter": "^5.2.8",
+    "bootstrap": "^5.3.0",
+    "bootstrap-icons": "^1.13.1",
+    "browser-sync": "^3.0.0",
+    "chokidar-cli": "^3.0.0",
+    "npm-run-all": "^4.1.5",
+    "sass": "^1.77.0",
+    "terser": "^5.31.0"
+  }
+}

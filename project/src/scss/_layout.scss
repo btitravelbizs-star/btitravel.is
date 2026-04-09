@@ -1,0 +1,374 @@
+// ============================================================
+// _layout.scss
+// Container, grid, site header, hero, sections, footer
+// ============================================================
+@use 'variables' as *;
+
+// ------------------------------------------------------------
+// Container
+// ------------------------------------------------------------
+.container {
+    width: 100%;
+    max-width: $container-max;
+    margin-inline: auto;
+    padding-inline: $spacing-md;
+}
+
+// ------------------------------------------------------------
+// Section wrapper
+// ------------------------------------------------------------
+.section {
+    padding-block: $spacing-2xl;
+
+    &--light { background-color: $color-light; }
+
+    &--dark {
+        background-color: $color-dark;
+        color: rgba($color-white, 0.85);
+
+        h2, h3, h4 { color: $color-white; }
+    }
+
+    &__header {
+        text-align: center;
+        margin-bottom: $spacing-xl;
+
+        p {
+            color: $color-muted;
+            font-size: $font-size-md;
+            max-width: 640px;
+            margin-inline: auto;
+        }
+    }
+}
+
+// ------------------------------------------------------------
+// Grid system
+// ------------------------------------------------------------
+.grid {
+    display: grid;
+    gap: $spacing-lg;
+
+    &--2 { grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); }
+    &--3 { grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); }
+    &--4 { grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); }
+
+    @include bp-lg {
+        &--2-fixed { grid-template-columns: repeat(2, 1fr); }
+        &--3-fixed { grid-template-columns: repeat(3, 1fr); }
+        &--4-fixed { grid-template-columns: repeat(4, 1fr); }
+    }
+}
+
+// ------------------------------------------------------------
+// Site header
+// ------------------------------------------------------------
+.site-header {
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    background-color: $color-white;
+    box-shadow: 0 1px 8px rgba(0, 0, 0, 0.08);
+    height: $nav-height;
+
+    .header-inner {
+        @include flex-center;
+        justify-content: space-between;
+        height: 100%;
+        padding-inline: $spacing-md;
+        max-width: $container-max;
+        margin-inline: auto;
+    }
+}
+
+// Logo
+.site-logo {
+    font-family: $font-heading;
+    font-size: $font-size-xl;
+    font-weight: $font-weight-bold;
+    color: $color-primary;
+    transition: opacity $transition;
+
+    span { color: $color-accent; }
+
+    &:hover {
+        color: $color-primary;
+        opacity: 0.85;
+    }
+}
+
+// Primary nav
+.site-nav {
+    ul {
+        @include flex-center($gap: $spacing-lg);
+    }
+
+    a {
+        color: $color-dark;
+        font-weight: $font-weight-medium;
+        font-size: $font-size-sm;
+        padding-bottom: 2px;
+        border-bottom: 2px solid transparent;
+        transition: color $transition, border-color $transition;
+
+        &:hover,
+        &.active {
+            color: $color-primary;
+            border-bottom-color: $color-primary;
+        }
+    }
+
+    // Mobile: hidden by default, toggled via JS
+    @media (max-width: #{$bp-md - 1px}) {
+        position: absolute;
+        top: $nav-height;
+        left: 0;
+        right: 0;
+        background-color: $color-white;
+        box-shadow: $shadow;
+        padding: $spacing-sm $spacing-md $spacing-lg;
+        display: none;
+
+        &.is-open { display: block; }
+
+        ul {
+            flex-direction: column;
+            align-items: flex-start;
+            gap: $spacing-sm;
+        }
+    }
+}
+
+// Hamburger toggle
+.menu-toggle {
+    @include flex-center;
+    flex-direction: column;
+    gap: 5px;
+    padding: $spacing-xs;
+
+    span {
+        display: block;
+        width: 24px;
+        height: 2px;
+        background-color: $color-dark;
+        transition: transform $transition, opacity $transition;
+    }
+
+    &[aria-expanded='true'] {
+        span:nth-child(1) { transform: translateY(7px) rotate(45deg); }
+        span:nth-child(2) { opacity: 0; }
+        span:nth-child(3) { transform: translateY(-7px) rotate(-45deg); }
+    }
+
+    @include bp-md { display: none; }
+}
+
+// ------------------------------------------------------------
+// Hero section
+// ------------------------------------------------------------
+.hero {
+    position: relative;
+    min-height: calc(100vh - #{$nav-height});
+    @include flex-center;
+    background: linear-gradient(
+        135deg,
+        $color-primary-dark 0%,
+        $color-primary 60%,
+        #0088cc 100%
+    );
+    overflow: hidden;
+
+    &__bg {
+        @include cover;
+        background: url('../images/hero-bg.jpg') center / cover no-repeat;
+        opacity: 0.3;
+    }
+
+    &__content {
+        position: relative;
+        z-index: 1;
+        color: $color-white;
+        max-width: 720px;
+        padding-block: $spacing-lg;
+    }
+
+    &__eyebrow {
+        display: inline-block;
+        background: rgba($color-white, 0.15);
+        border: 1px solid rgba($color-white, 0.3);
+        color: $color-white;
+        padding: 0.3rem 1rem;
+        border-radius: $radius-full;
+        font-size: $font-size-xs;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        margin-bottom: $spacing-md;
+    }
+
+    h1 {
+        color: $color-white;
+        margin-bottom: $spacing-sm;
+        text-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
+    }
+
+    p {
+        font-size: $font-size-md;
+        opacity: 0.9;
+        max-width: 540px;
+        margin-bottom: $spacing-lg;
+    }
+
+    &__actions {
+        display: flex;
+        gap: $spacing-sm;
+        flex-wrap: wrap;
+    }
+
+    // Search bar
+    &__search {
+        margin-top: $spacing-xl;
+        background: $color-white;
+        border-radius: $radius-lg;
+        padding: $spacing-md;
+        display: flex;
+        gap: $spacing-sm;
+        flex-wrap: wrap;
+        box-shadow: $shadow-lg;
+
+        label {
+            display: block;
+            font-size: $font-size-xs;
+            color: $color-muted;
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+            margin-bottom: 0.25rem;
+        }
+
+        input,
+        select {
+            width: 100%;
+            border: 1px solid $color-border;
+            border-radius: $radius;
+            padding: 0.6rem 0.85rem;
+            color: $color-text;
+            transition: border-color $transition;
+
+            &:focus {
+                outline: none;
+                border-color: $color-primary;
+                box-shadow: 0 0 0 3px rgba($color-primary, 0.12);
+            }
+        }
+
+        &-field { flex: 1 1 180px; }
+
+        .btn { align-self: flex-end; white-space: nowrap; }
+    }
+}
+
+// ------------------------------------------------------------
+// Stats bar
+// ------------------------------------------------------------
+.stats {
+    background-color: $color-primary;
+    color: $color-white;
+    padding-block: $spacing-xl;
+
+    &__grid {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: $spacing-lg;
+        text-align: center;
+
+        @include bp-md {
+            grid-template-columns: repeat(4, 1fr);
+        }
+    }
+
+    &__number {
+        font-family: $font-heading;
+        font-size: clamp(2rem, 4vw, $font-size-3xl);
+        font-weight: $font-weight-bold;
+    }
+
+    &__label {
+        font-size: $font-size-sm;
+        opacity: 0.8;
+        margin-top: 0.25rem;
+    }
+}
+
+// ------------------------------------------------------------
+// Content + sidebar layout
+// ------------------------------------------------------------
+.content-sidebar {
+    display: grid;
+    gap: $spacing-xl;
+
+    @include bp-lg {
+        grid-template-columns: 1fr 320px;
+    }
+}
+
+// ------------------------------------------------------------
+// Site footer
+// ------------------------------------------------------------
+.site-footer {
+    background-color: $color-dark;
+    color: rgba($color-white, 0.7);
+
+    .footer-top {
+        padding-block: $spacing-2xl;
+        display: grid;
+        gap: $spacing-xl;
+        grid-template-columns: 1fr;
+
+        @include bp-md {
+            grid-template-columns: repeat(2, 1fr);
+        }
+
+        @include bp-lg {
+            grid-template-columns: 2fr 1fr 1fr 1fr;
+        }
+    }
+
+    .footer-brand {
+        .site-logo {
+            color: $color-white;
+            font-size: 1.75rem;
+            margin-bottom: $spacing-sm;
+            display: inline-block;
+        }
+
+        p { font-size: $font-size-sm; }
+    }
+
+    .footer-col {
+        h4 {
+            color: $color-white;
+            font-size: $font-size-base;
+            margin-bottom: $spacing-md;
+        }
+
+        li { margin-bottom: 0.6rem; }
+
+        a {
+            color: rgba($color-white, 0.6);
+            font-size: $font-size-sm;
+            transition: color $transition;
+
+            &:hover { color: $color-white; }
+        }
+    }
+
+    .footer-bottom {
+        border-top: 1px solid rgba($color-white, 0.1);
+        padding-block: $spacing-md;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: $spacing-sm;
+        font-size: $font-size-sm;
+    }
+}

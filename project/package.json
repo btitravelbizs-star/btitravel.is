@@ -1,0 +1,21 @@
+{
+  "name": "bti-travel",
+  "version": "1.0.0",
+  "description": "BTI Travel frontend – SCSS + vanilla JS build pipeline",
+  "private": true,
+  "scripts": {
+    "sass:build": "sass src/scss/main.scss dist/css/main.min.css --style=compressed --no-source-map",
+    "sass:watch": "sass src/scss/main.scss dist/css/main.min.css --style=compressed --watch",
+    "js:build": "terser src/js/main.js -o dist/js/main.min.js --compress --mangle",
+    "js:watch": "chokidar 'src/js/**/*.js' -c 'npm run js:build'",
+    "build": "npm run sass:build && npm run js:build",
+    "watch": "npm-run-all --parallel sass:watch js:watch",
+    "dev": "npm-run-all --parallel sass:watch js:watch"
+  },
+  "devDependencies": {
+    "chokidar-cli": "^3.0.0",
+    "npm-run-all": "^4.1.5",
+    "sass": "^1.77.0",
+    "terser": "^5.31.0"
+  }
+}

@@ -1,0 +1,67 @@
+// ============================================================
+// _variables.scss — Back to Iceland Travel — Light theme tokens
+// ============================================================
+
+// — Colors —
+$color-bg:          #FFFFFF;
+$color-surface:     #F5F6F8;
+$color-surface-2:   #E8ECF0;
+$color-primary:     #161B19;      // heading colour
+$color-accent:      #228257;      // brand green for CTAs
+$color-accent-dark: #1a6645;
+$color-accent-2:    #D97223;      // orange badge
+$color-white:       #FFFFFF;
+$color-off-white:   #F9FAFB;
+$color-text:        #161B19;
+$color-text-muted:  #6C757D;
+$color-border:      #DEE2E6;
+$color-overlay:     rgba(0, 0, 0, 0.50);
+
+// — Footer (stays dark) —
+$color-footer-bg:     #0B1522;
+$color-footer-text:   #7A8BA8;
+$color-footer-border: rgba(255, 255, 255, 0.08);
+
+// — Typography —
+$font-display: 'Trip Sans', sans-serif;
+$font-body:    'Inter', system-ui, sans-serif;
+
+// — Shadows —
+$shadow:    0 1px 8px rgba(0, 0, 0, 0.08);
+$shadow-md: 0 4px 20px rgba(0, 0, 0, 0.10);
+$shadow-lg: 0 8px 40px rgba(0, 0, 0, 0.14);
+
+// — Transitions —
+$transition:      0.25s ease;
+$transition-slow: 0.5s ease;
+
+// — Layout —
+$nav-height: 80px;
+
+// — Breakpoints —
+$bp-sm: 576px;
+$bp-md: 768px;
+$bp-lg: 1200px;
+
+// — Mixins —
+@mixin bp-sm { @media (min-width: #{$bp-sm}) { @content; } }
+@mixin bp-md { @media (min-width: #{$bp-md}) { @content; } }
+@mixin bp-lg { @media (min-width: #{$bp-lg}) { @content; } }
+
+@mixin sr-only {
+    position: absolute; width: 1px; height: 1px;
+    padding: 0; margin: -1px; overflow: hidden;
+    clip: rect(0,0,0,0); white-space: nowrap; border: 0;
+}
+
+@mixin flex-center($gap: null) {
+    display: flex; align-items: center; justify-content: center;
+    @if $gap { gap: $gap; }
+}
+
+@mixin cover { position: absolute; inset: 0; }
+
+@mixin hover-lift($y: -4px) {
+    transition: transform $transition, box-shadow $transition;
+    &:hover { transform: translateY(#{$y}); box-shadow: $shadow-lg; }
+}
