@@ -399,6 +399,343 @@ const initPuffinSlides = () => {
     }
 };
 
+// Review carousel — drag, dots, active sync
+const initReviewStrips = () => {
+    const track = document.getElementById('rev-track');
+    const dotsEl = document.getElementById('rev-dots');
+    if (!track) return;
+
+    const dots = dotsEl ? Array.from(dotsEl.querySelectorAll('.rev-dot')) : [];
+    const cards = Array.from(track.querySelectorAll('.rev-card'));
+
+    // ── Dot sync via IntersectionObserver ──────────────
+    // Cards include the index-0 empty spacer; dots start at index 1.
+    // Map dot[n] → card with data-index = n+1.
+    if (dots.length && 'IntersectionObserver' in window) {
+        const io = new IntersectionObserver((entries) => {
+            entries.forEach((entry) => {
+                if (entry.isIntersecting) {
+                    const cardIdx = parseInt(entry.target.dataset.index, 10);
+                    if (cardIdx === 0) return; // ignore spacer
+                    dots.forEach((d) => {
+                        d.classList.toggle('is-active', parseInt(d.dataset.index, 10) === cardIdx);
+                    });
+                }
+            });
+        }, { root: track, threshold: 0.6 });
+        cards.forEach((c) => io.observe(c));
+    }
+
+    // ── Dot click → scroll to card ──────────────────────
+    dots.forEach((dot) => {
+        dot.addEventListener('click', () => {
+            const targetIdx = dot.dataset.index;
+            const card = track.querySelector(`.rev-card[data-index="${targetIdx}"]`);
+            if (!card) return;
+            track.scrollTo({ left: card.offsetLeft - track.offsetLeft, behavior: 'smooth' });
+        });
+    });
+
+    // ── Mouse drag ──────────────────────────────────────
+    let isDragging = false;
+    let startX = 0;
+    let scrollLeft = 0;
+
+    track.addEventListener('mousedown', (e) => {
+        isDragging = true;
+        startX = e.pageX - track.offsetLeft;
+        scrollLeft = track.scrollLeft;
+        track.classList.add('is-grabbing');
+    });
+
+    window.addEventListener('mouseup', () => {
+        isDragging = false;
+        track.classList.remove('is-grabbing');
+    });
+
+    window.addEventListener('mousemove', (e) => {
+        if (!isDragging) return;
+        e.preventDefault();
+        const x = e.pageX - track.offsetLeft;
+        track.scrollLeft = scrollLeft - (x - startX);
+    });
+};
+
+// Gems of Iceland — lightbox gallery
+const initGemsGallery = () => {
+    const gallery   = document.querySelector('[data-gallery="gems"]');
+    const lightbox  = document.getElementById('gems-lightbox');
+    const backdrop  = document.getElementById('gems-lightbox-backdrop');
+    if (!gallery || !lightbox || !backdrop) return;
+
+    const images = window.gemsGalleryImages || [];
+    if (!images.length) return;
+
+    const imgEl          = lightbox.querySelector('.gems-lightbox__img');
+    const counterEl      = lightbox.querySelector('.gems-lightbox__counter');
+    const thumbsEl       = lightbox.querySelector('.gems-lightbox__thumbs');
+    const prevBtn        = lightbox.querySelector('.gems-lightbox__prev');
+    const nextBtn        = lightbox.querySelector('.gems-lightbox__next');
+    const closeBtn       = lightbox.querySelector('.gems-lightbox__close');
+    const thumbBtns      = lightbox.querySelectorAll('.gems-lightbox__thumb');
+
+    let current = 0;
+    let isOpen  = false;
+
+    const total = images.length;
+
+    const goTo = (index) => {
+        current = ((index % total) + total) % total;
+        const { src, alt } = images[current];
+
+        imgEl.classList.add('is-loading');
+        const tmp = new Image();
+        tmp.onload = () => {
+            imgEl.src = src;
+            imgEl.alt = alt;
+            imgEl.classList.remove('is-loading');
+        };
+        tmp.src = src;
+
+        counterEl.textContent = `${current + 1} / ${total}`;
+
+        // Sync active thumbnail
+        thumbBtns.forEach((btn, i) => btn.classList.toggle('is-active', i === current));
+
+        // Scroll active thumb into view
+        const activeThumb = thumbBtns[current];
+        if (activeThumb && thumbsEl) {
+            activeThumb.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'center' });
+        }
+    };
+
+    const open = (index) => {
+        isOpen = true;
+        lightbox.classList.add('is-open');
+        lightbox.setAttribute('aria-hidden', 'false');
+        backdrop.classList.add('is-open');
+        document.body.style.overflow = 'hidden';
+        goTo(index);
+        // Delay focus so transition doesn't conflict
+        requestAnimationFrame(() => closeBtn.focus());
+    };
+
+    const close = () => {
+        isOpen = false;
+        lightbox.classList.remove('is-open');
+        lightbox.setAttribute('aria-hidden', 'true');
+        backdrop.classList.remove('is-open');
+        document.body.style.overflow = '';
+    };
+
+    // Open from gallery grid
+    gallery.querySelectorAll('[data-lightbox="gems"]').forEach((item) => {
+        item.addEventListener('click', () => open(parseInt(item.dataset.index, 10) || 0));
+    });
+
+    prevBtn.addEventListener('click', () => goTo(current - 1));
+    nextBtn.addEventListener('click', () => goTo(current + 1));
+    closeBtn.addEventListener('click', close);
+    backdrop.addEventListener('click', close);
+
+    // Thumbnail strip
+    thumbBtns.forEach((btn, i) => btn.addEventListener('click', () => goTo(i)));
+
+    // Keyboard
+    document.addEventListener('keydown', (e) => {
+        if (!isOpen) return;
+        if (e.key === 'ArrowLeft')  { e.preventDefault(); goTo(current - 1); }
+        if (e.key === 'ArrowRight') { e.preventDefault(); goTo(current + 1); }
+        if (e.key === 'Escape')     close();
+    });
+
+    // Touch swipe
+    let touchStartX = 0;
+    lightbox.addEventListener('touchstart', (e) => {
+        touchStartX = e.touches[0].clientX;
+    }, { passive: true });
+    lightbox.addEventListener('touchend', (e) => {
+        const delta = touchStartX - e.changedTouches[0].clientX;
+        if (Math.abs(delta) > 48) {
+            delta > 0 ? goTo(current + 1) : goTo(current - 1);
+        }
+    }, { passive: true });
+};
+
+// ============================================================
+// Tour Photo Gallery Lightbox
+// ============================================================
+const initTourGalleryLightbox = () => {
+    const lb       = document.getElementById('gallery-lb');
+    const mainImg  = document.getElementById('gallery-lb-img');
+    const thumbsEl = document.getElementById('gallery-lb-thumbs');
+    const counter  = document.getElementById('gallery-lb-counter');
+    const prevBtn  = document.getElementById('gallery-lb-prev');
+    const nextBtn  = document.getElementById('gallery-lb-next');
+    const closeBtn = document.getElementById('gallery-lb-close');
+    if (!lb || !mainImg) return;
+
+    const containers = document.querySelectorAll('.tour-gallery[data-gallery], .tpv-gallery[data-gallery]');
+    if (!containers.length) return;
+
+    let images  = [];
+    let current = 0;
+
+    const goTo = (index) => {
+        current = (index + images.length) % images.length;
+        mainImg.classList.add('is-fading');
+        setTimeout(() => {
+            mainImg.src = images[current].src;
+            mainImg.alt = images[current].alt || '';
+            mainImg.classList.remove('is-fading');
+        }, 180);
+        counter.textContent = `${current + 1} / ${images.length}`;
+        // Sync active thumbnail
+        thumbsEl.querySelectorAll('.gallery-lb__thumb-btn').forEach((btn, i) => {
+            btn.classList.toggle('gallery-lb__thumb-btn--active', i === current);
+        });
+        thumbsEl.children[current]?.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+    };
+
+    const open = (imgs, startIndex) => {
+        images = imgs;
+        // Rebuild thumbnail strip
+        thumbsEl.innerHTML = '';
+        images.forEach((img, i) => {
+            const btn = document.createElement('button');
+            btn.className = 'gallery-lb__thumb-btn';
+            btn.setAttribute('aria-label', `View photo ${i + 1}`);
+            const im = document.createElement('img');
+            im.src     = img.thumb;
+            im.alt     = img.alt || '';
+            im.loading = 'lazy';
+            btn.appendChild(im);
+            btn.addEventListener('click', () => goTo(i));
+            thumbsEl.appendChild(btn);
+        });
+        goTo(startIndex);
+        lb.removeAttribute('hidden');
+        document.body.style.overflow = 'hidden';
+        closeBtn?.focus();
+    };
+
+    const close = () => {
+        lb.setAttribute('hidden', '');
+        document.body.style.overflow = '';
+        mainImg.src = '';
+        thumbsEl.innerHTML = '';
+    };
+
+    prevBtn?.addEventListener('click', () => goTo(current - 1));
+    nextBtn?.addEventListener('click', () => goTo(current + 1));
+    closeBtn?.addEventListener('click', close);
+
+    // Click outside the stage/thumbs to close (dark area)
+    lb.addEventListener('click', (e) => {
+        if (e.target === lb || e.target.classList.contains('gallery-lb__stage')) close();
+    });
+
+    // Keyboard
+    document.addEventListener('keydown', (e) => {
+        if (lb.hasAttribute('hidden')) return;
+        if (e.key === 'ArrowLeft')  { e.preventDefault(); goTo(current - 1); }
+        if (e.key === 'ArrowRight') { e.preventDefault(); goTo(current + 1); }
+        if (e.key === 'Escape')     close();
+    });
+
+    // Touch swipe
+    let touchStartX = 0;
+    lb.addEventListener('touchstart', (e) => { touchStartX = e.touches[0].clientX; }, { passive: true });
+    lb.addEventListener('touchend',   (e) => {
+        const delta = touchStartX - e.changedTouches[0].clientX;
+        if (Math.abs(delta) > 48) { delta > 0 ? goTo(current + 1) : goTo(current - 1); }
+    }, { passive: true });
+
+    // Wire up triggers inside .tour-gallery[data-gallery] containers
+    containers.forEach((container) => {
+        let imgs;
+        try { imgs = JSON.parse(container.dataset.gallery); } catch (err) { return; }
+        container.querySelectorAll('.tour-gallery__trigger').forEach((btn) => {
+            btn.addEventListener('click', () => open(imgs, parseInt(btn.dataset.index, 10) || 0));
+        });
+    });
+
+    // Wire up hero "View all photos" button (references gallery by data-gallery-global id)
+    document.querySelectorAll('[data-gallery-global]').forEach((btn) => {
+        const target = document.getElementById(btn.dataset.galleryGlobal);
+        if (!target) return;
+        let imgs;
+        try { imgs = JSON.parse(target.dataset.gallery); } catch (err) { return; }
+        btn.addEventListener('click', () => open(imgs, parseInt(btn.dataset.index, 10) || 0));
+    });
+};
+
+
+// ============================================================
+// Tour Tabs (single-tour.php)
+// ============================================================
+const initTourTabs = () => {
+    const tabBtns   = document.querySelectorAll('.tour-tabs__btn');
+    const tabPanels = document.querySelectorAll('.tour-tabs__panel');
+    if (!tabBtns.length) return;
+
+    tabBtns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+            const target = btn.dataset.tab;
+
+            tabBtns.forEach((b) => {
+                b.classList.remove('active');
+                b.setAttribute('aria-selected', 'false');
+            });
+            tabPanels.forEach((p) => {
+                p.classList.remove('active');
+                p.hidden = true;
+            });
+
+            btn.classList.add('active');
+            btn.setAttribute('aria-selected', 'true');
+
+            const panel = document.getElementById('tab-' + target);
+            if (panel) {
+                panel.classList.add('active');
+                panel.hidden = false;
+            }
+        });
+    });
+};
+
+// ============================================================
+// Tour Category Filter (page-private-tours.php)
+// ============================================================
+const initTourFilter = () => {
+    const filterBtns = document.querySelectorAll('.tours-filter-tabs__btn');
+    const tourItems  = document.querySelectorAll('.tour-filter-item');
+    if (!filterBtns.length) return;
+
+    filterBtns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+            const filter = btn.dataset.filter;
+
+            filterBtns.forEach((b) => {
+                b.classList.remove('active');
+                b.setAttribute('aria-selected', 'false');
+            });
+            btn.classList.add('active');
+            btn.setAttribute('aria-selected', 'true');
+
+            tourItems.forEach((item) => {
+                if (filter === 'all' || item.dataset.category === filter) {
+                    item.style.display = '';
+                    item.setAttribute('aria-hidden', 'false');
+                } else {
+                    item.style.display = 'none';
+                    item.setAttribute('aria-hidden', 'true');
+                }
+            });
+        });
+    });
+};
+
 // Init
 ready(() => {
     initHeader();
@@ -411,4 +748,9 @@ ready(() => {
     initStats();
     initBackToTop();
     initPuffinSlides();
+    initGemsGallery();
+    initReviewStrips();
+    initTourTabs();
+    initTourFilter();
+    initTourGalleryLightbox();
 });

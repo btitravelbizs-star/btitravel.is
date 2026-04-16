@@ -5,13 +5,13 @@
  */
 get_header();
 get_template_part( 'template-parts/sections/hero-static' );
-?>
-
-<!-- ============================================================
-     PRIVATE AIRPORT TRANSFER — SPECIFIC SECTIONS
-     ============================================================ -->
-
-<?php
+get_template_part( 'template-parts/sections/page-intro' );
+get_template_part( 'template-parts/sections/page-bestsellers', null, [
+    'limit'      => 4,
+    'heading'    => 'Our Airport Transfer Tours',
+    'subheading' => 'Comfortable, punctual rides from Keflavík to anywhere in Iceland.',
+    'show_trust' => true,
+] );
 get_template_part( 'template-parts/sections/good-to-know' );
 get_template_part( 'template-parts/sections/footer-gallery' );
 get_template_part( 'template-parts/sections/tripadvisor' );

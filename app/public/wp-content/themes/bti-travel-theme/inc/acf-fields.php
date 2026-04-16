@@ -10,6 +10,8 @@
  *   2. Good To Know              — all main page templates
  *   3. Footer Gallery            — all main page templates
  *   4. Tripadvisor Section       — all main page templates
+ *   5. Page Intro Section        — all main page templates
+ *   6. Single Tour Fields        — tour post type
  */
 
 if ( ! defined( 'ABSPATH' ) ) exit;
@@ -215,4 +217,179 @@ acf_add_local_field_group( [
     'menu_order' => 40,
     'position'   => 'normal',
     'style'      => 'seamless',
+] );
+
+
+// ── 5. Page Intro Section ─────────────────────────────────────
+acf_add_local_field_group( [
+    'key'    => 'group_bti_page_intro',
+    'title'  => 'Page Intro Section',
+    'fields' => [
+        [
+            'key'          => 'field_intro_eyebrow',
+            'label'        => 'Eyebrow / Badge',
+            'name'         => 'intro_eyebrow',
+            'type'         => 'text',
+            'instructions' => 'Small uppercase label above the heading (e.g. "COMFORTABLE RIDE").',
+        ],
+        [
+            'key'      => 'field_intro_heading',
+            'label'    => 'Heading',
+            'name'     => 'intro_heading',
+            'type'     => 'text',
+            'required' => 1,
+        ],
+        [
+            'key'   => 'field_intro_body',
+            'label' => 'Body Text',
+            'name'  => 'intro_body',
+            'type'  => 'wysiwyg',
+            'tabs'  => 'all',
+            'toolbar' => 'basic',
+            'media_upload' => 0,
+        ],
+        [
+            'key'           => 'field_intro_image',
+            'label'         => 'Media Image',
+            'name'          => 'intro_image',
+            'type'          => 'image',
+            'return_format' => 'array',
+            'preview_size'  => 'medium',
+            'instructions'  => 'Photo shown in the right-hand media card.',
+        ],
+        [
+            'key'   => 'field_intro_cta_label',
+            'label' => 'CTA Button Label',
+            'name'  => 'intro_cta_label',
+            'type'  => 'text',
+        ],
+        [
+            'key'   => 'field_intro_cta_url',
+            'label' => 'CTA Button URL',
+            'name'  => 'intro_cta_url',
+            'type'  => 'url',
+        ],
+        [
+            'key'          => 'field_intro_partner_label',
+            'label'        => 'Partner / Logos Label',
+            'name'         => 'intro_partner_label',
+            'type'         => 'text',
+            'instructions' => 'Small caption above logo strip, e.g. "Trusted by".',
+        ],
+        [
+            'key'           => 'field_intro_partner_logos',
+            'label'         => 'Partner Logos',
+            'name'          => 'intro_partner_logos',
+            'type'          => 'gallery',
+            'return_format' => 'array',
+            'preview_size'  => 'thumbnail',
+            'instructions'  => 'Partner / certification logos shown below the intro text.',
+            'min'           => 0,
+        ],
+    ],
+    'location'       => $main_location,
+    'menu_order'     => 15,
+    'position'       => 'normal',
+    'style'          => 'seamless',
+    'label_placement' => 'top',
+] );
+
+
+// ── 6. Single Tour Fields ─────────────────────────────────────
+acf_add_local_field_group( [
+    'key'    => 'group_bti_single_tour',
+    'title'  => 'Tour Details',
+    'fields' => [
+        [
+            'key'          => 'field_tour_bokun_id',
+            'label'        => 'Bokun Activity ID',
+            'name'         => 'tour_bokun_id',
+            'type'         => 'number',
+            'instructions' => 'Numeric ID from Bokun — used to embed the booking widget.',
+        ],
+        [
+            'key'           => 'field_tour_gallery',
+            'label'         => 'Photo Gallery',
+            'name'          => 'tour_gallery',
+            'type'          => 'gallery',
+            'return_format' => 'array',
+            'preview_size'  => 'medium',
+            'instructions'  => 'Up to 5 images shown in the tour photo grid.',
+            'min'           => 1,
+            'max'           => 5,
+        ],
+        [
+            'key'          => 'field_tour_start_info',
+            'label'        => 'Start / Meeting Point',
+            'name'         => 'tour_start_info',
+            'type'         => 'text',
+            'instructions' => 'e.g. "Hotel pick-up 08:00 – Reykjavík"',
+        ],
+        [
+            'key'          => 'field_tour_season',
+            'label'        => 'Season / Availability',
+            'name'         => 'tour_season',
+            'type'         => 'text',
+            'instructions' => 'e.g. "Year-round" or "November – March"',
+        ],
+        [
+            'key'          => 'field_tour_price_range',
+            'label'        => 'Price Range Label',
+            'name'         => 'tour_price_range',
+            'type'         => 'text',
+            'instructions' => 'Display string, e.g. "From ISK 24,900 per person".',
+        ],
+        [
+            'key'    => 'field_tour_tab_overview',
+            'label'  => 'Tab: Overview',
+            'name'   => 'tour_tab_overview',
+            'type'   => 'wysiwyg',
+            'tabs'   => 'all',
+            'toolbar' => 'full',
+            'media_upload' => 0,
+        ],
+        [
+            'key'    => 'field_tour_tab_highlights',
+            'label'  => 'Tab: Highlights',
+            'name'   => 'tour_tab_highlights',
+            'type'   => 'wysiwyg',
+            'tabs'   => 'all',
+            'toolbar' => 'basic',
+            'media_upload' => 0,
+        ],
+        [
+            'key'    => 'field_tour_tab_includes',
+            'label'  => 'Tab: What\'s Included',
+            'name'   => 'tour_tab_includes',
+            'type'   => 'wysiwyg',
+            'tabs'   => 'all',
+            'toolbar' => 'basic',
+            'media_upload' => 0,
+        ],
+        [
+            'key'    => 'field_tour_tab_excludes',
+            'label'  => 'Tab: Not Included',
+            'name'   => 'tour_tab_excludes',
+            'type'   => 'wysiwyg',
+            'tabs'   => 'all',
+            'toolbar' => 'basic',
+            'media_upload' => 0,
+        ],
+        [
+            'key'    => 'field_tour_tab_price_info',
+            'label'  => 'Tab: Price Info',
+            'name'   => 'tour_tab_price_info',
+            'type'   => 'wysiwyg',
+            'tabs'   => 'all',
+            'toolbar' => 'basic',
+            'media_upload' => 0,
+        ],
+    ],
+    'location' => [
+        [ [ 'param' => 'post_type', 'operator' => '==', 'value' => 'tour' ] ],
+    ],
+    'menu_order'     => 10,
+    'position'       => 'normal',
+    'style'          => 'seamless',
+    'label_placement' => 'top',
 ] );

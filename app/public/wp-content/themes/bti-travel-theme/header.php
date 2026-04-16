@@ -11,7 +11,7 @@
 
 <a class="sr-only" href="#home"><?php esc_html_e( 'Skip to content', 'bti-travel' ); ?></a>
 
-<header id="masthead" class="site-header p-0 m-0 p-xxl-5 p-xl-2 p-lg-0 p-md-0 p-sm-2" role="banner">
+<header id="masthead" class="site-header p-0 m-0 p-xxl-5 p-xl-4 p-lg-0 p-md-0 p-sm-2" role="banner">
     <div class="header-inner container-fluid px-0 px-xxl-5 px-xl-2 px-lg-0 px-md-0">
 
         <!-- Logo -->

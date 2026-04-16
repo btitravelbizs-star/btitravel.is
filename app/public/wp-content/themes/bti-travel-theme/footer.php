@@ -7,9 +7,9 @@ $img_uri = get_template_directory_uri() . '/images';
 ?>
 <footer id="colophon" class="site-footer" role="contentinfo">
 
-    <div class="site-footer__upper p-1 p-lg-5">
+    <div class="site-footer__upper">
         <!-- Logo Footer -->
-        <div class="site-footer__logo p-0 p-lg-5">
+        <div class="site-footer__logo">
             <a href="<?php echo esc_url( home_url( '/' ) ); ?>" aria-label="<?php bloginfo( 'name' ); ?>">
                 <img class="footer-brand__logo"
                         src="<?php echo esc_url( "$img_uri/logo-BTItravel-white-text.webp" ); ?>"
@@ -18,7 +18,7 @@ $img_uri = get_template_directory_uri() . '/images';
         </div>
 
         <!-- Main content -->
-        <div class="site-footer__inner px-0 px-lg-5">
+        <div class="site-footer__inner">
             <!-- Col 1: Brand + social + payments -->
             <div class="footer-brand">
                 <p class="footer-brand__desc">
@@ -151,11 +151,30 @@ $img_uri = get_template_directory_uri() . '/images';
             &copy; <?php echo esc_html( gmdate( 'Y' ) ); ?> <?php esc_html_e( 'BTI Travel. All Rights Reserved.', 'bti-travel' ); ?>
         </p>
         <div class="site-footer__legal">
-            <a href="<?php echo esc_url( home_url( '/cookies' ) ); ?>"><?php esc_html_e( 'Cookies', 'bti-travel' ); ?></a>
+            <a href="<?php echo esc_url( home_url( '/cookies' ) ); ?>"><i class="bi bi-cookie"></i><?php esc_html_e( 'Cookies', 'bti-travel' ); ?></a>
         </div>
     </div>
 
 </footer>
+
+<!-- ── Photo Gallery Lightbox ───────────────────────────────── -->
+<div id="gallery-lb" class="gallery-lb" role="dialog" aria-modal="true" aria-label="<?php esc_attr_e( 'Photo gallery', 'bti-travel' ); ?>" hidden>
+    <div class="gallery-lb__stage">
+        <img id="gallery-lb-img" class="gallery-lb__img" src="" alt="">
+    </div>
+    <aside class="gallery-lb__thumbs" id="gallery-lb-thumbs" aria-label="<?php esc_attr_e( 'Thumbnails', 'bti-travel' ); ?>"></aside>
+    <div class="gallery-lb__bar">
+        <span class="gallery-lb__counter" id="gallery-lb-counter" aria-live="polite"></span>
+        <div class="gallery-lb__nav">
+            <button class="gallery-lb__nav-btn" id="gallery-lb-prev" aria-label="<?php esc_attr_e( 'Previous photo', 'bti-travel' ); ?>">&#8249;</button>
+            <button class="gallery-lb__nav-btn" id="gallery-lb-next" aria-label="<?php esc_attr_e( 'Next photo', 'bti-travel' ); ?>">&#8250;</button>
+        </div>
+        <button class="gallery-lb__close" id="gallery-lb-close">
+            <i class="bi bi-x" aria-hidden="true"></i> <?php esc_html_e( 'Close', 'bti-travel' ); ?>
+        </button>
+    </div>
+</div>
+
 
 <?php wp_footer(); ?>
 </body>

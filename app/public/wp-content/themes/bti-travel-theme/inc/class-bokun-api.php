@@ -192,17 +192,54 @@ class BTI_Bokun_API {
      */
     public static function normalise_activity( array $a ): array {
 
+        // Helper: safely flatten any multilingual / nested array to a plain string.
+        // Bokun sometimes returns text fields as ['EN'=>'Hello','IS'=>'Halló'] or
+        // duration as ['hours'=>8,'minutes'=>0] etc.
+        $str = static function( $val, string $lang = 'EN' ): string {
+            if ( is_array( $val ) ) {
+                return (string) (
+                    $val[ $lang ]
+                    ?? $val[ strtolower( $lang ) ]
+                    ?? $val['value']
+                    ?? $val['text']
+                    ?? $val['name']
+                    ?? $val['title']
+                    ?? ( reset( $val ) ?: '' )
+                );
+            }
+            return (string) $val;
+        };
+
         // ── Photo ──────────────────────────────────────────────
-        $photo     = $a['primaryPhoto'] ?? [];
+        // Search API uses keyPhoto; single-activity API uses primaryPhoto
+        $photo     = $a['primaryPhoto'] ?? $a['keyPhoto'] ?? [];
         $image_url = $photo['largeUrl']
                   ?? $photo['originalUrl']
                   ?? $photo['thumbnailUrl']
                   ?? '';
 
-        // If no primaryPhoto, try first item of photos[]
+        // Search API stores resized variants in a derived[] array
+        if ( ! $image_url && ! empty( $photo['derived'] ) ) {
+            foreach ( $photo['derived'] as $d ) {
+                if ( ( $d['name'] ?? '' ) === 'large' ) {
+                    $image_url = $d['url'] ?? $d['cleanUrl'] ?? '';
+                    break;
+                }
+            }
+            if ( ! $image_url ) {
+                $image_url = $photo['derived'][0]['url'] ?? $photo['derived'][0]['cleanUrl'] ?? '';
+            }
+        }
+
+        // Fall back to photos[] array
         if ( ! $image_url && ! empty( $a['photos'] ) ) {
             $first     = $a['photos'][0] ?? [];
             $image_url = $first['largeUrl'] ?? $first['thumbnailUrl'] ?? '';
+            if ( ! $image_url && ! empty( $first['derived'] ) ) {
+                foreach ( $first['derived'] as $d ) {
+                    if ( ( $d['name'] ?? '' ) === 'large' ) { $image_url = $d['url'] ?? ''; break; }
+                }
+            }
         }
 
         // ── Price ──────────────────────────────────────────────
@@ -213,16 +250,26 @@ class BTI_Bokun_API {
                   ?? $a['defaultPrice']
                   ?? [];
 
-        $price_amt = (float) ( $price_obj['amount']   ?? $price_obj['value'] ?? 0 );
-        $currency  = (string) ( $price_obj['currency'] ?? 'ISK' );
+        $price_amt = (float) ( $price_obj['amount'] ?? $price_obj['value'] ?? 0 );
+        // Search API returns price as a direct scalar at the top level
+        if ( $price_amt === 0.0 ) {
+            $price_amt = (float) ( $a['price'] ?? 0 );
+        }
+        $currency  = $str( $price_obj['currency'] ?? $a['currency'] ?? 'ISK' );
 
         // ── Duration ───────────────────────────────────────────
-        $duration = $a['duration']          // "8 hours"
-                 ?? $a['durationText']
-                 ?? '';
+        $duration_raw = $a['duration'] ?? $a['durationText'] ?? '';
+        // Bokun may return duration as {hours:8,minutes:0} — flatten it
+        if ( is_array( $duration_raw ) ) {
+            $h = (int) ( $duration_raw['hours']   ?? $duration_raw['hour']   ?? 0 );
+            $m = (int) ( $duration_raw['minutes'] ?? $duration_raw['minute'] ?? 0 );
+            $duration = $h > 0 && $m > 0 ? "{$h}h {$m}m" : ( $h > 0 ? "{$h}h" : ( $m > 0 ? "{$m}m" : '' ) );
+        } else {
+            $duration = (string) $duration_raw;
+        }
 
         // If duration is in minutes (integer), convert
-        if ( is_numeric( $duration ) && $duration > 0 ) {
+        if ( is_numeric( $duration ) && (int) $duration > 0 ) {
             $mins     = (int) $duration;
             $duration = $mins >= 60
                 ? sprintf( '%dh %dm', intdiv( $mins, 60 ), $mins % 60 )
@@ -230,26 +277,59 @@ class BTI_Bokun_API {
         }
 
         // ── Ratings ────────────────────────────────────────────
-        $rating  = (float) ( $a['reviewScore'] ?? $a['reviewsAvg'] ?? $a['rating'] ?? 0 );
+        // Search API uses reviewRating; single-activity API may use reviewScore
+        $rating  = (float) ( $a['reviewScore'] ?? $a['reviewRating'] ?? $a['reviewsAvg'] ?? $a['rating'] ?? 0 );
         $reviews = (int)   ( $a['reviewCount'] ?? $a['reviewsCount'] ?? $a['reviews'] ?? 0 );
 
         // ── Badge / category ───────────────────────────────────
         $badge = '';
         if ( ! empty( $a['categories'] ) ) {
-            $badge = $a['categories'][0]['name'] ?? $a['categories'][0] ?? '';
+            $badge = $str( $a['categories'][0]['name'] ?? $a['categories'][0] ?? '' );
+        }
+        // Search API returns activityCategories as uppercase enum strings e.g. "WHALE_WATCHING"
+        if ( ! $badge && ! empty( $a['activityCategories'] ) ) {
+            $raw_cat = $str( $a['activityCategories'][0] ?? '' );
+            if ( $raw_cat ) {
+                $badge = ucwords( strtolower( str_replace( '_', ' ', $raw_cat ) ) );
+            }
         }
         if ( ! $badge ) {
-            $badge = $a['productCategory'] ?? $a['activityType'] ?? $a['type'] ?? 'Tour';
+            $badge = $str( $a['productCategory'] ?? $a['activityType'] ?? $a['type'] ?? 'Tour' );
         }
 
         // ── Booking URL ────────────────────────────────────────
-        $booking_url = $a['externalBookingUrl'] ?? $a['bookingUrl'] ?? $a['url'] ?? '';
+        $booking_url = $str( $a['externalBookingUrl'] ?? $a['bookingUrl'] ?? $a['url'] ?? '' );
+
+        // ── Location / departure city ───────────────────────────
+        $location = '';
+        if ( ! empty( $a['departurePoint'] ) ) {
+            $dp       = $a['departurePoint'];
+            $location = is_string( $dp ) ? $dp : $str( $dp['title'] ?? $dp['name'] ?? $dp['address'] ?? $dp );
+        }
+        // Search API: locationCode.name (e.g. "Reykjavík") or googlePlace.city
+        if ( ! $location && ! empty( $a['locationCode']['name'] ) ) {
+            $location = $str( $a['locationCode']['name'] );
+        }
+        if ( ! $location && ! empty( $a['googlePlace']['city'] ) ) {
+            $location = $str( $a['googlePlace']['city'] );
+        }
+        if ( ! $location && ! empty( $a['vendor']['city'] ) ) {
+            $location = $str( $a['vendor']['city'] );
+        }
+        if ( ! $location ) {
+            $location = $str( $a['startLocation'] ?? $a['city'] ?? $a['meetingPoint'] ?? '' );
+        }
+        $location = wp_strip_all_tags( $location );
+        // If a full address is returned, keep only the first segment (city)
+        if ( str_contains( $location, ',' ) ) {
+            $location = trim( explode( ',', $location )[0] );
+        }
 
         return [
             'id'          => (int)    ( $a['id']               ?? 0 ),
-            'title'       => (string) ( $a['title']            ?? '' ),
-            'slug'        => (string) ( $a['slug']             ?? '' ),
-            'description' => wp_strip_all_tags( (string) ( $a['excerpt'] ?? $a['shortDescription'] ?? $a['description'] ?? '' ) ),
+            'title'       => $str( $a['title']            ?? '' ),
+            'slug'        => $str( $a['slug']             ?? '' ),
+            'description' => wp_strip_all_tags( $str( $a['excerpt'] ?? $a['shortDescription'] ?? $a['description'] ?? '' ) ),
             'duration'    => $duration,
             'price'       => $price_amt > 0
                                  ? number_format( $price_amt, 0, '.', ',' )
@@ -260,6 +340,7 @@ class BTI_Bokun_API {
             'image_url'   => $image_url,
             'booking_url' => $booking_url,
             'badge'       => $badge,
+            'location'    => $location ?: 'Reykjavík',
             // Raw data kept for custom access
             'raw'         => $a,
         ];

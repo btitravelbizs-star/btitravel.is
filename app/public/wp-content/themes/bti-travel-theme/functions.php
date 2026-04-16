@@ -15,6 +15,43 @@ require_once get_template_directory() . '/inc/gallery-settings.php';
 require_once get_template_directory() . '/inc/acf-fields.php';
 
 /**
+ * Returns the URL for viewing a single Bokun activity on the site's product view page.
+ * Falls back to the direct Bokun widget URL when no product-view page exists.
+ *
+ * @param int    $activity_id  Bokun activity ID.
+ * @param string $channel_uuid Bokun channel UUID.
+ * @return string
+ */
+function bti_tour_product_url( int $activity_id, string $channel_uuid = '' ): string {
+    static $product_page_url = null;
+
+    // Find a page using the Tour Product View template (result cached per request)
+    if ( $product_page_url === null ) {
+        $pages = get_pages( [
+            'meta_key'   => '_wp_page_template',
+            'meta_value' => 'page-tour-product.php',
+            'number'     => 1,
+            'post_status' => 'publish',
+        ] );
+        $product_page_url = ! empty( $pages )
+            ? trailingslashit( get_permalink( $pages[0]->ID ) )
+            : '';
+    }
+
+    if ( $product_page_url ) {
+        return add_query_arg( 'activity', $activity_id, $product_page_url );
+    }
+
+    // Fallback: direct Bokun widget URL
+    $ch = $channel_uuid ?: (string) get_option( 'bti_bokun_channel_uuid', '' );
+    if ( $ch ) {
+        return 'https://widgets.bokun.io/online-sales/' . $ch . '/experience/' . $activity_id;
+    }
+
+    return '';
+}
+
+/**
  * Global helper — returns normalised Bokun tour cards ready for the front-end.
  * Falls back to an empty array when the API is not configured or unreachable.
  *
@@ -32,9 +69,15 @@ function bti_get_bokun_tours( int $limit = 3, string $currency = 'ISK', string $
     $response = $api->get_activities( 1, max( $limit, 12 ), $currency, $lang );
     $raw      = BTI_Bokun_API::extract_items( $response );
 
-    $tours = [];
+    $channel = (string) get_option( 'bti_bokun_channel_uuid', '' );
+    $tours   = [];
     foreach ( array_slice( $raw, 0, $limit ) as $item ) {
         $tour = BTI_Bokun_API::normalise_activity( $item );
+
+        // Build booking URL — routes through our product view page if it exists
+        if ( $tour['id'] ) {
+            $tour['booking_url'] = bti_tour_product_url( $tour['id'], $channel );
+        }
 
         // Fetch next availability for this tour (1 slot)
         if ( $tour['id'] ) {
@@ -61,20 +104,31 @@ function bti_parse_bokun_availability( ?array $avail ): string {
 
     // Response may be a list or a single wrapped object
     $slot = isset( $avail[0] ) ? $avail[0] : $avail;
+    if ( ! is_array( $slot ) ) return '';
 
-    // Common keys Bokun uses for the date
-    $date_str = $slot['date']
-             ?? $slot['startDate']
-             ?? $slot['startTimeIso']
-             ?? $slot['startTime']
-             ?? $slot['availabilityDate']
-             ?? '';
+    // Bokun search API returns a pre-formatted localizedDate e.g. "Mon 13.Apr'26"
+    $localized = $slot['localizedDate'] ?? '';
+    if ( ! empty( $localized ) && is_string( $localized ) ) {
+        return $localized;
+    }
 
-    if ( ! $date_str ) return '';
+    // Common keys Bokun uses for the date — guard against nested arrays
+    $raw = $slot['date'] ?? $slot['startDate'] ?? $slot['startTimeIso'] ?? $slot['availabilityDate'] ?? '';
+    if ( is_array( $raw ) ) {
+        $raw = $raw['date'] ?? $raw['value'] ?? $raw['startDate'] ?? reset( $raw ) ?? '';
+    }
+    $date_val = (string) $raw;
 
-    // Parse and reformat: strip time portion if present
-    $ts = strtotime( (string) $date_str );
-    if ( ! $ts ) return '';
+    if ( ! $date_val ) return '';
+
+    // Bokun often returns dates as Unix timestamps in milliseconds
+    if ( is_numeric( $date_val ) ) {
+        $ts = (int) round( (float) $date_val / 1000 );
+    } else {
+        $ts = strtotime( $date_val );
+    }
+
+    if ( ! $ts || $ts <= 0 ) return '';
 
     return gmdate( 'j M Y', $ts );
 }

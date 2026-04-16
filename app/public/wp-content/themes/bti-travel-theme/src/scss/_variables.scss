@@ -42,11 +42,13 @@ $nav-height: 80px;
 $bp-sm: 576px;
 $bp-md: 768px;
 $bp-lg: 1200px;
+$bp-xl: 1281px;
 
 // — Mixins —
 @mixin bp-sm { @media (min-width: #{$bp-sm}) { @content; } }
 @mixin bp-md { @media (min-width: #{$bp-md}) { @content; } }
 @mixin bp-lg { @media (min-width: #{$bp-lg}) { @content; } }
+@mixin bp-xl { @media (min-width: #{$bp-xl}) { @content; } }
 
 @mixin sr-only {
     position: absolute; width: 1px; height: 1px;

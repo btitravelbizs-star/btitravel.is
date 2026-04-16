@@ -41,12 +41,25 @@ add_action( 'wp_ajax_bti_bokun_debug', function () {
     BTI_Bokun_API::flush_cache();
     $search = $api->get_activities( 1, 3 );
 
+    // 3. single activity — use first active id if available
+    $first_id     = is_array( $ids ) ? ( $ids[0] ?? null ) : null;
+    $single       = $first_id ? $api->get_activity( (int) $first_id ) : null;
+    $single_keys  = $single ? array_keys( $single ) : null;
+
     wp_send_json_success( [
         'active_ids'         => $ids,
         'active_ids_count'   => is_array( $ids ) ? count( $ids ) : 0,
         'search_keys'        => is_array( $search ) ? array_keys( $search ) : null,
         'search_first_item'  => is_array( $search ) ? ( $search['items'][0] ?? $search['results'][0] ?? $search[0] ?? 'NOT FOUND' ) : $search,
-        'search_raw_preview' => is_array( $search ) ? array_slice( (array) $search, 0, 2 ) : $search,
+        'single_id_tested'   => $first_id,
+        'single_keys'        => $single_keys,
+        'single_desc_fields' => $single ? array_filter( [
+            'description'      => substr( (string) ( $single['description']      ?? '' ), 0, 120 ),
+            'shortDescription' => substr( (string) ( $single['shortDescription'] ?? '' ), 0, 120 ),
+            'excerpt'          => substr( (string) ( $single['excerpt']          ?? '' ), 0, 120 ),
+            'body'             => substr( (string) ( $single['body']             ?? '' ), 0, 120 ),
+            'fullDescription'  => substr( (string) ( $single['fullDescription']  ?? '' ), 0, 120 ),
+        ] ) : null,
     ] );
 } );
 

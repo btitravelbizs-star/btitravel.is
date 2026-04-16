@@ -5,13 +5,13 @@
  */
 get_header();
 get_template_part( 'template-parts/sections/hero-static' );
-?>
-
-<!-- ============================================================
-     MINI BUS DAY TOURS — SPECIFIC SECTIONS
-     ============================================================ -->
-
-<?php
+get_template_part( 'template-parts/sections/page-intro' );
+get_template_part( 'template-parts/sections/page-bestsellers', null, [
+    'limit'      => 3,
+    'heading'    => 'Our Day Tour Bestsellers',
+    'subheading' => 'Small groups, maximum adventure — Iceland on your terms.',
+    'show_trust' => true,
+] );
 get_template_part( 'template-parts/sections/good-to-know' );
 get_template_part( 'template-parts/sections/footer-gallery' );
 get_template_part( 'template-parts/sections/tripadvisor' );
