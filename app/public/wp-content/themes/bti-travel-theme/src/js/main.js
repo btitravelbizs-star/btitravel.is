@@ -8,23 +8,44 @@ const ready = (fn) => {
     else document.addEventListener('DOMContentLoaded', fn);
 };
 
-// Header: transparent → solid on scroll
+// Header: transparent → solid on scroll. Exposed so the nav can re-sync on close.
+const updateHeaderScrolled = () => {
+    const header = document.querySelector('.site-header');
+    if (!header || header.dataset.navForceSolid === 'true') return;
+    header.classList.toggle('is-scrolled', window.scrollY > 60);
+};
 const initHeader = () => {
     const header = document.querySelector('.site-header');
     if (!header) return;
-    const update = () => header.classList.toggle('is-scrolled', window.scrollY > 60);
-    window.addEventListener('scroll', update, { passive: true });
-    update();
+    window.addEventListener('scroll', updateHeaderScrolled, { passive: true });
+    updateHeaderScrolled();
 };
 
 // Mobile nav toggle
 const initNav = () => {
     const toggle = document.querySelector('.menu-toggle');
     const nav    = document.querySelector('.site-nav');
+    const header = document.querySelector('.site-header');
     if (!toggle || !nav) return;
 
-    const open  = () => { nav.classList.add('is-open');    toggle.setAttribute('aria-expanded', 'true'); };
-    const close = () => { nav.classList.remove('is-open'); toggle.setAttribute('aria-expanded', 'false'); };
+    const open  = () => {
+        nav.classList.add('is-open');
+        document.body.classList.add('nav-open');
+        toggle.setAttribute('aria-expanded', 'true');
+        if (header) {
+            header.dataset.navForceSolid = 'true';
+            header.classList.add('is-scrolled');
+        }
+    };
+    const close = () => {
+        nav.classList.remove('is-open');
+        document.body.classList.remove('nav-open');
+        toggle.setAttribute('aria-expanded', 'false');
+        if (header) {
+            delete header.dataset.navForceSolid;
+            updateHeaderScrolled();
+        }
+    };
 
     toggle.addEventListener('click', () =>
         toggle.getAttribute('aria-expanded') === 'true' ? close() : open()
@@ -33,6 +54,15 @@ const initNav = () => {
         if (!nav.contains(e.target) && !toggle.contains(e.target)) close();
     });
     document.addEventListener('keydown', (e) => { if (e.key === 'Escape') close(); });
+
+    // Close on real nav link tap (skip the inert "All Tours" parent)
+    nav.querySelectorAll('a[href]:not([href="#"])').forEach((a) =>
+        a.addEventListener('click', () => close())
+    );
+
+    // Drop the open state if viewport grows past the mobile breakpoint
+    const mq = window.matchMedia('(min-width: 768px)');
+    mq.addEventListener('change', (e) => { if (e.matches) close(); });
 };
 
 // Hero Swiper slider
@@ -563,6 +593,127 @@ const initGemsGallery = () => {
 };
 
 // ============================================================
+// Footer Gallery — moving carousel + lightbox
+// ============================================================
+const initFooterGallery = () => {
+    const carousel = document.querySelector('.footer-gallery__carousel[data-gallery="footer"]');
+    const lightbox = document.getElementById('footer-lightbox');
+    const backdrop = document.getElementById('footer-lightbox-backdrop');
+    if (!carousel || !lightbox || !backdrop) return;
+
+    const images = window.footerGalleryImages || [];
+    if (!images.length) return;
+
+    // ── Marquee-style Swiper carousel ──────────────────────
+    if (window.Swiper) {
+        new window.Swiper(carousel, {
+            slidesPerView: 'auto',
+            spaceBetween: 0,
+            loop: true,
+            loopAdditionalSlides: 4,
+            speed: 6000,
+            allowTouchMove: true,
+            grabCursor: true,
+            autoplay: {
+                delay: 0,
+                disableOnInteraction: false,
+                pauseOnMouseEnter: true,
+            },
+            freeMode: {
+                enabled: true,
+                momentum: false,
+            },
+        });
+    }
+
+    // ── Lightbox ───────────────────────────────────────────
+    const imgEl     = lightbox.querySelector('.fg-lightbox__img');
+    const counterEl = lightbox.querySelector('.fg-lightbox__counter');
+    const thumbsEl  = lightbox.querySelector('.fg-lightbox__thumbs');
+    const prevBtn   = lightbox.querySelector('.fg-lightbox__prev');
+    const nextBtn   = lightbox.querySelector('.fg-lightbox__next');
+    const closeBtn  = lightbox.querySelector('.fg-lightbox__close');
+    const thumbBtns = lightbox.querySelectorAll('.fg-lightbox__thumb');
+
+    let current = 0;
+    let isOpen  = false;
+    const total = images.length;
+
+    const goTo = (index) => {
+        current = ((index % total) + total) % total;
+        const { src, alt } = images[current];
+
+        imgEl.classList.add('is-loading');
+        const tmp = new Image();
+        tmp.onload = () => {
+            imgEl.src = src;
+            imgEl.alt = alt || '';
+            imgEl.classList.remove('is-loading');
+        };
+        tmp.src = src;
+
+        counterEl.textContent = `${current + 1} / ${total}`;
+
+        thumbBtns.forEach((btn, i) => btn.classList.toggle('is-active', i === current));
+        const activeThumb = thumbBtns[current];
+        if (activeThumb && thumbsEl) {
+            activeThumb.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'center' });
+        }
+    };
+
+    const open = (index) => {
+        isOpen = true;
+        lightbox.classList.add('is-open');
+        lightbox.setAttribute('aria-hidden', 'false');
+        backdrop.classList.add('is-open');
+        document.body.style.overflow = 'hidden';
+        goTo(index);
+        requestAnimationFrame(() => closeBtn.focus());
+    };
+
+    const close = () => {
+        isOpen = false;
+        lightbox.classList.remove('is-open');
+        lightbox.setAttribute('aria-hidden', 'true');
+        backdrop.classList.remove('is-open');
+        document.body.style.overflow = '';
+    };
+
+    // Open from carousel slide
+    carousel.querySelectorAll('[data-lightbox="footer"]').forEach((item) => {
+        item.addEventListener('click', (e) => {
+            e.preventDefault();
+            open(parseInt(item.dataset.index, 10) || 0);
+        });
+    });
+
+    prevBtn.addEventListener('click', () => goTo(current - 1));
+    nextBtn.addEventListener('click', () => goTo(current + 1));
+    closeBtn.addEventListener('click', close);
+    backdrop.addEventListener('click', close);
+
+    thumbBtns.forEach((btn, i) => btn.addEventListener('click', () => goTo(i)));
+
+    document.addEventListener('keydown', (e) => {
+        if (!isOpen) return;
+        if (e.key === 'ArrowLeft')  { e.preventDefault(); goTo(current - 1); }
+        if (e.key === 'ArrowRight') { e.preventDefault(); goTo(current + 1); }
+        if (e.key === 'Escape')     close();
+    });
+
+    let touchStartX = 0;
+    lightbox.addEventListener('touchstart', (e) => {
+        touchStartX = e.touches[0].clientX;
+    }, { passive: true });
+    lightbox.addEventListener('touchend', (e) => {
+        const delta = touchStartX - e.changedTouches[0].clientX;
+        if (Math.abs(delta) > 48) {
+            delta > 0 ? goTo(current + 1) : goTo(current - 1);
+        }
+    }, { passive: true });
+};
+
+// ============================================================
 // Tour Photo Gallery Lightbox
 // ============================================================
 const initTourGalleryLightbox = () => {
@@ -724,7 +875,8 @@ const initTourFilter = () => {
             btn.setAttribute('aria-selected', 'true');
 
             tourItems.forEach((item) => {
-                if (filter === 'all' || item.dataset.category === filter) {
+                const slugs = (item.dataset.category || '').split(/\s+/).filter(Boolean);
+                if (filter === 'all' || slugs.includes(filter)) {
                     item.style.display = '';
                     item.setAttribute('aria-hidden', 'false');
                 } else {
@@ -736,8 +888,135 @@ const initTourFilter = () => {
     });
 };
 
+// ============================================================
+// BREADCRUMB — HOME-DIRECT VARIANT
+//
+// The breadcrumb is rendered server-side by template-parts/breadcrumb.php
+// as the full hierarchy (Home | Category | Destination).  When the user
+// arrived directly from the Homepage we collapse Level 3 to two segments
+// (Home | Destination) via a JS DOM rewrite.
+//
+// Two sessionStorage keys (cleared automatically when the tab closes):
+//   bti_prev_path  — path of the page visited *before* the current one.
+//                    Written on every genuine navigation; NOT updated on reload
+//                    so it is stable across page refreshes.
+//   bti_bc_var     — { [path]: 'short' | 'full' } — the variant that was
+//                    chosen for each destination path on the last fresh navigation.
+//                    Lets a reload reproduce the same breadcrumb without
+//                    re-evaluating prev_path (which has already moved on).
+// ============================================================
+
+const PREV_PATH_KEY = 'bti_prev_path';
+const BC_VAR_KEY    = 'bti_bc_var';
+
+// Paths that count as "the homepage" for the Home→Destination shortcut.
+const HOME_PATHS = new Set(['/', '']);
+
+/** Returns true when the current navigation entry is a reload. */
+const _isReload = () => {
+    try { return performance.getEntriesByType('navigation')[0]?.type === 'reload'; }
+    catch { return false; }
+};
+
+/** Reads the persisted variant map ({ path → 'short'|'full' }). */
+const _getVarStore = () => {
+    try { return JSON.parse(sessionStorage.getItem(BC_VAR_KEY) || '{}'); }
+    catch { return {}; }
+};
+
+/**
+ * initPrevPath — call once per page load.
+ *
+ * Reads the path stored from the *previous* navigation, then overwrites it
+ * with the current path so the *next* page can read it.
+ * On reload: skips the write so the stored value stays the page before this
+ * one (not this page itself), keeping the variant logic stable on refresh.
+ *
+ * @returns {string|null} The previous page's path, or null on a brand-new session.
+ */
+const initPrevPath = () => {
+    const current = window.location.pathname + window.location.search;
+    let prev = null;
+    try { prev = sessionStorage.getItem(PREV_PATH_KEY); } catch {}
+    if (!_isReload()) {
+        try { sessionStorage.setItem(PREV_PATH_KEY, current); } catch {}
+    }
+    return prev;
+};
+
+/**
+ * initBreadcrumbVariant — call once per page load, after initPrevPath().
+ *
+ * Only acts on Level 3 pages (data-bc-level="3").
+ * Decides whether to render the short variant (Home | Destination) by:
+ *   1. On reload: looking up the cached decision from the last fresh visit.
+ *   2. On fresh navigation: checking whether prevPath is the homepage.
+ * Mutates the DOM only when the short variant is chosen; PHP's full hierarchy
+ * is the default and requires no changes.
+ *
+ * @param {string|null} prevPath  Value returned by initPrevPath().
+ */
+const initBreadcrumbVariant = (prevPath) => {
+    const bar = document.querySelector('.bti-breadcrumb-bar[data-bc-level="3"]');
+    if (!bar) return;
+
+    const nav = bar.querySelector('.bti-breadcrumb');
+    if (!nav) return;
+
+    const currentPath = window.location.pathname + window.location.search;
+    const reload      = _isReload();
+    const store       = _getVarStore();
+
+    let variant;
+
+    if (reload && store[currentPath] !== undefined) {
+        // Reload: restore the variant decided during the last genuine navigation.
+        variant = store[currentPath];
+    } else if (!reload) {
+        // Fresh navigation: came directly from Home → short; anything else → full.
+        variant = (prevPath !== null && HOME_PATHS.has(prevPath)) ? 'short' : 'full';
+        store[currentPath] = variant;
+        try { sessionStorage.setItem(BC_VAR_KEY, JSON.stringify(store)); } catch {}
+    } else {
+        // Reload with no cached variant (deep link, new session) → full hierarchy.
+        variant = 'full';
+    }
+
+    if (variant !== 'short') return; // PHP's full trail is already correct.
+
+    // ── Rewrite nav: Home | [Current] ────────────────────────
+    // Extract the existing Home link and current-page span from the
+    // PHP-rendered full trail, then rebuild with only those two nodes.
+    const homeLink    = nav.querySelector('a');
+    const currentSpan = nav.querySelector('[aria-current="page"]');
+    if (!homeLink || !currentSpan) return;
+
+    const homeHref  = homeLink.getAttribute('href');
+    const homeText  = homeLink.textContent;
+    const tourText  = currentSpan.textContent;
+
+    nav.innerHTML = '';
+
+    const a = document.createElement('a');
+    a.href        = homeHref;
+    a.textContent = homeText;
+    nav.appendChild(a);
+
+    const sep = document.createElement('span');
+    sep.className = 'bti-breadcrumb__sep';
+    sep.setAttribute('aria-hidden', 'true');
+    sep.textContent = '|';
+    nav.appendChild(sep);
+
+    const span = document.createElement('span');
+    span.setAttribute('aria-current', 'page');
+    span.textContent = tourText;
+    nav.appendChild(span);
+};
+
 // Init
 ready(() => {
+    const prevPath = initPrevPath();   // must run first — reads then writes prev_path
     initHeader();
     initNav();
     initHeroSwiper();
@@ -749,8 +1028,10 @@ ready(() => {
     initBackToTop();
     initPuffinSlides();
     initGemsGallery();
+    initFooterGallery();
     initReviewStrips();
     initTourTabs();
     initTourFilter();
     initTourGalleryLightbox();
+    initBreadcrumbVariant(prevPath);   // depends on initPrevPath result
 });

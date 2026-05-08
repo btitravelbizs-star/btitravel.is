@@ -16,6 +16,12 @@
 // 4. Bootstrap Icons
 @use 'bi';
 
-// 5. Theme-specific styles extending Bootstrap
+// 5. Legacy styles migrated from theme-root style.css.
+//    Loaded before _theme.scss so theme rules can override.
+@use 'legacy';
+
+// 6. Theme-specific styles extending Bootstrap
 @use 'theme';
+@use 'header';
+@use 'tour-card';
 @use 'pages';

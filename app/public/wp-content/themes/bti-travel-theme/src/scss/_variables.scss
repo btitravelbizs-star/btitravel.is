@@ -9,6 +9,7 @@ $color-surface-2:   #E8ECF0;
 $color-primary:     #161B19;      // heading colour
 $color-accent:      #228257;      // brand green for CTAs
 $color-accent-dark: #1a6645;
+$color-ta:          #034C21;      // Tripadvisor green
 $color-accent-2:    #D97223;      // orange badge
 $color-white:       #FFFFFF;
 $color-off-white:   #F9FAFB;
@@ -39,16 +40,27 @@ $transition-slow: 0.5s ease;
 $nav-height: 80px;
 
 // — Breakpoints —
-$bp-sm: 576px;
-$bp-md: 768px;
-$bp-lg: 1200px;
-$bp-xl: 1281px;
+$bp-sm:  576px;
+$bp-md:  768px;
+$bp-lg:  992px;  // match Bootstrap
+$bp-xl:  1200px; // match Bootstrap
+$bp-xxl: 1400px; // match Bootstrap
+
+$bp-tablet: 992px; // covers the Bootstrap lg gap
+
 
 // — Mixins —
 @mixin bp-sm { @media (min-width: #{$bp-sm}) { @content; } }
 @mixin bp-md { @media (min-width: #{$bp-md}) { @content; } }
 @mixin bp-lg { @media (min-width: #{$bp-lg}) { @content; } }
 @mixin bp-xl { @media (min-width: #{$bp-xl}) { @content; } }
+@mixin bp-xxl { @media (min-width: #{$bp-xxl}) { @content; } }
+@mixin bp-tablet { @media (min-width: #{$bp-tablet}) { @content; } }
+
+// — Down Mixins (mobile-first overrides) —
+@mixin bp-sm-down  { @media (max-width: #{$bp-sm - 1px})  { @content; } } // < 576px
+@mixin bp-md-down  { @media (max-width: #{$bp-md - 1px})  { @content; } } // < 768px
+@mixin bp-lg-down  { @media (max-width: #{$bp-lg - 1px})  { @content; } } // < 1200px
 
 @mixin sr-only {
     position: absolute; width: 1px; height: 1px;

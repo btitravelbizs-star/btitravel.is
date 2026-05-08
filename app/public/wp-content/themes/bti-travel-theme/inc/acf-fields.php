@@ -9,9 +9,8 @@
  *   1. Hero Section (Static)     — all main page templates
  *   2. Good To Know              — all main page templates
  *   3. Footer Gallery            — all main page templates
- *   4. Tripadvisor Section       — all main page templates
- *   5. Page Intro Section        — all main page templates
- *   6. Single Tour Fields        — tour post type
+ *   4. Page Intro Section        — all main page templates
+ *   5. Single Tour Fields        — tour post type
  */
 
 if ( ! defined( 'ABSPATH' ) ) exit;
@@ -24,7 +23,7 @@ $main_templates = [
     'page-tailor-made-tours.php',
     'page-minibus-day-tours.php',
     'page-northern-lights.php',
-    'page-private-transfer.php',
+    'page-private-airport-transfer.php',
 ];
 
 // Build OR location rules (one array per template = OR condition)
@@ -177,49 +176,6 @@ acf_add_local_field_group( [
 ] );
 
 
-// ── 4. Tripadvisor Section ────────────────────────────────────
-acf_add_local_field_group( [
-    'key'    => 'group_bti_tripadvisor',
-    'title'  => 'Tripadvisor Section',
-    'fields' => [
-        [
-            'key'           => 'field_ta_heading',
-            'label'         => 'Heading',
-            'name'          => 'ta_heading',
-            'type'          => 'text',
-            'default_value' => 'Our guests love us',
-        ],
-        [
-            'key'          => 'field_ta_rating',
-            'label'        => 'Rating',
-            'name'         => 'ta_rating',
-            'type'         => 'number',
-            'min'          => 1,
-            'max'          => 5,
-            'step'         => 0.1,
-            'default_value' => 5,
-        ],
-        [
-            'key'          => 'field_ta_review_count',
-            'label'        => 'Number of Reviews',
-            'name'         => 'ta_review_count',
-            'type'         => 'number',
-            'instructions' => 'e.g. 1200',
-        ],
-        [
-            'key'          => 'field_ta_profile_url',
-            'label'        => 'TripAdvisor Profile URL',
-            'name'         => 'ta_profile_url',
-            'type'         => 'url',
-        ],
-    ],
-    'location'   => $main_location,
-    'menu_order' => 40,
-    'position'   => 'normal',
-    'style'      => 'seamless',
-] );
-
-
 // ── 5. Page Intro Section ─────────────────────────────────────
 acf_add_local_field_group( [
     'key'    => 'group_bti_page_intro',
@@ -240,6 +196,13 @@ acf_add_local_field_group( [
             'required' => 1,
         ],
         [
+            'key'          => 'field_intro_subheading',
+            'label'        => 'Sub Heading',
+            'name'         => 'intro_subheading',
+            'type'         => 'text',
+            'instructions' => 'Optional secondary heading shown beneath the main heading.',
+        ],
+        [
             'key'   => 'field_intro_body',
             'label' => 'Body Text',
             'name'  => 'intro_body',
@@ -258,33 +221,29 @@ acf_add_local_field_group( [
             'instructions'  => 'Photo shown in the right-hand media card.',
         ],
         [
+            'key'          => 'field_intro_card_title',
+            'label'        => 'Media Card Title',
+            'name'         => 'intro_card_title',
+            'type'         => 'text',
+            'instructions' => 'Headline overlaid on the media card. Falls back to the main heading if blank.',
+        ],
+        [
             'key'   => 'field_intro_cta_label',
             'label' => 'CTA Button Label',
             'name'  => 'intro_cta_label',
             'type'  => 'text',
         ],
         [
-            'key'   => 'field_intro_cta_url',
-            'label' => 'CTA Button URL',
-            'name'  => 'intro_cta_url',
-            'type'  => 'url',
-        ],
-        [
-            'key'          => 'field_intro_partner_label',
-            'label'        => 'Partner / Logos Label',
-            'name'         => 'intro_partner_label',
-            'type'         => 'text',
-            'instructions' => 'Small caption above logo strip, e.g. "Trusted by".',
-        ],
-        [
-            'key'           => 'field_intro_partner_logos',
-            'label'         => 'Partner Logos',
-            'name'          => 'intro_partner_logos',
-            'type'          => 'gallery',
-            'return_format' => 'array',
-            'preview_size'  => 'thumbnail',
-            'instructions'  => 'Partner / certification logos shown below the intro text.',
-            'min'           => 0,
+            'key'           => 'field_intro_cta_url',
+            'label'         => 'CTA Button Link',
+            'name'          => 'intro_cta_url',
+            'type'          => 'page_link',
+            'post_type'     => [ 'page' ],
+            'allow_null'    => 1,
+            'allow_archives'=> 0,
+            'multiple'      => 0,
+            'return_format' => 'url',
+            'instructions'  => 'Pick an internal page for the CTA button.',
         ],
     ],
     'location'       => $main_location,

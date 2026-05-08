@@ -1,45 +1,66 @@
 <?php
 /**
  * Section: Tripadvisor
- * Social proof / review badge. Used on all Main Pages.
- *
- * ACF Fields (registered in inc/acf-fields.php):
- *   ta_heading       — Text   (default: "Our guests love us")
- *   ta_rating        — Number (e.g. 5.0)
- *   ta_review_count  — Number (e.g. 1200)
- *   ta_profile_url   — URL    (link to TripAdvisor profile)
+ * Static social-proof banner shown above the Footer Gallery on all main pages.
+ * Content is hardcoded — no admin fields.
  */
 
-$heading      = get_field( 'ta_heading' )      ?: __( 'Our guests love us', 'bti-travel' );
-$rating       = get_field( 'ta_rating' )       ?: '5.0';
-$review_count = get_field( 'ta_review_count' ) ?: '';
-$profile_url  = get_field( 'ta_profile_url' )  ?: '#';
+if ( ! defined( 'ABSPATH' ) ) exit;
 
-$img_uri = get_template_directory_uri() . '/images';
+$img_uri     = get_template_directory_uri() . '/images';
+$profile_url = 'https://www.tripadvisor.com/Attraction_Review-g189970-d7114387-Reviews-Back_to_Iceland_travel-Reykjavik_Capital_Region.html';
 ?>
-<section class="tripadvisor-section js-reveal">
-    <div class="tripadvisor-section__inner">
-        <h2 class="tripadvisor-section__heading"><?php echo esc_html( $heading ); ?></h2>
-        <div class="tripadvisor-section__badge">
-            <img src="<?php echo esc_url( "$img_uri/travellerchoice-620.svg" ); ?>"
-                 alt="TripAdvisor Travelers' Choice"
-                 width="80" height="65" loading="lazy">
-            <div class="tripadvisor-section__info">
-                <span class="tripadvisor-section__rating"><?php echo esc_html( $rating ); ?></span>
-                <?php if ( $review_count ) : ?>
-                    <span class="tripadvisor-section__count">
-                        <?php printf(
-                            esc_html__( 'Based on %s reviews', 'bti-travel' ),
-                            number_format( (int) $review_count )
-                        ); ?>
-                    </span>
-                <?php endif; ?>
-                <a href="<?php echo esc_url( $profile_url ); ?>"
-                   class="tripadvisor-section__link"
+<section class="tripadvisor-section p-xxl-5 js-reveal" aria-label="<?php esc_attr_e( 'Tripadvisor Travelers Choice Awards', 'bti-travel' ); ?>">
+    <div class="tripadvisor-section__inner mx-xxl-5 p-xxl-5">
+
+        <!-- ── Award badge ────────────────────────────── -->
+        <div class="tripadvisor-section__award">
+            <img class="tripadvisor-section__award-mark"
+                src="<?php echo esc_url( "$img_uri/travellerchoice-620.svg" ); ?>"
+                alt="<?php esc_attr_e( 'Tripadvisor Travelers\' Choice', 'bti-travel' ); ?>"
+                loading="lazy">
+
+            <div class="tripadvisor-section__award-text">
+                <h3 class="tripadvisor-section__award-title">
+                    <?php esc_html_e( 'Tripadvisor', 'bti-travel' ); ?><br>
+                    <?php esc_html_e( 'Travelers&rsquo; Choice', 'bti-travel' ); ?><br>
+                    <?php esc_html_e( 'Awards 2025', 'bti-travel' ); ?>
+                </h3>
+
+                <a class="tripadvisor-section__visit"
+                   href="<?php echo esc_url( $profile_url ); ?>"
                    target="_blank" rel="noopener noreferrer">
-                    <?php esc_html_e( 'Read reviews on TripAdvisor', 'bti-travel' ); ?>
+                    <span class="tripadvisor-section__visit-label">
+                        <?php esc_html_e( 'VISIT US', 'bti-travel' ); ?>
+                    </span>
+                    <svg xmlns="http://www.w3.org/2000/svg" width="6" height="10" viewBox="0 0 6 10" fill="none" aria-hidden="true">
+                        <path d="M1 1L5 5L1 9" stroke="#161B19" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+                    </svg>
+                    <img src="<?php echo esc_url( "$img_uri/tripadvisor-wordmark.svg" ); ?>"
+                         alt="Tripadvisor" class="tripadvisor-section__visit-logo" loading="lazy">
                 </a>
             </div>
         </div>
+
+        <!-- ── Body + Top 10% ────────────────────────── -->
+        <div class="tripadvisor-section__content">
+            <div class="tripadvisor-section__body">
+                <h2 class="tripadvisor-section__heading">
+                    <?php esc_html_e( 'Back to Iceland travel', 'bti-travel' ); ?>
+                </h2>
+                <p class="tripadvisor-section__desc">
+                    <?php esc_html_e(
+                        'Reviewed by thousands of Tripadvisor travelers, ranks #40 out of 404 Outdoor Activities in Reykjavík, placing it in the top 10%',
+                        'bti-travel'
+                    ); ?>
+                </p>
+            </div>
+
+            <div class="tripadvisor-section__top">
+                <span class="tripadvisor-section__top-label"><?php esc_html_e( 'Top', 'bti-travel' ); ?></span>
+                <span class="tripadvisor-section__top-percent">10%</span>
+            </div>
+        </div>
+
     </div>
 </section>

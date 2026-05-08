@@ -21,11 +21,11 @@ $slides = [
         'cta_href' => home_url( '/private-tours' ),
     ],
     [
-        'video'    => $videos_uri . '/hero-minibus-day-tours.mp4',
+        'video'    => $videos_uri . '/hero-mini-bus-day-tours.mp4',
         'title'    => __( 'Mini Bus Day Tours', 'bti-travel' ),
         'desc'     => __( 'Experience Iceland\'s magic on comfortable, clean, and safe minibus day tours operated by our trusted local partners. Discover hidden gems and iconic landscapes with ease.', 'bti-travel' ),
         'cta_text' => __( 'Explore Mini Bus Day Tours', 'bti-travel' ),
-        'cta_href' => home_url( '/minibus-day-tours' ),
+        'cta_href' => home_url( '/mini-bus-day-tours' ),
     ],
     [
         'video'    => $videos_uri . '/hero-tailor-made-tours.mp4',
@@ -39,7 +39,7 @@ $slides = [
         'title'    => __( 'Private Transfer', 'bti-travel' ),
         'desc'     => __( 'Start your Iceland adventure the right way with a private airport transfer to your accommodation in Reykjavik. Reliable, comfortable, and personal.', 'bti-travel' ),
         'cta_text' => __( 'Explore Private Airport Transfer', 'bti-travel' ),
-        'cta_href' => home_url( '/private-transfer' ),
+        'cta_href' => home_url( '/private-airport-transfer' ),
     ],
 ];
 ?>
@@ -58,12 +58,12 @@ $slides = [
 
             <!-- Hero contents -->
             <div class="hero-slide__contents container-fluid text-center">
-                <div class="row px-5">
+                <div class="row">
                     <div class="col-12">
                         <!-- Top: DISCOVER ICELAND + subtitle -->
-                        <div class="hero-slide__top<?php echo $i > 0 ? ' hero-slide__top--visible' : ''; ?>">
+                        <div class="hero-slide__top mt-3 mt-xxl-0 pt-5 pt-xxl-0 <?php echo $i > 0 ? ' hero-slide__top--visible' : ''; ?>">
                             <h1 class="hero-slide__discover m-0 p-0"><?php esc_html_e( 'Discover Iceland', 'bti-travel' ); ?></h1>
-                            <p class="hero-slide__sub pt-4"><?php esc_html_e( 'All adventures departing from', 'bti-travel' ); ?> <i class="bi bi-geo"></i> <?php esc_html_e( 'Reykjavik to the most beautiful places in Iceland', 'bti-travel' ); ?></p>
+                            <p class="hero-slide__sub pt-3 pt-xxl-4"><?php esc_html_e( 'All adventures departing from', 'bti-travel' ); ?> <i class="bi bi-geo"></i> <?php esc_html_e( 'Reykjavik to the most beautiful places in Iceland', 'bti-travel' ); ?></p>
                         </div>
                         <div class="hero-slide__social mx-auto pt-4" aria-label="<?php esc_attr_e( 'Follow us on social media', 'bti-travel' ); ?>">
                             <a href="#" aria-label="Facebook">
@@ -85,9 +85,9 @@ $slides = [
                 <div class="hero-slide__bottom row align-items-end">
                 
                     <!-- Left: slide-specific content -->
-                    <div class="hero-slide__left col-6 col-lg-6 text-start text-lg-left">
+                    <div class="hero-slide__left col-12 col-lg-6 pt-0 px-0 pb-5 pb-xxl-0 text-start text-lg-left">
                         <h2 class="hero-slide__title pb-3 m-0"><?php echo esc_html( $slide['title'] ); ?></h2>
-                        <p class="hero-slide__desc pb-4"><?php echo esc_html( $slide['desc'] ); ?></p>
+                        <p class="hero-slide__desc pb-xxl-4"><?php echo esc_html( $slide['desc'] ); ?></p>
                         <a href="<?php echo esc_url( $slide['cta_href'] ); ?>" class="hero-slide__cta">
                             <div class="hero-slide__cta-content">
                                 <div class="hero-slide__cta-icon">
@@ -101,14 +101,14 @@ $slides = [
                     </div>
 
                     <!-- Right: TripAdvisor award + rating -->
-                    <div class="hero-slide__right col-6 col-lg-6 text-end text-lg-right">
+                    <div class="hero-slide__right col-12 col-lg-6 p-0 text-end text-lg-right">
                         <?php $img_uri = get_template_directory_uri() . '/images'; ?>
 
                         <!-- Card 1: Tripadvisor Travelers' Choice -->
                         <div class="hbadge hbadge--ta">
                             <div class="hbadge__logo">
                                 <img src="<?php echo esc_url( "$img_uri/travellerchoice-white-mini.svg" ); ?>"
-                                    alt="Tripadvisor" width="64" height="64" loading="lazy">
+                                    alt="Tripadvisor" loading="lazy">
                             </div>
                             <div class="hbadge__text text-start">
                                 <span class="hbadge__title"><?php esc_html_e( "Tripadvisor Travelers' Choice Awards", 'bti-travel' ); ?></span>
@@ -121,10 +121,10 @@ $slides = [
                             <!-- Score + laurel branches -->
                             <div class="hbadge__score-wrap">
                                 <img src="<?php echo esc_url( "$img_uri/review-branch-right.svg" ); ?>"
-                                    class="hbadge__branch" alt="" aria-hidden="true" width="24" loading="lazy">
+                                    class="hbadge__branch" alt="" aria-hidden="true" loading="lazy">
                                 <span class="hbadge__score">4.9</span>
                                 <img src="<?php echo esc_url( "$img_uri/review-branch-left.svg" ); ?>"
-                                    class="hbadge__branch" alt="" aria-hidden="true" width="24" loading="lazy">
+                                    class="hbadge__branch" alt="" aria-hidden="true" loading="lazy">
                             </div>
                             <!-- Divider -->
                             <div class="hbadge__divider" aria-hidden="true"></div>
@@ -147,7 +147,7 @@ $slides = [
                                         <?php
                                         $star_fill = esc_url( get_template_directory_uri() . '/images/bi-star-fill.svg' );
                                         $star_half = esc_url( get_template_directory_uri() . '/images/bi-star-half.svg' );
-                                        for ( $s = 0; $s < 4; $s++ ) :
+                                        for ( $s = 0; $s < 4; $s++ ):
                                         ?>
                                         <img src="<?php echo $star_fill; ?>" alt="" width="22" height="22" aria-hidden="true">
                                         <?php endfor; ?>
@@ -199,7 +199,7 @@ $puffin_slide_ids = array_filter( $all_puffin_ids, fn( $id ) => $id !== $feature
         <a href="<?php echo esc_url( home_url( '/about' ) ); ?>" class="puffin-section__cta">
             <div class="puffin-section__cta-icon" aria-hidden="true">
                 <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none">
-                    <path fill-rule="evenodd" clip-rule="evenodd" d="M1.5 12C1.5 11.8011 1.57902 11.6103 1.71967 11.4697C1.86032 11.329 2.05109 11.25 2.25 11.25H19.9395L15.219 6.53003C15.0782 6.38921 14.9991 6.1982 14.9991 5.99903C14.9991 5.79987 15.0782 5.60886 15.219 5.46803C15.3598 5.3272 15.5508 5.24808 15.75 5.24808C15.9492 5.24808 16.1402 5.3272 16.281 5.46803L22.281 11.468C22.3508 11.5376 22.4063 11.6204 22.4441 11.7115C22.4819 11.8026 22.5013 11.9003 22.5013 11.999C22.5013 12.0977 22.4819 12.1954 22.4441 12.2865C22.4063 12.3776 22.3508 12.4604 22.281 12.53L16.281 18.53C16.1402 18.6708 15.9492 18.7499 15.75 18.7499C15.5508 18.7499 15.3598 18.6708 15.219 18.53C15.0782 18.3892 14.9991 18.1982 14.9991 17.999C14.9991 17.7998 15.0782 17.6088 15.219 17.468L19.9395 12.75H2.25C2.05109 12.75 1.86032 12.671 1.71967 12.5303C1.57902 12.3897 1.5 12Z" fill="#228257"/>
+                    <path fill-rule="evenodd" clip-rule="evenodd" d="M1.5 12C1.5 11.8011 1.57902 11.6103 1.71967 11.4697C1.86032 11.329 2.05109 11.25 2.25 11.25H19.9395L15.219 6.53003C15.0782 6.38921 14.9991 6.1982 14.9991 5.99903C14.9991 5.79987 15.0782 5.60886 15.219 5.46803C15.3598 5.3272 15.5508 5.24808 15.75 5.24808C15.9492 5.24808 16.1402 5.3272 16.281 5.46803L22.281 11.468C22.3508 11.5376 22.4063 11.6204 22.4441 11.7115C22.4819 11.8026 22.5013 11.9003 22.5013 11.999C22.5013 12.0977 22.4819 12.1954 22.4441 12.2865C22.4063 12.3776 22.3508 12.4604 22.281 12.53L16.281 18.53C16.1402 18.6708 15.9492 18.7499 15.75 18.7499C15.5508 18.7499 15.3598 18.6708 15.219 18.53C15.0782 18.3892 14.9991 18.1982 14.9991 17.999C14.9991 17.7998 15.0782 17.6088 15.219 17.468L19.9395 12.75H2.25C2.05109 12.75 1.86032 12.671 1.71967 12.5303C1.57902 12.3897 1.5 12 1.5 12Z" fill="#228257"/>
                 </svg>
             </div>
             <div class="puffin-section__cta-text">
@@ -288,7 +288,7 @@ $puffin_slide_ids = array_filter( $all_puffin_ids, fn( $id ) => $id !== $feature
     <!-- ③ Bottom row: description + Tripadvisor badge -->
     <div class="puffin-section__bottom js-reveal">
         <div class="puffin-section__desc-group">
-            <p class="puffin-section__desc pb-4">
+            <p class="puffin-section__desc pb-xxl-4">
                 <?php esc_html_e( 'Our private tours, operated directly by Back To Iceland, use late-model vehicles such as Sprinters, V-Classes, Suburbans, Land Rovers, and Land Cruisers ensuring a comfortable, flexible, and personalized experience. Our driver-guides are professional and knowledgeable, ensuring your trip is enjoyable, stress-free, and unforgettable. ', 'bti-travel' ); ?>
             </p>
             <p class="puffin-section__desc">
@@ -326,422 +326,66 @@ $puffin_slide_ids = array_filter( $all_puffin_ids, fn( $id ) => $id !== $feature
 <!-- ============================================================
      OUR BESTSELLERS PRIVATE TOURS
      ============================================================ -->
-<section class="section" id="private-tours">
-    <div class="container-xl">
-
-        <!-- ── Two-column section header ── -->
-        <div class="section-header private-tours__header">
-            <h2 class="section-title private-tours__heading">
-                <?php esc_html_e( 'Our Bestsellers', 'bti-travel' ); ?><br>
-                <?php esc_html_e( 'Private Tours', 'bti-travel' ); ?>
-            </h2>
-            <div class="private-tours__aside">
-                <p><?php esc_html_e( 'Private Tours and Custom Experiences are our expertise. Our team handles every detail and can assist with any additional requirements or add-ons you may need.', 'bti-travel' ); ?></p>
-                <p><?php esc_html_e( 'We can arrange transportation and provide expert advice to help you create your perfect adventure! Check out our bestsellers here! All of our private and custom experiences are operated in late-model premium vehicles.', 'bti-travel' ); ?></p>
-                <a href="<?php echo esc_url( home_url( '/tours' ) ); ?>" class="view-all-link private-tours__view-all">
-                    <i class="bi bi-arrow-up-right"></i>
-                    <?php esc_html_e( 'View all tours', 'bti-travel' ); ?>
-                </a>
-                <p class="private-tours__tagline">
-                    <?php esc_html_e( 'Private Experiences.', 'bti-travel' ); ?><br>
-                    <?php esc_html_e( 'Lasting Impressions.', 'bti-travel' ); ?>
-                </p>
-            </div>
-        </div>
-
-        <?php
-        // ── Source 1: Bokun live data ──────────────────────────────────
-        $bokun_tours = bti_get_bokun_tours( 3 );
-        $use_bokun   = ! empty( $bokun_tours );
-
-        // ── Source 2: WordPress tour posts ────────────────────────────
-        $wp_tours = null;
-        if ( ! $use_bokun ) {
-            $wp_tours = new WP_Query( [
-                'post_type'      => 'tour',
-                'posts_per_page' => 3,
-                'post_status'    => 'publish',
-            ] );
-        }
-        ?>
-
-        <div class="tours-grid">
-
-        <?php if ( $use_bokun ) : ?>
-            <?php foreach ( $bokun_tours as $tour ) : ?>
-            <article class="tour-card tour-card--overlay js-reveal">
-                <div class="tour-card__bg">
-                    <?php if ( ! empty( $tour['image_url'] ) ) : ?>
-                        <img src="<?php echo esc_url( $tour['image_url'] ); ?>"
-                             alt="<?php echo esc_attr( $tour['title'] ); ?>"
-                             loading="lazy">
-                    <?php else : ?>
-                        <div class="placeholder" style="background:linear-gradient(135deg,#0B2A3A,#0B3D2E);"></div>
-                    <?php endif; ?>
-                </div>
-                <div class="tour-card__content">
-                    <div class="tour-card__top">
-                        <div class="tour-card__badges">
-                            <span class="tour-card__badge"><?php esc_html_e( 'Featured', 'bti-travel' ); ?></span>
-                            <?php if ( $tour['badge'] ) : ?>
-                                <span class="tour-card__badge tour-card__badge--category"><?php echo esc_html( $tour['badge'] ); ?></span>
-                            <?php endif; ?>
-                        </div>
-                        <h3 class="tour-card__title">
-                            <a href="<?php echo esc_url( $tour['booking_url'] ?: home_url( '/tours' ) ); ?>">
-                                <?php echo esc_html( $tour['title'] ); ?>
-                            </a>
-                        </h3>
-                        <p class="tour-card__location">
-                            <i class="bi bi-person-walking"></i>
-                            <?php echo esc_html( sprintf( __( 'From %s', 'bti-travel' ), $tour['location'] ) ); ?>
-                        </p>
-                    </div>
-                    <div class="tour-card__panel">
-                        <?php if ( $tour['rating'] > 0 ) : ?>
-                        <div class="tour-card__panel-rating">
-                            <span class="stars"><?php echo str_repeat( '★', min( 5, (int) round( $tour['rating'] ) ) ); ?></span>
-                            <span><?php echo esc_html( number_format( $tour['rating'], 1 ) ); ?></span>
-                        </div>
-                        <?php endif; ?>
-                        <div class="tour-card__panel-row">
-                            <span>
-                                <i class="bi bi-calendar"></i>
-                                <?php echo esc_html( $tour['next_available'] ?: __( 'All Year', 'bti-travel' ) ); ?>
-                            </span>
-                            <?php if ( $tour['duration'] ) : ?>
-                            <span>
-                                <i class="bi bi-clock"></i>
-                                <?php echo esc_html( $tour['duration'] ); ?>
-                            </span>
-                            <?php endif; ?>
-                        </div>
-                        <div class="tour-card__footer">
-                            <div class="tour-card__price">
-                                <?php if ( $tour['price'] ) : ?>
-                                    <i class="bi bi-tag"></i>
-                                    <strong><?php echo esc_html( $tour['currency'] . ' ' . $tour['price'] ); ?></strong>
-                                <?php endif; ?>
-                            </div>
-                            <a href="<?php echo esc_url( $tour['booking_url'] ?: home_url( '/tours' ) ); ?>"
-                               class="tour-card__btn stretched-link">
-                                <?php esc_html_e( 'Book Now', 'bti-travel' ); ?> <i class="bi bi-arrow-right"></i>
-                            </a>
-                        </div>
-                    </div>
-                </div>
-            </article>
-            <?php endforeach; ?>
-
-        <?php elseif ( $wp_tours && $wp_tours->have_posts() ) : ?>
-            <?php while ( $wp_tours->have_posts() ) : $wp_tours->the_post(); ?>
-            <article class="tour-card tour-card--overlay js-reveal">
-                <div class="tour-card__bg">
-                    <?php if ( has_post_thumbnail() ) : ?>
-                        <img src="<?php the_post_thumbnail_url( 'bti-card' ); ?>" alt="<?php the_title_attribute(); ?>" loading="lazy">
-                    <?php else : ?>
-                        <div class="placeholder" style="background:linear-gradient(135deg,#1a3a5f,#0b2a1a);"></div>
-                    <?php endif; ?>
-                </div>
-                <div class="tour-card__content">
-                    <div class="tour-card__top">
-                        <div class="tour-card__badges">
-                            <span class="tour-card__badge"><?php esc_html_e( 'Featured', 'bti-travel' ); ?></span>
-                            <span class="tour-card__badge tour-card__badge--category"><?php esc_html_e( 'Private Tours', 'bti-travel' ); ?></span>
-                        </div>
-                        <h3 class="tour-card__title"><a href="<?php the_permalink(); ?>"><?php the_title(); ?></a></h3>
-                        <p class="tour-card__location">
-                            <i class="bi bi-person-walking"></i>
-                            <?php esc_html_e( 'From Reykjavík', 'bti-travel' ); ?>
-                        </p>
-                    </div>
-                    <div class="tour-card__panel">
-                        <div class="tour-card__panel-rating">
-                            <span class="stars">★★★★★</span>
-                            <span>5.0</span>
-                        </div>
-                        <div class="tour-card__panel-row">
-                            <span><i class="bi bi-calendar"></i> <?php esc_html_e( 'All Year', 'bti-travel' ); ?></span>
-                            <span><i class="bi bi-clock"></i> <?php echo esc_html( get_post_meta( get_the_ID(), '_tour_duration', true ) ?: '8 hours' ); ?></span>
-                        </div>
-                        <div class="tour-card__footer">
-                            <?php $price = get_post_meta( get_the_ID(), '_tour_price', true ); ?>
-                            <div class="tour-card__price">
-                                <i class="bi bi-tag"></i>
-                                <strong><?php echo esc_html( $price ? 'ISK ' . number_format( (float) $price ) : 'ISK 100,000' ); ?></strong>
-                            </div>
-                            <a href="<?php the_permalink(); ?>" class="tour-card__btn">
-                                <?php esc_html_e( 'Book Now', 'bti-travel' ); ?> <i class="bi bi-arrow-right"></i>
-                            </a>
-                        </div>
-                    </div>
-                </div>
-            </article>
-            <?php endwhile; wp_reset_postdata(); ?>
-
-        <?php else : ?>
-            <?php
-            // Static placeholders — shown until Bokun is configured or WP tours added
-            $placeholder_private = [
-                [ 'title' => 'Private South Coast Tour &amp; Buggy Mountain Adventure', 'duration' => '12 hours', 'price' => '109,990', 'bg' => 'linear-gradient(135deg,#0B2A3A,#0B3D2E)' ],
-                [ 'title' => 'Private Campfire and Story Session Tour',                  'duration' => '4 hours',  'price' => '169,990', 'bg' => 'linear-gradient(135deg,#1E1A3A,#0B2A3A)' ],
-                [ 'title' => 'Private Reykjavik Photo Session Tour',                     'duration' => '3 hours',  'price' => '249,990', 'bg' => 'linear-gradient(135deg,#1A2A0B,#1E3A5F)' ],
-            ];
-            foreach ( $placeholder_private as $t ) :
-            ?>
-            <article class="tour-card tour-card--overlay js-reveal">
-                <div class="tour-card__bg">
-                    <div class="placeholder" style="background:<?php echo esc_attr( $t['bg'] ); ?>;"></div>
-                </div>
-                <div class="tour-card__content">
-                    <div class="tour-card__top">
-                        <div class="tour-card__badges">
-                            <span class="tour-card__badge"><?php esc_html_e( 'Featured', 'bti-travel' ); ?></span>
-                            <span class="tour-card__badge tour-card__badge--category"><?php esc_html_e( 'Bestseller Tours', 'bti-travel' ); ?></span>
-                        </div>
-                        <h3 class="tour-card__title">
-                            <a href="<?php echo esc_url( home_url( '/tours' ) ); ?>"><?php echo $t['title']; ?></a>
-                        </h3>
-                        <p class="tour-card__location">
-                            <i class="bi bi-person-walking"></i>
-                            <?php esc_html_e( 'From Reykjavík', 'bti-travel' ); ?>
-                        </p>
-                    </div>
-                    <div class="tour-card__panel">
-                        <div class="tour-card__panel-rating">
-                            <span class="stars">★★★★½</span>
-                            <span>4.9</span>
-                        </div>
-                        <div class="tour-card__panel-row">
-                            <span><i class="bi bi-calendar"></i> <?php esc_html_e( 'All Year', 'bti-travel' ); ?></span>
-                            <span><i class="bi bi-clock"></i> <?php echo esc_html( $t['duration'] ); ?></span>
-                        </div>
-                        <div class="tour-card__footer">
-                            <div class="tour-card__price">
-                                <i class="bi bi-tag"></i>
-                                <strong>ISK <?php echo esc_html( $t['price'] ); ?></strong>
-                            </div>
-                            <a href="<?php echo esc_url( home_url( '/tours' ) ); ?>" class="tour-card__btn">
-                                <?php esc_html_e( 'Book Now', 'bti-travel' ); ?> <i class="bi bi-arrow-right"></i>
-                            </a>
-                        </div>
-                    </div>
-                </div>
-            </article>
-            <?php endforeach; ?>
-        <?php endif; ?>
-
-        </div>
-
-        <div class="trust-badges">
-            <div class="badge-item">
-                <i class="bi bi-shield-check"></i>
-                <?php esc_html_e( 'Best Practice Guarantee', 'bti-travel' ); ?>
-            </div>
-            <div class="badge-item">
-                <i class="bi bi-tag"></i>
-                <?php esc_html_e( 'Easy Booking', 'bti-travel' ); ?>
-            </div>
-            <div class="badge-item">
-                <i class="bi bi-credit-card"></i>
-                <?php esc_html_e( 'Flexible Cancellation', 'bti-travel' ); ?>
-            </div>
-        </div>
-
-    </div>
-</section>
+<?php get_template_part( 'template-parts/sections/home-bestsellers', null, [
+    'list_option'   => 'bti_bokun_list_private_tours_bestsellers',
+    'section_id'    => 'private-tours',
+    'limit'         => 3,
+    'heading_top'   => __( 'Our Bestsellers', 'bti-travel' ),
+    'heading_main'  => __( 'Private Tours', 'bti-travel' ),
+    'description'   => [
+        __( 'Private Tours and Custom Experiences are our expertise. Our team handles every detail and can assist with any additional requirements or add-ons you may need.', 'bti-travel' ),
+        __( 'We can arrange transportation and provide expert advice to help you create your perfect adventure! Check out our bestsellers here! All of our private and custom experiences are operated in late-model premium vehicles.', 'bti-travel' ),
+    ],
+    'view_all_url'  => home_url( '/private-tours' ),
+    'view_all_text' => __( 'View all tours', 'bti-travel' ),
+    'tagline_top'   => __( 'Private Experiences.', 'bti-travel' ),
+    'tagline_bot'   => __( 'Lasting Impressions.', 'bti-travel' ),
+] ); ?>
 
 <!-- ============================================================
-     SIGNATURE MINIBUS DAY TOURS
+     OUR BESTSELLERS MINI BUS DAY TOURS
      ============================================================ -->
-<!-- <div class="section--gray">
-    <div class="split-section__inner">
-
-        Cards column
-        <div>
-            <div style="margin-bottom:1.75rem;">
-                <div class="section-label"><?php esc_html_e( 'Small groups, iconic views', 'bti-travel' ); ?></div>
-                <h2 class="section-title"><?php esc_html_e( 'Signature Minibus Day Tours', 'bti-travel' ); ?></h2>
-            </div>
-
-            <?php
-            $minibus = new WP_Query( [
-                'post_type'      => 'tour',
-                'posts_per_page' => 3,
-                'post_status'    => 'publish',
-                'offset'         => 3,
-            ] );
-            ?>
-
-            <div class="tours-grid" style="--tours-cols:1fr; grid-template-columns:1fr;">
-            <?php if ( $minibus->have_posts() ) : ?>
-                <?php while ( $minibus->have_posts() ) : $minibus->the_post(); ?>
-                <article class="tour-card js-reveal">
-                    <div class="tour-card__image">
-                        <?php if ( has_post_thumbnail() ) : ?>
-                            <img src="<?php the_post_thumbnail_url( 'bti-card' ); ?>" alt="<?php the_title_attribute(); ?>" loading="lazy">
-                        <?php else : ?>
-                            <div class="placeholder" style="background:linear-gradient(135deg,#0B3A5F,#1a4a2a); min-height:180px;"></div>
-                        <?php endif; ?>
-                    </div>
-                    <div class="tour-card__body">
-                        <div class="tour-card__rating">
-                            <span class="stars">★★★★★</span>
-                            <span class="count"><?php echo esc_html( get_post_meta( get_the_ID(), '_tour_reviews', true ) ?: '4.5' ); ?></span>
-                        </div>
-                        <h3 class="tour-card__title"><a href="<?php the_permalink(); ?>"><?php the_title(); ?></a></h3>
-                        <div class="tour-card__meta">⏱ <?php echo esc_html( get_post_meta( get_the_ID(), '_tour_duration', true ) ?: '12 hours' ); ?></div>
-                        <div class="tour-card__footer">
-                            <div class="tour-card__price">
-                                <span><?php esc_html_e( 'From', 'bti-travel' ); ?></span>
-                                <?php
-                                $p = get_post_meta( get_the_ID(), '_tour_price', true );
-                                echo '<strong>' . esc_html( $p ? 'ISK ' . number_format( (float) $p ) : 'ISK 12,990' ) . '</strong>';
-                                ?>
-                            </div>
-                            <a href="<?php the_permalink(); ?>" class="tour-card__btn"><?php esc_html_e( 'Book Now', 'bti-travel' ); ?></a>
-                        </div>
-                    </div>
-                </article>
-                <?php endwhile; wp_reset_postdata(); ?>
-
-            <?php else : ?>
-
-                <?php
-                $placeholder_minibus = [
-                    [ 'title' => 'Winter South Coast Day Tour By Minibus',   'duration' => '12 hours', 'price' => '12,990', 'rating' => '4.5', 'bg' => 'linear-gradient(135deg,#0B3A5F,#1a4a2a)' ],
-                    [ 'title' => 'Summer South Coast Day Tour 2 Minibus',    'duration' => '12 hours', 'price' => '12,990', 'rating' => '4.7', 'bg' => 'linear-gradient(135deg,#1a4a2a,#0B3A5F)' ],
-                    [ 'title' => 'Golden Circle &amp; Kerid Day Tour By Minibus', 'duration' => '9 hours',  'price' => '10,990', 'rating' => '4.8', 'bg' => 'linear-gradient(135deg,#2a3a5f,#1a2a4a)' ],
-                ];
-                foreach ( $placeholder_minibus as $t ) :
-                ?>
-                <article class="tour-card js-reveal">
-                    <div class="tour-card__image">
-                        <div class="placeholder" style="background:<?php echo esc_attr( $t['bg'] ); ?>; min-height:180px;"></div>
-                    </div>
-                    <div class="tour-card__body">
-                        <div class="tour-card__rating">
-                            <span class="stars">★★★★★</span>
-                            <span class="count"><?php echo esc_html( $t['rating'] ); ?></span>
-                        </div>
-                        <h3 class="tour-card__title">
-                            <a href="<?php echo esc_url( home_url( '/tours' ) ); ?>"><?php echo $t['title']; ?></a>
-                        </h3>
-                        <div class="tour-card__meta">⏱ <?php echo esc_html( $t['duration'] ); ?></div>
-                        <div class="tour-card__footer">
-                            <div class="tour-card__price">
-                                <span><?php esc_html_e( 'From', 'bti-travel' ); ?></span>
-                                <strong>ISK <?php echo esc_html( $t['price'] ); ?></strong>
-                            </div>
-                            <a href="<?php echo esc_url( home_url( '/tours' ) ); ?>" class="tour-card__btn"><?php esc_html_e( 'Book Now', 'bti-travel' ); ?></a>
-                        </div>
-                    </div>
-                </article>
-                <?php endforeach; ?>
-
-            <?php endif; ?>
-            </div>
-
-            <div style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:1rem; margin-top:1.5rem;">
-                <a href="<?php echo esc_url( home_url( '/tours' ) ); ?>" class="view-all-link"><?php esc_html_e( 'View all tours', 'bti-travel' ); ?></a>
-            </div>
-
-            <div class="trust-badges">
-                <div class="badge-item"><?php esc_html_e( 'Best Practice Guarantee', 'bti-travel' ); ?></div>
-                <div class="badge-item"><?php esc_html_e( 'Easy Booking', 'bti-travel' ); ?></div>
-                <div class="badge-item"><?php esc_html_e( 'Flexible Cancellation', 'bti-travel' ); ?></div>
-            </div>
-        </div>
-
-        Text column
-        <div class="split-section__text js-reveal">
-            <p>
-                <?php esc_html_e( 'The Minibus Tours are operated by our trusted local partners in small groups using comfortable, door-to-door vehicles, ensuring you enjoy a relaxed, intimate travelling experience.', 'bti-travel' ); ?>
-            </p>
-            <p>
-                <?php esc_html_e( 'We ensure that our professional and highly knowledgeable driver guides are always available to make your journey enjoyable, seamless, and most memorable.', 'bti-travel' ); ?>
-            </p>
-            <div class="split-section__cert-badges">
-                <span class="split-section__cert-badge">✓ NSF Certified</span>
-                <span class="split-section__cert-badge">★ Tripadvisor</span>
-            </div>
-        </div>
-
-    </div>
-</div> -->
+<?php get_template_part( 'template-parts/sections/home-bestsellers', null, [
+    'list_option'   => 'bti_bokun_list_minibus_bestsellers',
+    'section_id'    => 'minibus-bestsellers',
+    'limit'         => 3,
+    'heading_top'   => __( 'Signature Minibus', 'bti-travel' ),
+    'heading_main'  => __( 'Day Tours', 'bti-travel' ),
+    'description'   => [
+        __( 'Our Mini Bus Day Tours are operated by our carefully selected and trusted local partners, who meet the same high standards of safety, reliability, and service that we value.', 'bti-travel' ),
+        __( 'Travel in small groups in comfortable, door-to-door vehicles for a relaxed, intimate journey to Iceland\'s most iconic landscapes and hidden gems.', 'bti-travel' ),
+    ],
+    'view_all_url'  => home_url( '/mini-bus-day-tours' ),
+    'view_all_text' => __( 'View all day tours', 'bti-travel' ),
+    'tagline_top'   => __( 'Small Groups.', 'bti-travel' ),
+    'tagline_bot'   => __( 'Iconic Views.', 'bti-travel' ),
+] ); ?>
 
 <!-- ============================================================
-     PRIVATE AIRPORT TRANSFER
+     OUR BESTSELLERS PRIVATE AIRPORT TRANSFER
      ============================================================ -->
-<!-- <section class="section" id="airport-transfer">
-    <div class="split-section__inner split-section__inner--reversed" style="max-width:1280px; margin-inline:auto; padding-inline:1.5rem; display:grid; gap:3.5rem; align-items:start;">
+<?php get_template_part( 'template-parts/sections/home-bestsellers', null, [
+    'list_option'   => 'bti_bokun_list_airport_transfer_bestsellers',
+    'section_id'    => 'airport-transfer-bestsellers',
+    'limit'         => 3,
+    'heading_top'   => __( 'Private Airport', 'bti-travel' ),
+    'heading_main'  => __( 'Transfer', 'bti-travel' ),
+    'description'   => [
+        __( 'Start your Iceland adventure the right way with a private airport transfer between Keflavík Airport, Reykjavík, and the Blue Lagoon.', 'bti-travel' ),
+        __( 'Our transfers are punctual, safe, and reliably operated by professional drivers in well-maintained, comfortable vehicles for families and groups of all sizes.', 'bti-travel' ),
+    ],
+    'view_all_url'  => home_url( '/private-airport-transfer' ),
+    'view_all_text' => __( 'View all transfers', 'bti-travel' ),
+    'tagline_top'   => __( 'Arrive Smoothly.', 'bti-travel' ),
+    'tagline_bot'   => __( 'Depart Effortlessly.', 'bti-travel' ),
+] ); ?>
 
-        Text column
-        <div class="split-section__text js-reveal">
-            <div class="section-label"><?php esc_html_e( 'Arrive Smoothly, Depart Effortlessly', 'bti-travel' ); ?></div>
-            <h2 class="section-title"><?php esc_html_e( 'Private Airport Transfer', 'bti-travel' ); ?></h2>
-            <p>
-                <?php esc_html_e( 'We offer private airport transfers between your accommodation, Keflavik Airport, Reykjavik, and the Blue Lagoon — and more.', 'bti-travel' ); ?>
-            </p>
-            <p>
-                <?php esc_html_e( 'Our transfers are punctual, safe, and reliably operated by professional drivers in well-maintained, comfortable vehicles for families and groups of all sizes.', 'bti-travel' ); ?>
-            </p>
-            <a href="<?php echo esc_url( home_url( '/tours' ) ); ?>" class="view-all-link" style="display:inline-flex; margin-top:0.75rem;">
-                <?php esc_html_e( 'View all tours', 'bti-travel' ); ?>
-            </a>
-        </div>
-
-        Cards column
-        <div>
-            <div class="tours-grid" style="grid-template-columns:1fr;">
-                <?php
-                $transfers = [
-                    [ 'title' => 'Private Transfer to Reykjavik With Stop at Blue Lagoon',          'price' => '85,000', 'reviews' => '52', 'bg' => 'linear-gradient(135deg,#1a3a5f,#2a4a6f)' ],
-                    [ 'title' => 'Private Transfer to Reykjavik Airport With Stop at Blue Lagoon',  'price' => '85,000', 'reviews' => '47', 'bg' => 'linear-gradient(135deg,#2a3a5f,#1a4a5f)' ],
-                    [ 'title' => 'Private Transfer to Keflavik Airport With Stop at Blue Lagoon',   'price' => '90,000', 'reviews' => '38', 'bg' => 'linear-gradient(135deg,#3a3a5f,#1a3a6f)' ],
-                ];
-                foreach ( $transfers as $tr ) :
-                ?>
-                <article class="tour-card js-reveal">
-                    <div class="tour-card__image">
-                        <div class="placeholder" style="background:<?php echo esc_attr( $tr['bg'] ); ?>; min-height:180px;"></div>
-                        <span class="tour-card__badge"><?php esc_html_e( 'Transfer', 'bti-travel' ); ?></span>
-                    </div>
-                    <div class="tour-card__body">
-                        <div class="tour-card__rating">
-                            <span class="stars">★★★★★</span>
-                            <span class="count">(<?php echo esc_html( $tr['reviews'] ); ?> <?php esc_html_e( 'reviews', 'bti-travel' ); ?>)</span>
-                        </div>
-                        <h3 class="tour-card__title">
-                            <a href="<?php echo esc_url( home_url( '/tours' ) ); ?>"><?php echo esc_html( $tr['title'] ); ?></a>
-                        </h3>
-                        <div class="tour-card__footer">
-                            <div class="tour-card__price">
-                                <span><?php esc_html_e( 'From', 'bti-travel' ); ?></span>
-                                <strong>ISK <?php echo esc_html( $tr['price'] ); ?></strong>
-                            </div>
-                            <a href="<?php echo esc_url( home_url( '/tours' ) ); ?>" class="tour-card__btn"><?php esc_html_e( 'Book Now', 'bti-travel' ); ?></a>
-                        </div>
-                    </div>
-                </article>
-                <?php endforeach; ?>
-            </div>
-
-            <div class="trust-badges">
-                <div class="badge-item"><?php esc_html_e( 'Best Practice Guarantee', 'bti-travel' ); ?></div>
-                <div class="badge-item"><?php esc_html_e( 'Easy Booking', 'bti-travel' ); ?></div>
-                <div class="badge-item"><?php esc_html_e( 'Flexible Cancellation', 'bti-travel' ); ?></div>
-            </div>
-        </div>
-
-    </div>
-</section> -->
 
 <!-- ============================================================
      GEMS OF ICELAND
      ============================================================ -->
 <section class="gems-section" id="gems">
-    <div class="container-fluid">
+    <div class="container-fluid p-0">
 
         <div class="gems-section__header">
             <h1 class="headline"><?php esc_html_e( 'Gems of Iceland', 'bti-travel' ); ?></h2>
@@ -874,7 +518,7 @@ $puffin_slide_ids = array_filter( $all_puffin_ids, fn( $id ) => $id !== $feature
 <!-- ============================================================
      GOOD TO KNOW
      ============================================================ -->
-<section class="good-to-know" id="good-to-know" aria-label="<?php esc_attr_e( 'Good to Know', 'bti-travel' ); ?>">
+<section class="good-to-know good-to-know--home p-0 p-lg-5" id="good-to-know" aria-label="<?php esc_attr_e( 'Good to Know', 'bti-travel' ); ?>">
 
     <!-- Video background -->
     <video class="good-to-know__video" autoplay muted loop playsinline preload="none"
@@ -883,9 +527,9 @@ $puffin_slide_ids = array_filter( $all_puffin_ids, fn( $id ) => $id !== $feature
     </video>
     <div class="good-to-know__overlay" aria-hidden="true"></div>
 
-    <div class="good-to-know__inner">
+    <div class="good-to-know__inner m-0 m-md-0 m-lg-0 m-xxl-5 p-4 p-lg-5">
 
-        <h2 class="headline headline--light good-to-know__heading">
+        <h2 class="headline headline--light good-to-know__heading mx-0 px-0 mb-4 my-md-4 my-lg-4 my-xxl-5 pb-0 pb-xxl-5 js-reveal">
             <?php esc_html_e( 'Good to Know', 'bti-travel' ); ?>
         </h2>
 
@@ -933,7 +577,7 @@ $puffin_slide_ids = array_filter( $all_puffin_ids, fn( $id ) => $id !== $feature
                          loading="lazy">
                 </div>
                 <div class="gk-card__body">
-                    <h3 class="gk-card__title"><?php echo esc_html( $item['title'] ); ?></h3>
+                    <h3 class="gk-card__title m-0"><?php echo esc_html( $item['title'] ); ?></h3>
                     <p class="gk-card__text"><?php echo esc_html( $item['text'] ); ?></p>
                 </div>
             </div>
@@ -950,7 +594,7 @@ $puffin_slide_ids = array_filter( $all_puffin_ids, fn( $id ) => $id !== $feature
     <div class="reviews-section__inner">
 
         <!-- Header -->
-        <div class="reviews-section__head pb-0 pb-md-3">
+        <div class="reviews-section__head pb-0 pb-md-3 js-reveal">
             <h2 class="headline"><?php esc_html_e( 'What Our Customers Say', 'bti-travel' ); ?></h2>
 
             <!-- Platform logos row -->
@@ -1082,7 +726,7 @@ $puffin_slide_ids = array_filter( $all_puffin_ids, fn( $id ) => $id !== $feature
         ?>
 
         <!-- ── Unified review strip ──────────────────────────── -->
-        <div class="reviews-carousel py-5" id="reviews-carousel">
+        <div class="reviews-carousel py-5 js-reveal" id="reviews-carousel">
             <div class="reviews-carousel__track js-rev-strip" id="rev-track">
                 <?php foreach ( $all_reviews as $i => $r ) :
                     if ( $i > 0 ) {
@@ -1154,7 +798,7 @@ $puffin_slide_ids = array_filter( $all_puffin_ids, fn( $id ) => $id !== $feature
                 <a href="https://www.tripadvisor.com/Attraction_Review-g189970-d7114387-Reviews-Back_to_Iceland_travel-Reykjavik_Capital_Region.html"
                    class="rev-cta-btn" target="_blank" rel="noopener noreferrer">
                     <img src="<?php echo esc_url( $rev_img . '/tripadvisor_60.svg' ); ?>"
-                         alt="" width="36" height="36" loading="lazy" aria-hidden="true">
+                         alt="" width="48" loading="lazy" aria-hidden="true">
                     <div class="rev-cta-btn__text">
                         <span class="rev-cta-btn__name">Tripadvisor</span>
                         <span class="rev-cta-btn__sub"><?php esc_html_e( 'Back to Iceland Travel', 'bti-travel' ); ?></span>
@@ -1163,7 +807,7 @@ $puffin_slide_ids = array_filter( $all_puffin_ids, fn( $id ) => $id !== $feature
                 <a href="https://www.google.com/search?sca_esv=ef91e3cdcba5483e&sxsrf=ANbL-n7CFJKxzzwQtrDbCii0I_DiGbR_Bw:1775873374620&si=AL3DRZEsmMGCryMMFSHJ3StBhOdZ2-6yYkXd_doETEE1OR-qOb9TJUy-XlutuhjIwX-sVT4R5Clj2Iq2mtHA8kuqqxLotvJAIkLR5gkhigEqt-rnoEmd-TsXV8i-GEGGQMIRlxYrZu3NNnviE0Qnmv-z1STFJTalaw%3D%3D&q=Back+To+Iceland+Travel+Reviews&sa=X&ved=2ahUKEwj_3qPt2-STAxXsUvUHHUieEFUQ0bkNegQIIxAH&biw=2729&bih=1238&dpr=2"
                    class="rev-cta-btn" target="_blank" rel="noopener noreferrer">
                     <img src="<?php echo esc_url( $rev_img . '/google-reviews_60.svg' ); ?>"
-                         alt="" width="36" height="36" loading="lazy" aria-hidden="true">
+                         alt="" width="48" loading="lazy" aria-hidden="true">
                     <div class="rev-cta-btn__text">
                         <span class="rev-cta-btn__name">Google Reviews</span>
                         <span class="rev-cta-btn__sub"><?php esc_html_e( 'Back to Iceland Travel', 'bti-travel' ); ?></span>

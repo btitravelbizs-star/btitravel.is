@@ -23,7 +23,7 @@ body {
 h1, h2, h3, h4, h5, h6 {
   font-family: $font-display;
   text-transform: uppercase;
-  letter-spacing: 0.04em;
+  letter-spacing: 0;
   color: $color-primary;
 }
 
@@ -69,7 +69,7 @@ h1, h2, h3, h4, h5, h6 {
   letter-spacing: 0.02em;
   text-transform: uppercase;
   color: $color-primary;
-  margin: 0 0 0.75rem;
+  margin: 0 0 1.5rem;
 
   &--light  { color: #fff; }
   &--muted  { color: $color-text-muted; }
@@ -93,427 +93,7 @@ h1, h2, h3, h4, h5, h6 {
 
 a { color: $color-accent; transition: color $transition; &:hover { color: $color-accent-dark; } }
 
-// ============================================================
-// SITE HEADER
-// ============================================================
-.site-header {
-  position: fixed;
-  top: 0; left: 0; right: 0;
-  z-index: 1000;
-  height: $nav-height;
-  display: block;
-  align-items: center;
-  transition: background-color 0.4s ease, box-shadow 0.4s ease;
-  background-color: transparent;
-  box-shadow: none;
-
-  &.is-scrolled {
-    display: flex;
-    padding-top: 0 !important;
-    padding-bottom: 0 !important;
-    box-shadow: 0 1px 10px rgba(0, 0, 0, 0.10);
-    border-bottom: 1px solid #FFF;
-    background: rgba(255, 255, 255, 0.90);
-    box-shadow: 0 6px 8px 0 rgba(0, 0, 0, 0.10);
-    backdrop-filter: blur(5px);
-  }
-
-  .header-inner {
-    width: 100%;
-    max-width: 100%;
-    margin-inline: auto;
-    padding-inline: 0;
-    padding: 0;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 1.5rem;
-
-    // @include bp-md { padding-inline: 2.5rem; }
-    // @include bp-lg { padding-inline: 3rem; }
-  }
-}
-
-// ---- Logo ----
-.site-logo {
-  display: flex;
-  align-items: center;
-  text-decoration: none;
-  flex: 1;
-
-  &__img {
-    height: 42px;
-    width: auto;
-    display: block;
-  }
-
-  // White logo on transparent header
-  &__img--white { display: block; }
-  &__img--dark  { display: none; }
-
-  // Swap to dark logo once header scrolled
-  .site-header.is-scrolled & {
-    .site-logo__img--white { display: none; }
-    .site-logo__img--dark  { display: block; }
-  }
-
-  &:hover { text-decoration: none; }
-
-  // @media (min-width: 768px) {
-  //   flex: 0.2 !important;
-  // }
-}
-
-// ---- Navigation ----
-.site-nav {
-  display: none;
-  flex: 1;
-  justify-content: center;
-  cursor: pointer;
-
-  @include bp-md { display: flex; align-items: center; }
-}
-
-// Nav pill container
-.nav-pill {
-  display: flex;
-  align-items: center;
-  border-radius: var(--rounded-cicle, 999px);
-  background: rgba(0, 0, 0, 0.10);
-  backdrop-filter: blur(2px);
-  -webkit-backdrop-filter: blur(12px);
-  padding: 0;
-  transition: background-color $transition, border-color $transition;
-
-  .site-header.is-scrolled & {
-    // border-radius: var(--rounded-cicle, 999px);
-    background-color: transparent !important;
-    backdrop-filter: none;
-  }
-
-  // WordPress ul
-  ul {
-    display: flex;
-    align-items: center;
-    list-style: none;
-    margin: 0;
-    padding: 0;
-    gap: 0;
-  }
-
-  // Each menu item
-  li {
-    position: relative;
-
-    // Separator: items after the 2nd get a left border
-    // &.menu-item-separator::before,
-    // &:nth-child(3)::before {
-    //   content: '';
-    //   display: inline-block;
-    //   width: 1px;
-    //   height: 16px;
-    //   background: rgba($color-white, 0.35);
-    //   vertical-align: middle;
-    //   margin-right: 4px;
-
-    //   .site-header.is-scrolled & { background: rgba($color-text, 0.2); }
-    // }
-  }
-
-  // Nav links
-  li > a {
-    display: flex;
-    width: 148px;
-    padding: 12px var(--p-4, 24px);
-    justify-content: center;
-  cursor: pointer;
-    align-items: center;
-    gap: 10px;
-    flex-shrink: 0;
-    border-radius: var(--rounded-cicle, 999px);
-
-    color: rgba($color-white, 0.9);
-    text-align: center;
-    /* Headings/h6 */
-    font-family: $font-body;
-    font-size: 1rem;
-    font-style: normal;
-    font-weight: 300;
-    line-height: 120%; /* 19.2px */
-
-    text-decoration: none;
-    white-space: nowrap;
-    transition: color $transition, background-color $transition;
-    border: none;
-
-    &:hover { 
-      border: none !important; 
-      color: $color-accent;
-      background: $color-bg;
-    }
-
-    .site-header.is-scrolled & {
-      color: $color-text;
-      &:hover { color: $color-accent; }
-    }
-  }
-
-  // Active / current page — white pill
-  li.current-menu-item > a,
-  li.current-menu-ancestor > a,
-  li.current_page_item > a {
-    background: $color-white;
-    border: none !important;
-    color: $color-accent !important;
-
-    .site-header.is-scrolled & {
-      border: 1px solid #f5f5f5!important;
-    }
-  }
-
-  // Dropdown
-  li.menu-item-has-children {
-    > a::after {
-      content: '';
-      display: inline-block;
-      width: 0; height: 0;
-      border-left: 4px solid transparent;
-      border-right: 4px solid transparent;
-      border-top: 4px solid currentColor;
-      margin-left: 5px;
-      vertical-align: middle;
-      opacity: 0.7;
-    }
-
-    > ul.sub-menu {
-      display: none;
-      position: absolute;
-      top: calc(100% + 14px);
-      left: 50%;
-      transform: translateX(-50%);
-      min-width: 240px;
-      background: $color-white;
-      border-radius: 16px;
-      padding: 10px;
-      box-shadow: 0 12px 40px rgba(0, 0, 0, 0.15);
-      z-index: 100;
-
-      // small triangle connector
-      &::before {
-        content: '';
-        position: absolute;
-        top: -6px;
-        left: 50%;
-        transform: translateX(-50%);
-        width: 12px;
-        height: 12px;
-        background: $color-white;
-        border-radius: 2px;
-        clip-path: polygon(50% 0%, 0% 100%, 100% 100%);
-      }
-
-      li::before { display: none !important; }
-
-      li > a {
-        display: block;
-        padding: 0.8rem 1.25rem;
-        border-radius: 10px;
-        font-size: 0.9375rem;
-        font-weight: 400;
-        color: $color-text !important;
-        white-space: nowrap;
-        transition: background $transition, color $transition;
-
-        &:hover {
-          background: rgba($color-accent, 0.07);
-          color: $color-accent !important;
-        }
-      }
-    }
-
-    &:hover > ul.sub-menu { display: block; }
-
-    // Active dropdown parent
-    &:hover > a,
-    &.current-menu-ancestor > a {
-      background: $color-white;
-      color: $color-accent !important;
-    }
-  }
-}
-
-// ---- Header right: social + CTA ----
-.header-actions {
-  display: none;
-  align-items: center;
-  justify-content: flex-end;
-  gap: 1rem;
-  flex: 1;
-
-  @include bp-md { display: flex; }
-}
-
-.header-social {
-  display: none;
-  align-items: center;
-  gap: var(--p-4, 24px);
-
-  @include bp-xl { display: flex; }
-
-  a {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-  cursor: pointer;
-    transition: filter $transition;
-
-    img { display: block; filter: brightness(0) invert(1); }
-
-    &:hover img { filter: brightness(0) saturate(100%) invert(35%) sepia(95%) saturate(476%) hue-rotate(112deg) brightness(95%) contrast(90%); }
-
-    .site-header.is-scrolled & img { filter: brightness(0); }
-
-    .site-header.is-scrolled &:hover img { filter: brightness(0) saturate(100%) invert(35%) sepia(95%) saturate(476%) hue-rotate(112deg) brightness(95%) contrast(90%); }
-  }
-}
-
-.nav-cta {
-  display: flex;
-  padding: 12px var(--p-4, 24px);
-  justify-content: center;
-  cursor: pointer;
-  align-items: center;
-  gap: 10px;
-
-  border-radius: var(--rounded-cicle, 999px);
-  background: rgba(255, 255, 255, 0.70);
-  backdrop-filter: blur(2px);
-
-  // padding: 0.5rem 1.25rem 0.5rem 0.85rem;
-  // border-radius: 999px;
-  // border: 1.5px solid rgba($color-white, 0.8);
-  // color: $color-white !important;
-  // font-family: $font-body;
-  // font-size: 0.875rem;
-  // font-weight: 500;
-  // text-decoration: none;
-  // white-space: nowrap;
-  // transition: background-color $transition, border-color $transition, color $transition;
-
-  img { 
-    color: $color-accent; 
-    // filter: brightness(0) invert(1); 
-    // transition: filter $transition; 
-  }
-
-  &:hover {
-    color: $color-accent !important;
-    background: rgba($color-white, 1);
-  }
-
-  .site-header.is-scrolled & {
-    background: $color-accent;
-      border-color: $color-accent;
-      color: $color-white !important;
-      img { filter: brightness(0) invert(1); }
-
-    // img { 
-    //   color: $color-text; 
-    // }
-
-    // &:hover {
-    //   background: $color-accent;
-    //   border-color: $color-accent;
-    //   color: $color-accent !important;
-    //   img { filter: brightness(0) invert(1); }
-    // }
-  }
-}
-
-// ---- Mobile Toggle ----
-.menu-toggle {
-  display: flex;
-  flex-direction: column;
-  gap: 5px;
-  padding: 8px;
-  background: none;
-  border: none;
-  cursor: pointer;
-
-  @include bp-md { display: none; }
-
-  span {
-    display: block;
-    width: 22px;
-    height: 1.5px;
-    background-color: $color-white;
-    border-radius: 2px;
-    transition: transform $transition, opacity $transition;
-
-    .site-header.is-scrolled & { background-color: $color-text; }
-  }
-
-  &[aria-expanded="true"] {
-    span:nth-child(1) { transform: translateY(6.5px) rotate(45deg); }
-    span:nth-child(2) { opacity: 0; }
-    span:nth-child(3) { transform: translateY(-6.5px) rotate(-45deg); }
-  }
-}
-
-// Mobile nav open
-.site-nav.is-open {
-  display: flex;
-  flex-direction: column;
-  position: fixed;
-  inset: $nav-height 0 0 0;
-  background-color: $color-white;
-  padding: 2rem 1.5rem;
-  gap: 0.25rem;
-  z-index: 999;
-  box-shadow: 0 8px 40px rgba(0, 0, 0, 0.15);
-
-  .nav-pill {
-    flex-direction: column;
-    background: none;
-    border: none;
-    backdrop-filter: none;
-    padding: 0;
-    border-radius: 0;
-    width: 100%;
-
-    ul { flex-direction: column; width: 100%; }
-
-    li { width: 100%; }
-    li::before { display: none !important; }
-
-    li > a {
-      border-radius: 8px;
-      padding: 0.75rem 1rem;
-      font-size: 1rem;
-      color: $color-text !important;
-      border: none !important;
-
-      &:hover { color: $color-accent !important; background: rgba($color-accent, 0.05); }
-    }
-
-    li.current-menu-item > a,
-    li.current_page_item > a {
-      background: rgba($color-accent, 0.08);
-      color: $color-accent !important;
-    }
-
-    li.menu-item-has-children > ul.sub-menu {
-      position: static;
-      transform: none;
-      box-shadow: none;
-      padding: 0 0 0 1rem;
-      border-radius: 0;
-      display: block;
-
-      // li > a { font-size: 0.9rem; border-bottom: 1px solid $color-border; }
-    }
-  }
-}
+// Site header / nav styles moved to _header.scss
 
 // ============================================================
 // HERO SWIPER
@@ -529,6 +109,35 @@ a { color: $color-accent; transition: color $transition; &:hover { color: $color
 
   // Keep Swiper wrapper as a proper stacking context
   .swiper-wrapper { height: 100%; }
+}
+
+// Standalone hero (non-swiper) reusing hero-slide layout for inner pages
+.hero-slide--standalone {
+  position: relative;
+  width: 100%;
+  height: auto;
+  min-height: clamp(520px, 80vh, 820px);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+
+  // Show __left / __right immediately (the swiper-active animation hooks won't fire)
+  .hero-slide__left,
+  .hero-slide__right {
+    opacity: 1 !important;
+    transform: none !important;
+    transition: none !important;
+  }
+
+  // No top "Discover Iceland" block here — bottom bar is the only content
+  .hero-slide__contents {
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+  }
 }
 
 // Individual slide — Figma layout: big centred title + bottom-left section info + bottom-right social proof
@@ -605,7 +214,7 @@ a { color: $color-accent; transition: color $transition; &:hover { color: $color
       opacity: 1;
       transform: none;
       transition: none;
-      padding: 2.5rem 1.5rem 1.5rem;
+      // padding: 2.5rem 1.5rem 1.5rem;
 
       .swiper-slide-active & {
         transform: none;
@@ -619,8 +228,7 @@ a { color: $color-accent; transition: color $transition; &:hover { color: $color
     font-size: clamp(4.5rem, 11vw, 8rem);
     font-style: normal;
     font-weight: 900;
-    // line-height: 120%; /* 168px */
-    // letter-spacing: -0.01em;
+    line-height: 90%;
     text-transform: uppercase;
     color: $color-white;
     text-shadow:  0 4px 4px rgba(0, 0, 0, 0.25);
@@ -655,7 +263,7 @@ a { color: $color-accent; transition: color $transition; &:hover { color: $color
       &:hover img { filter: brightness(0) saturate(100%) invert(35%) sepia(95%) saturate(476%) hue-rotate(112deg) brightness(95%) contrast(90%); }
     }
 
-    @include bp-xl { display: none; }
+    @include bp-xxl { display: none; }
   }
 
   // ── Bottom bar ─────────────────────────────────────────────
@@ -663,9 +271,9 @@ a { color: $color-accent; transition: color $transition; &:hover { color: $color
     z-index: 2;
     padding: 1.5rem; // mobile default
 
-    // @media (max-width: 767px) {
-    //   padding: 1rem 1.5rem 3rem;
-    // }
+    @include bp-sm-down { 
+        padding-bottom: 4rem
+    }
     @media (min-width: 768px) {
         padding: 0 4rem 3rem; /* at 1280-ish range */
     }
@@ -814,9 +422,26 @@ a { color: $color-accent; transition: color $transition; &:hover { color: $color
   backdrop-filter: blur(4px);
   -webkit-backdrop-filter: blur(18px);
   border: none;
-  border-radius: var(--p-4, 24px);
-  padding: var(--p-3, 16px) var(--p-4, 24px);
+  border-radius: 24px;
+  padding: 16px 24px;
   min-width: 430px;
+  
+  @include bp-sm-down {
+    width: 100% !important;
+    min-width: 0;
+    padding: 1rem;
+
+    &--ta {
+      .hbadge__title { font-size: 0.938rem !important; }
+      .hbadge__sub { font-size: 0.813rem !important; }
+      .hbadge__logo img { width: 48px !important; height: 48px !important; }
+    }
+
+    // &__branch {
+    //   width: 18px !important;
+    // }
+
+  }
 
   // ── Card 1: TripAdvisor ──────────────────────────────────
   &--ta {
@@ -842,7 +467,7 @@ a { color: $color-accent; transition: color $transition; &:hover { color: $color
     }
   }
 
-  // ── Card 2: Rating ───────────────────────────────────────
+  // ── Card 2: Rating ─────────────────────────────────────── 
   &--rating { gap: 0; }
 
   &__score-wrap {
@@ -851,6 +476,11 @@ a { color: $color-accent; transition: color $transition; &:hover { color: $color
     gap: 0.3rem;
     flex-shrink: 0;
     padding-right: 1rem;
+
+    @include bp-sm-down {
+      .hbadge__branch { width: 18px !important; }
+      .hbadge__score { font-weight: 600; }
+    }
   }
 
   &__score {
@@ -869,14 +499,6 @@ a { color: $color-accent; transition: color $transition; &:hover { color: $color
     flex-shrink: 0;
     aspect-ratio: 4/9;
   }
-
-  // &__divider {
-  //   width: 1px;
-  //   height: 52px;
-  //   background: rgba($color-white, 0.2);
-  //   flex-shrink: 0;
-  //   margin-right: 1rem;
-  // }
 
   // Outer column: top row + label below
   &__review {
@@ -905,10 +527,11 @@ a { color: $color-accent; transition: color $transition; &:hover { color: $color
       margin-left: -11px;
       background: rgba($color-white, 0.15);
       &:first-child { margin-left: 0; }
+      @include bp-sm-down { width: 24px; height: 24px; }
     }
   }
 
-  &__count {
+  .hbadge__count {
     font-family: $font-display;
     font-size: 14px;
     font-weight: 400;
@@ -917,14 +540,16 @@ a { color: $color-accent; transition: color $transition; &:hover { color: $color
     font-style: normal;
     font-weight: 400;
     line-height: 150%; /* 21px */
+    padding-top: 2px;
   }
 
   // SVG star images
-  &__stars {
+  .hbadge__stars {
     display: flex;
     align-items: center;
     gap: 0.15rem;
     img { width: 16px; height: 16px; display: block; }
+    @include bp-sm-down { width: 12px; height: 12px; }
   }
 
   // Row 2: label below
@@ -935,7 +560,12 @@ a { color: $color-accent; transition: color $transition; &:hover { color: $color
     color: rgba($color-white, 0.88);
     white-space: nowrap;
     line-height: 150%; /* 21px */
+
+    @include bp-sm-down {
+      font-size: 11px;
+    }
   }
+
 }
 
 // ---- Custom pagination bullets ----
@@ -1078,6 +708,61 @@ a { color: $color-accent; transition: color $transition; &:hover { color: $color
 }
 
 // ============================================================
+// Custom Bestsellers / STYLES
+// ============================================================
+.home-bestsellers {
+  display: flex;
+  flex-direction: column;
+  gap: 2rem;
+  padding: 1.5rem; /* mobile */
+
+  &#private-tours,
+  &#airport-transfer-bestsellers {
+    background: #F5F5F5;
+  }
+
+  @media (min-width: 768px) {
+      padding: 3rem 3rem; /* at 1280-ish range */
+      gap: 3rem;
+  }
+  @media (min-width: 1281px) {
+      padding: 7.5rem 7.5rem; /* large screens */
+      gap: 7rem;
+  }
+
+  &__header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+
+    p:last-child { margin-bottom: 0; }
+  }
+
+  &__body {
+    display: flex;
+    flex-direction: column;
+    gap: 2rem;
+
+    @media (min-width: 768px) {
+      gap: 3rem;
+    }
+    @media (min-width: 1281px) {
+      gap: 4rem;
+    }
+  }
+
+  .tours-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 1.25rem;
+
+    @include bp-sm { grid-template-columns: repeat(2, 1fr); }
+    @include bp-lg { grid-template-columns: repeat(3, 1fr); }
+  }
+}
+
+
+// ============================================================
 // YOUR JOURNEY / EXPERTISE SECTION
 // ============================================================
 .journey-section {
@@ -1195,191 +880,47 @@ a { color: $color-accent; transition: color $transition; &:hover { color: $color
   @include bp-lg { grid-template-columns: repeat(3, 1fr); }
 }
 
-.tour-card {
-  background: $color-white;
-  border: 1px solid $color-border;
-  border-radius: 10px;
-  overflow: hidden;
-  display: flex;
-  flex-direction: column;
-  transition: transform $transition, box-shadow $transition;
-  text-decoration: none;
-
-  &:hover {
-    transform: translateY(-5px);
-    box-shadow: $shadow-lg;
-  }
-
-  // Image
-  &__image {
-    position: relative;
-    aspect-ratio: 4 / 3;
-    overflow: hidden;
-    flex-shrink: 0;
-
-    img {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      display: block;
-      transition: transform $transition-slow;
-    }
-
-    .placeholder {
-      width: 100%;
-      height: 100%;
-      min-height: 200px;
-      display: block;
-    }
-  }
-
-  &:hover &__image img { transform: scale(1.05); }
-
-  &__badge {
-    position: absolute;
-    top: 0.75rem;
-    left: 0.75rem;
-    z-index: 1;
-    font-size: 0.6rem;
-    font-weight: 700;
-    letter-spacing: 0.12em;
-    text-transform: uppercase;
-    color: $color-white;
-    background-color: $color-accent;
-    padding: 4px 10px;
-    border-radius: 3px;
-
-    &--orange { background-color: $color-accent-2; }
-  }
-
-  // Body
-  &__body {
-    padding: 1.15rem;
-    flex: 1;
-    display: flex;
-    flex-direction: column;
-  }
-
-  &__rating {
-    display: flex;
-    align-items: center;
-    gap: 0.35rem;
-    margin-bottom: 0.5rem;
-
-    .stars { color: #F5A623; font-size: 0.78rem; letter-spacing: 0.05em; }
-    .count { font-size: 0.72rem; color: $color-text-muted; }
-  }
-
-  &__title {
-    font-family: $font-display;
-    font-size: 1.15rem;
-    font-weight: 700;
-    letter-spacing: 0.04em;
-    text-transform: uppercase;
-    color: $color-primary;
-    line-height: 1.2;
-    margin-bottom: 0.4rem;
-    flex: 1;
-
-    a { color: $color-primary; text-decoration: none; &:hover { color: $color-accent; } }
-  }
-
-  &__meta {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.25rem 0.75rem;
-    font-size: 0.76rem;
-    color: $color-text-muted;
-    margin-bottom: 0.6rem;
-  }
-
-  &__avail {
-    font-size: 0.76rem;
-    color: $color-accent;
-    font-weight: 600;
-  }
-
-  &__footer {
-    margin-top: auto;
-    padding-top: 0.75rem;
-    border-top: 1px solid $color-border;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 0.75rem;
-  }
-
-  &__price {
-    font-family: $font-body;
-    font-size: 0.72rem;
-    color: $color-text-muted;
-    line-height: 1.3;
-
-    strong {
-      display: block;
-      font-family: $font-display;
-      font-size: 1.05rem;
-      font-weight: 700;
-      color: $color-primary;
-      letter-spacing: 0.02em;
-    }
-  }
-
-  &__btn {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.35rem;
-    background: $color-accent;
-    color: $color-white;
-    font-size: 0.7rem;
-    font-weight: 700;
-    letter-spacing: 0.1em;
-    text-transform: uppercase;
-    padding: 0.55rem 1.15rem;
-    border-radius: 4px;
-    text-decoration: none;
-    transition: background-color $transition;
-    white-space: nowrap;
-    border: none;
-    position: relative;
-
-    &:hover { background-color: $color-accent-dark; color: $color-white; }
-  }
-}
-
 // ---- Trust badges row ----
 .trust-badges {
-  display: flex;
+  display: none;
   flex-wrap: wrap;
   align-items: center;
   gap: 1.25rem 2rem;
-  margin-top: 2rem;
-  padding-top: 1.75rem;
-  border-top: 1px solid $color-border;
+
+  @include bp-md { display: flex; }
 
   .badge-item {
     display: flex;
     align-items: center;
+    color: $color-text;
+    font-family: Inter;
+    font-size: 1rem;
+    font-style: normal;
+    font-weight: 400;
+    line-height: 150%; /* 1.5rem */
     gap: 0.5rem;
-    font-size: 0.78rem;
-    color: $color-text-muted;
-    font-weight: 500;
 
-    &::before {
-      content: '✓';
-      width: 20px;
-      height: 20px;
-      border-radius: 50%;
-      background: rgba($color-accent, 0.1);
+    i {
       color: $color-accent;
-      font-size: 0.6rem;
-      font-weight: 700;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-  cursor: pointer;
-      flex-shrink: 0;
+      font-size: 24px;
+      aspect-ratio: 1/1;
     }
+
+    // &::before {
+    //   content: '✓';
+    //   width: 20px;
+    //   height: 20px;
+    //   border-radius: 50%;
+    //   background: rgba($color-accent, 0.1);
+    //   color: $color-accent;
+    //   font-size: 0.6rem;
+    //   font-weight: 700;
+    //   display: inline-flex;
+    //   align-items: center;
+    //   justify-content: center;
+    //   cursor: pointer;
+    //   flex-shrink: 0;
+    // }
   }
 }
 
@@ -1401,24 +942,6 @@ a { color: $color-accent; transition: color $transition; &:hover { color: $color
   // Suppress the CSS-only arrow on the view-all link because we use bi-arrow-up-right
   .private-tours__view-all::after { display: none; }
 
-  // Trust badge icons (Bootstrap Icons) replace the CSS ::before checkmark
-  .trust-badges .badge-item {
-    &::before { display: none; }
-
-    i {
-      width: 22px;
-      height: 22px;
-      border-radius: 50%;
-      background: rgba($color-accent, 0.1);
-      color: $color-accent;
-      font-size: 0.72rem;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-  cursor: pointer;
-      flex-shrink: 0;
-    }
-  }
 }
 
 .private-tours__heading {
@@ -1426,7 +949,7 @@ a { color: $color-accent; transition: color $transition; &:hover { color: $color
   line-height: 1.04;
   font-weight: 900;
   letter-spacing: -0.02em;
-  margin-bottom: 0;
+  // margin-bottom: 0;
 }
 
 .private-tours__aside {
@@ -1443,194 +966,108 @@ a { color: $color-accent; transition: color $transition; &:hover { color: $color
 }
 
 .private-tours__tagline {
-  font-family: $font-display;
+  font-family: $font-body;
   font-size: clamp(1.15rem, 2vw, 1.65rem);
   font-weight: 700;
   color: $color-primary;
-  line-height: 1.25;
+  font-style: normal;
+  font-weight: 600;
+  line-height: 120%; /* 1.8rem */
   letter-spacing: -0.01em;
   margin: 0;
+  
 }
 
-// ── Overlay tour card ─────────────────────────────────────────
-.tour-card--overlay {
-  position: relative;
-  border: none;
-  border-radius: 16px;
-  overflow: hidden;
-  background: #0B1522;
-  aspect-ratio: 3 / 4;
-  transition: transform $transition, box-shadow $transition;
+.private-tours__cta {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 1.5rem;
+  text-align: left;
 
-  &:hover { transform: translateY(-6px); box-shadow: $shadow-lg; }
-
-  // Full-bleed image background
-  .tour-card__bg {
-    position: absolute;
-    inset: 0;
-
-    img,
-    .placeholder {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      display: block;
-      transition: transform $transition-slow;
-    }
-
-    &::after {
-      content: '';
-      position: absolute;
-      inset: 0;
-      background: linear-gradient(
-        to bottom,
-        rgba(0, 0, 0, 0.30) 0%,
-        rgba(0, 0, 0, 0.05) 45%,
-        rgba(0, 0, 0, 0.70) 100%
-      );
-    }
-  }
-
-  &:hover .tour-card__bg img { transform: scale(1.05); }
-
-  // Overlay content layer
-  .tour-card__content {
-    position: relative;
-    z-index: 2;
-    height: 100%;
+  .private-tours__partners {
     display: flex;
     flex-direction: column;
-    justify-content: space-between;
-    padding: 1.25rem;
+    align-items: center;
+    gap: 1.5rem;
+    width: 100%;
+    margin-bottom: 1rem;
   }
 
-  .tour-card__top { display: flex; flex-direction: column; gap: 0.55rem; }
+  .private-tours__partners-badge {
+    width: 120px;
+    height: 120px;
+    display: block;
+    object-fit: contain;
+  }
 
-  // Badges
-  .tour-card__badges { display: flex; flex-wrap: wrap; gap: 0.4rem; }
+  .private-tours__partners-logos {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 1.5rem 2rem;
 
-  .tour-card__badge {
-    font-size: 0.62rem;
-    font-weight: 600;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
-    padding: 4px 10px;
-    border-radius: 20px;
-    background: $color-accent;
-    color: $color-white;
-    position: static; // reset absolute from base
-
-    &--category {
-      background: rgba(0, 0, 0, 0.45);
-      backdrop-filter: blur(6px);
-      -webkit-backdrop-filter: blur(6px);
-      border: 1px solid rgba(255, 255, 255, 0.2);
+    img {
+      width: 100px;
+      height: 28px;
+      object-fit: contain;
     }
   }
 
-  // Title (white over image)
-  .tour-card__title {
-    font-family: $font-display;
-    font-size: 1rem;
-    font-weight: 700;
-    letter-spacing: 0.03em;
-    text-transform: uppercase;
-    line-height: 1.25;
-    color: $color-white;
-    margin: 0;
-    flex: unset;
-
-    a { color: inherit; text-decoration: none; }
-  }
-
-  // Departure location
-  .tour-card__location {
-    display: flex;
-    align-items: center;
-    gap: 0.35rem;
-    font-size: 0.76rem;
-    color: rgba(255, 255, 255, 0.85);
-    margin: 0;
-
-    i { font-size: 0.9rem; }
-  }
-
-  // Frosted glass bottom panel
-  .tour-card__panel {
-    background: rgba(255, 255, 255, 0.94);
-    backdrop-filter: blur(14px);
-    -webkit-backdrop-filter: blur(14px);
-    border-radius: 12px;
-    padding: 0.9rem 1rem;
-    display: flex;
+  .private-tours__view-all {
+    display: inline-flex;
     flex-direction: column;
-    gap: 0.55rem;
-  }
-
-  .tour-card__panel-rating {
-    display: flex;
-    align-items: center;
-    gap: 0.35rem;
-    font-size: 0.82rem;
-    font-weight: 700;
+    align-items: flex-start;
+    gap: 1.5rem;
+    text-transform: none;
+    letter-spacing: 0;
+    font-style: normal;
     color: $color-primary;
+    white-space: normal;
 
-    .stars { color: #F5A623; letter-spacing: 0.04em; }
-  }
 
-  .tour-card__panel-row {
-    display: flex;
-    gap: 1rem;
-    font-size: 0.76rem;
-    color: $color-text-muted;
-
-    span {
-      display: flex;
-      align-items: center;
-      gap: 0.3rem;
-
-      i { color: $color-accent; font-size: 0.88rem; }
+    &::after { display: none; }
+    // &:hover { gap: 1rem; color: $color-primary; }
+    &:hover .private-tours__view-all-icon {
+      // transform: translate(2px, -2px);
+      box-shadow: $shadow;
+      transition: box-shadow $transition box-shadow $transition;
     }
   }
 
-  // Footer: price + CTA
-  .tour-card__footer {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 0.5rem;
-    padding-top: 0.6rem;
-    border-top: 1px solid $color-border;
-    margin-top: 0;
-  }
-
-  .tour-card__price {
-    display: flex;
-    align-items: center;
-    gap: 0.35rem;
-    font-size: 0.72rem;
-    color: $color-text-muted;
-
-    strong {
-      font-family: $font-display;
-      font-size: 0.9rem;
-      font-weight: 700;
-      color: $color-primary;
-      letter-spacing: 0.01em;
-      display: inline;
-    }
-
-    i { color: $color-accent; font-size: 0.85rem; }
-  }
-
-  .tour-card__btn {
-    font-size: 0.62rem;
-    padding: 0.45rem 0.9rem;
-    border-radius: 20px;
+  .private-tours__view-all-icon {
+    padding: 1.5rem;
+    border-radius: 50%;
+    background: #fff;
     display: inline-flex;
     align-items: center;
-    gap: 0.3rem;
-    white-space: nowrap;
+    justify-content: center;
+    flex-shrink: 0;
+    transition: transform $transition box-shadow $transition;
+
+    #minibus-bestsellers & {
+      background: #f5f5f5;
+    }
+
+    i {
+      font-size: 1.5rem;
+      color: $color-accent;
+      line-height: 1;
+    }
+  }
+
+  .private-tours__view-all-label {
+    font-size: 1.5rem;
+    font-weight: 600;
+    line-height: 120%; /* 1.8rem */
+  }
+
+  .private-tours__cta-divider {
+    display: block;
+    width: 100%;
+    height: 1px;
+    background: rgba($color-primary, 0.15);
   }
 }
 
@@ -1779,7 +1216,7 @@ a { color: $color-accent; transition: color $transition; &:hover { color: $color
     display: flex;
     align-items: center;
     justify-content: center;
-  cursor: pointer;
+    cursor: pointer;
     color: #fff;
     font-family: $font-display;
     font-size: clamp(1.75rem, 3vw, 2.5rem);
@@ -1810,7 +1247,7 @@ a { color: $color-accent; transition: color $transition; &:hover { color: $color
 
   // ── Top-right close button ──────────────────────────────
   &__close {
-    position: absolute;
+    position: absolute !important;
     top: 1rem;
     right: 1rem;
     z-index: 10;
@@ -1980,59 +1417,399 @@ a { color: $color-accent; transition: color $transition; &:hover { color: $color
 }
 
 // ============================================================
+// FOOTER GALLERY — moving carousel
+// ============================================================
+.footer-gallery {
+  position: relative;
+  background: $color-white;
+  padding: 0;
+  overflow: hidden;
+
+  &__carousel {
+    width: 100%;
+    overflow: hidden;
+  }
+
+  // Override Swiper default linear-out timing for a constant marquee
+  .swiper-wrapper {
+    transition-timing-function: linear !important;
+  }
+
+  &__slide {
+    width: auto;
+    height: 220px;
+
+    @include bp-md { height: 280px; }
+    @include bp-lg { height: 340px; }
+  }
+
+  &__item {
+    display: block;
+    width: 100%;
+    height: 100%;
+    padding: 0;
+    margin: 0;
+    border: none;
+    background: #0a1520;
+    overflow: hidden;
+    cursor: pointer;
+    position: relative;
+
+    img {
+      display: block;
+      width: auto;
+      height: 100%;
+      max-width: none;
+      object-fit: cover;
+      transition: transform $transition-slow, filter $transition;
+    }
+
+    &:hover img {
+      transform: scale(1.04);
+      filter: brightness(1.05);
+    }
+
+    &:focus-visible {
+      outline: 3px solid $color-accent;
+      outline-offset: -3px;
+    }
+  }
+}
+
+// ============================================================
+// FOOTER GALLERY — LIGHTBOX (mirrors gems-lightbox styling)
+// ============================================================
+.fg-lightbox {
+  position: fixed;
+  inset: 0;
+  z-index: 1100;
+  display: flex;
+  flex-direction: column;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.25s ease;
+
+  &.is-open {
+    opacity: 1;
+    pointer-events: auto;
+  }
+
+  &__close {
+    position: absolute !important;
+    top: 1rem;
+    right: 1rem;
+    z-index: 10;
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    border: none;
+    background: rgba(255, 255, 255, 0.12);
+    color: #fff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: background $transition;
+    backdrop-filter: blur(4px);
+
+    &:hover { background: rgba(255, 255, 255, 0.22); }
+    &:focus-visible {
+      outline: 2px solid $color-accent;
+      outline-offset: 2px;
+    }
+  }
+
+  &__body {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    gap: 0;
+    min-height: 0;
+    padding: 3.5rem 0 0;
+  }
+
+  &__nav {
+    flex-shrink: 0;
+    width: 52px;
+    height: 52px;
+    border-radius: 50%;
+    border: none;
+    background: rgba(255, 255, 255, 0.10);
+    color: #fff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: background $transition;
+    margin: 0 0.5rem;
+    backdrop-filter: blur(4px);
+
+    &:hover { background: rgba(255, 255, 255, 0.22); }
+    &:focus-visible {
+      outline: 2px solid $color-accent;
+      outline-offset: 2px;
+    }
+
+    @include bp-md { width: 60px; height: 60px; margin: 0 1.25rem; }
+  }
+
+  &__stage {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    height: 100%;
+    padding-bottom: 1rem;
+  }
+
+  &__img {
+    max-width: 100%;
+    max-height: calc(100vh - 200px);
+    object-fit: contain;
+    border-radius: 4px;
+    transition: opacity 0.2s ease;
+    display: block;
+
+    &.is-loading { opacity: 0; }
+  }
+
+  &__counter {
+    position: absolute;
+    bottom: 0;
+    left: 50%;
+    transform: translateX(-50%);
+    color: rgba(255, 255, 255, 0.65);
+    font-size: 0.8125rem;
+    font-family: $font-body;
+    letter-spacing: 0.04em;
+    white-space: nowrap;
+  }
+
+  &__thumbs-wrap {
+    flex-shrink: 0;
+    background: rgba(0, 0, 0, 0.55);
+    padding: 0.625rem 1rem;
+    backdrop-filter: blur(6px);
+  }
+
+  &__thumbs {
+    display: flex;
+    gap: 6px;
+    overflow-x: auto;
+    scrollbar-width: thin;
+    scrollbar-color: rgba(255, 255, 255, 0.25) transparent;
+
+    &::-webkit-scrollbar       { height: 3px; }
+    &::-webkit-scrollbar-track { background: transparent; }
+    &::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, 0.25); border-radius: 2px; }
+  }
+
+  &__thumb {
+    flex-shrink: 0;
+    width: 72px;
+    height: 52px;
+    border-radius: 3px;
+    overflow: hidden;
+    border: 2px solid transparent;
+    padding: 0;
+    background: rgba(255, 255, 255, 0.08);
+    opacity: 0.55;
+    transition: opacity $transition, border-color $transition;
+    cursor: pointer;
+
+    &.is-active {
+      border-color: $color-accent;
+      opacity: 1;
+    }
+
+    &:hover { opacity: 0.85; }
+
+    &:focus-visible {
+      outline: 2px solid $color-accent;
+      outline-offset: 2px;
+    }
+
+    img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+  }
+
+  &__backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 1099;
+    background: rgba(5, 10, 18, 0.96);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.25s ease;
+
+    &.is-open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+  }
+}
+
+// ============================================================
 // GOOD TO KNOW — video background + frosted-glass cards
 // ============================================================
 .good-to-know {
   position: relative;
+  background: $color-surface;
+  padding: 3rem 1.5rem;
+
+  @include bp-md { padding: 4rem 3rem; }
+  @include bp-lg { padding: 5rem 5rem; }
+  @include bp-xl { padding: 6rem 7.5rem; }
+
+  &__inner {
+    max-width: 100%;
+    margin-inline: auto;
+  }
+
+  &__heading {
+    font-family: $font-display;
+    font-size: clamp(2.5rem, 5vw, 4rem);
+    font-weight: 900;
+    line-height: 1.05;
+    letter-spacing: -0.01em;
+    text-transform: uppercase;
+    color: $color-primary;
+    margin: 0 0 2.5rem;
+
+    @include bp-lg { margin-bottom: 4rem; }
+  }
+
+  // 3 × 2 card grid
+  &__grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 1rem;
+
+    @include bp-sm { grid-template-columns: repeat(2, 1fr); gap: 1.25rem; }
+    @include bp-lg { grid-template-columns: repeat(3, 1fr); gap: 1.5rem; }
+  }
+
+  // White card — icon on the left, title + body stacked on the right
+  &__item {
+    display: flex;
+    align-items: flex-start;
+    gap: 1.25rem;
+    padding: 1.5rem;
+    border-radius: 16px;
+    background: $color-white;
+    border: 1px solid rgba(0, 0, 0, 0.04);
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+    transition: transform $transition, box-shadow $transition;
+
+    &:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.08);
+    }
+  }
+
+  &__icon {
+    flex-shrink: 0;
+    width: 40px;
+    height: 40px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      display: block;
+    }
+  }
+
+  &__text {
+    flex: 1;
+    min-width: 0;
+  }
+
+  &__title {
+    font-family: $font-display;
+    font-size: 1.1rem;
+    font-weight: 700;
+    color: $color-primary;
+    line-height: 1.25;
+    margin: 0 0 0.5rem;
+  }
+
+  &__body {
+    font-family: $font-body;
+    font-size: 0.9rem;
+    line-height: 1.55;
+    color: $color-text-muted;
+    margin: 0;
+  }
+}
+
+// ============================================================
+// GOOD TO KNOW — Home variant (video bg + image cards)
+// Overrides the inner-page styling above for the homepage section.
+// ============================================================
+.good-to-know--home {
+  position: relative;
   overflow: hidden;
-  padding-block: 5rem;
+  background: transparent;
+  padding: 0;
 
-  @include bp-md { padding-block: 6rem 7rem; }
+  @include bp-md { padding: 0; }
+  @include bp-lg { padding: 0; }
+  @include bp-xl { padding: 0; }
 
-  // ── Video background ──────────────────────────────────────
-  &__video {
-    position: absolute;
+  // Video background fills the section
+  .good-to-know__video {
+    position: absolute !important;
     inset: 0;
     width: 100%;
     height: 100%;
     object-fit: cover;
     object-position: center;
     z-index: 0;
-    position: relative;
   }
 
-  // ── Dark gradient overlay ─────────────────────────────────
-  &__overlay {
+  // Dark gradient overlay above the video
+  .good-to-know__overlay {
     position: absolute;
     inset: 0;
     z-index: 1;
-    background: linear-gradient(180deg, rgba(0, 0, 0, 0.30) 0%, rgba(0, 0, 0, 0.27) 30%, rgba(0, 0, 0, 0.30) 100%);
+    background: linear-gradient(
+      180deg,
+      rgba(0, 0, 0, 0.30) 0%,
+      rgba(0, 0, 0, 0.27) 30%,
+      rgba(0, 0, 0, 0.30) 100%
+    );
   }
 
-  // ── Content wrapper ───────────────────────────────────────
-  &__inner {
+  .good-to-know__inner {
     position: relative;
     z-index: 2;
     max-width: 100%;
     margin-inline: auto;
-    padding: 1.5rem; /* mobile */
-
-    @media (min-width: 768px) {
-        padding: 3rem 3rem; /* at 1280-ish range */
-    }
-    @media (min-width: 1281px) {
-        padding: 7.5rem 7.5rem; /* large screens */
-    }
   }
 
-  // ── Section headline ──────────────────────────────────────
-  &__heading {
-    margin-bottom: 3rem;
-    @include bp-lg { margin-bottom: 6rem; }
+  // Heading is provided by .headline.headline--light on the homepage,
+  // so this just clears any colour the inner-page rule applied.
+  .good-to-know__heading {
+    color: $color-white;
+    font-size: clamp(2.5rem, 5vw, 4rem);
+    text-transform: none;
+    letter-spacing: 0;
+    margin-bottom: 0;
   }
 
-  // ── 3 × 2 card grid ──────────────────────────────────────
-  &__items {
+  // Image-card grid (NOT the icon-card grid the template part uses)
+  .good-to-know__items {
     display: grid;
     grid-template-columns: 1fr;
     gap: 1rem;
@@ -2041,8 +1818,8 @@ a { color: $color-accent; transition: color $transition; &:hover { color: $color
     @include bp-lg { grid-template-columns: repeat(3, 1fr); }
   }
 
-  // ── Individual card ───────────────────────────────────────
-  &__item {
+  // Frosted-glass card on top of the video
+  .good-to-know__item {
     display: flex;
     align-items: flex-start;
     gap: var(--p-4, 1.5rem);
@@ -2052,6 +1829,7 @@ a { color: $color-accent; transition: color $transition; &:hover { color: $color
     border: 1px solid rgba(255, 255, 255, 0.10);
     backdrop-filter: blur(14px);
     -webkit-backdrop-filter: blur(14px);
+    box-shadow: none;
     transition: background $transition, transform $transition;
     flex: 1 0 0;
 
@@ -2059,6 +1837,8 @@ a { color: $color-accent; transition: color $transition; &:hover { color: $color
       background: rgba(255, 255, 255, 0.12);
       transform: translateY(-3px);
     }
+
+    @media (max-width: 1280px) { display: block; }
   }
 }
 
@@ -2067,7 +1847,7 @@ a { color: $color-accent; transition: color $transition; &:hover { color: $color
   &__img {
     flex-shrink: 0;
     width: 10rem;
-    height: 10rem;
+    height: 8rem;
     border-radius: 8px;
     overflow: hidden;
 
@@ -2497,16 +2277,16 @@ a { color: $color-accent; transition: color $transition; &:hover { color: $color
     margin-bottom: 1.5rem; /* mobile */
 
     @media (min-width: 768px) {
-        margin-bottom: 2rem; /* at 1280-ish range */
+        margin-bottom: 1.5rem; /* at 1280-ish range */
     }
     @media (min-width: 1281px) {
-        margin-bottom: 3rem /* large screens */
+        margin-bottom: 2.5rem /* large screens */
     }
     
     img {
-      width: 12.125rem;
-      height: 5rem;
-      aspect-ratio: 97/40;
+      // width: 12.125rem;
+      height: 4rem;
+      // aspect-ratio: 97/40;
       filter: brightness(0) invert(1);
     }
   } 
@@ -2600,10 +2380,8 @@ a { color: $color-accent; transition: color $transition; &:hover { color: $color
     font-family: $font-body;
     font-size: 1rem !important;
     font-style: normal;
-    font-weight: 400;
+    font-weight: 300;
     line-height: 120%; /* 1.2rem */
-    // color: rgba($color-white, 0.70);
-    // max-width: 320px;
     margin-right: max(0rem, 7vw - 2rem);
   
     @media (max-width: 1280px) {
@@ -2703,7 +2481,7 @@ a { color: $color-accent; transition: color $transition; &:hover { color: $color
     padding: 0;
     flex-direction: column;
     align-items: flex-start;
-    gap: 0.75rem;
+    gap: 1rem;
 
     a {
       font-family: $font-body;
@@ -3077,7 +2855,7 @@ a { color: $color-accent; transition: color $transition; &:hover { color: $color
 
   &__heading {
     font-family: $font-display;
-    font-size: clamp(2rem, 5vw, 4.25rem);
+    font-size: clamp(2.75rem, 5vw, 4.25rem);
     font-weight: 900;
     line-height: 1.05;
     letter-spacing: -0.01em;
@@ -3149,37 +2927,58 @@ a { color: $color-accent; transition: color $transition; &:hover { color: $color
 // PAGE INTRO — two-column split: big heading left, media card right
 // ============================================================
 .page-intro {
-  padding-block: 5rem;
-  @include bp-md { padding-block: 6.5rem; }
+  border-bottom: 1px solid #DEDEDE;
 
+  // Two-column layout: text on the left, media card on the right at lg+.
+  // Falls back to a stacked column on smaller screens.
   &__inner {
-    max-width: 1280px;
-    margin-inline: auto;
-    padding-inline: 1.5rem;
-    display: grid;
-    gap: 3.5rem;
-    align-items: center;
+    display: flex;
+    flex-direction: column;
+    gap: 5rem;
+    align-items: flex-start;
 
-    @include bp-md {
-      padding-inline: 2.5rem;
-      grid-template-columns: 1fr 1fr;
-    }
     @include bp-lg {
-      padding-inline: 3rem;
+      flex-direction: row;
+      align-items: flex-start;
       gap: 5rem;
-      grid-template-columns: 1.05fr 1fr;
     }
+  }
+
+  &__text {
+    flex: 1 1 0;
+    min-width: 0;
+
+    @include bp-lg { flex: 1 1 50%; }
+  }
+
+  &__media {
+    flex: 1 1 0;
+    min-width: 0;
+
+    @include bp-lg { flex: 1 1 50%; }
   }
 
   &__heading {
     font-family: $font-display;
-    font-size: clamp(2.25rem, 5.5vw, 4.25rem);
+    font-size: clamp(2.75rem, 5.5vw, 4.25rem);
     font-weight: 900;
     line-height: 1.0;
     letter-spacing: -0.015em;
     text-transform: uppercase;
     color: $color-primary;
-    margin-bottom: 1.25rem;
+    margin-bottom: 3rem;
+  }
+
+  &__subheading {
+    font-family: $font-body;
+    font-size: clamp(1.15rem, 1.6vw, 1.75rem);
+    font-style: normal;
+    font-weight: 600;
+    line-height: 120%; /* 2.1rem */
+    color: $color-primary;
+    margin: -0.5rem 0 1.25rem;
+    // font-size: 1.75rem;
+    text-transform: none;
   }
 
   &__body {
@@ -3189,7 +2988,60 @@ a { color: $color-accent; transition: color $transition; &:hover { color: $color
     margin-bottom: 0.9rem;
   }
 
-  &__partners { margin-top: 1.75rem; }
+  // Mini Bus Day Tours: trusted local partner row
+  &__partners {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 1.5rem 2.5rem;
+    margin-top: 2rem;
+
+    @include bp-md { gap: 2rem 4rem; }
+  }
+
+  &__partners-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 1rem;
+  }
+
+  &__partners-badge img {
+    width: 80px;
+    height: 80px;
+    flex-shrink: 0;
+    display: block;
+
+    @include bp-md { width: 160px; height: 160px; }
+  }
+
+  &__partners-label {
+    font-family: $font-display;
+    font-size: 1.875rem;
+    font-style: normal;
+    font-weight: 900;
+    line-height: 100%; /* 1.875rem */
+    color: $color-primary;
+    text-transform: uppercase;
+    letter-spacing: 0.02em;
+
+    // @include bp-md { font-size: 1.05rem; }
+  }
+
+  &__partners-logos {
+    display: inline-flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 1rem;
+
+    img {
+      height: 36px;
+      width: auto;
+      display: block;
+
+      @include bp-md { height: 44px; }
+      @include bp-lg { height: 52px; }
+    }
+  }
 
   &__partner-label {
     font-size: 0.62rem;
@@ -3219,12 +3071,22 @@ a { color: $color-accent; transition: color $transition; &:hover { color: $color
   // ── Right column: media card ───────────────────────────────
   &__media {
     position: relative;
-    border-radius: 20px;
+    border-radius: 2rem;
     overflow: hidden;
-    background: #0B1522;
-    aspect-ratio: 4 / 5;
+    // background: #0B1522 center / cover no-repeat;
+    // aspect-ratio: 4 / 5;
 
-    @include bp-lg { aspect-ratio: 3 / 4; }
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    align-items: flex-start;
+    align-self: stretch;
+
+    background-size: cover;
+    background-repeat: no-repeat;
+    background-position: center;
+
+    // @include bp-lg { aspect-ratio: 3 / 4; }
   }
 
   &__media-img {
@@ -3234,50 +3096,50 @@ a { color: $color-accent; transition: color $transition; &:hover { color: $color
     display: block;
     transition: transform $transition-slow;
 
-    .page-intro__media:hover & { transform: scale(1.03); }
+    // .page-intro__media:hover & { transform: scale(1.03); }
   }
 
   &__media-overlay {
     position: absolute;
     inset: 0;
     background: linear-gradient(to bottom, rgba(0,0,0,0.08) 55%, rgba(0,0,0,0.58) 100%);
+    z-index: 0;
   }
 
-  &__media-ta {
-    position: absolute;
-    top: 1.25rem;
-    left: 1.25rem;
-    background: rgba(255,255,255,0.96);
-    backdrop-filter: blur(8px);
-    -webkit-backdrop-filter: blur(8px);
-    border-radius: 10px;
-    padding: 0.65rem 0.9rem;
-    display: flex;
-    align-items: center;
-    gap: 0.5rem;
-    max-width: 230px;
+  // &__media-ta {
+  //   position: absolute;
+  //   top: 1.25rem;
+  //   left: 1.25rem;
+  //   background: rgba(255,255,255,0.96);
+  //   backdrop-filter: blur(8px);
+  //   -webkit-backdrop-filter: blur(8px);
+  //   border-radius: 10px;
+  //   padding: 0.65rem 0.9rem;
+  //   display: flex;
+  //   align-items: center;
+  //   gap: 0.5rem;
+  //   max-width: 230px;
 
-    img { width: 34px; height: auto; flex-shrink: 0; }
+  //   img { width: 34px; height: auto; flex-shrink: 0; }
 
-    &-text {
-      font-size: 0.6rem;
-      color: $color-primary;
-      line-height: 1.35;
-      font-weight: 600;
+  //   &-text {
+  //     font-size: 0.6rem;
+  //     color: $color-primary;
+  //     line-height: 1.35;
+  //     font-weight: 600;
 
-      strong { display: block; font-size: 0.72rem; }
-    }
-  }
+  //     strong { display: block; font-size: 0.72rem; }
+  //   }
+  // }
 
   &__media-footer {
-    position: absolute;
-    bottom: 1.25rem;
-    left: 1.25rem;
-    right: 1.25rem;
     display: flex;
-    align-items: center;
+    padding: 3rem;
     justify-content: space-between;
-    gap: 0.75rem;
+    align-items: flex-end;
+    align-self: stretch;
+    gap: 3rem;
+    z-index: 1;
   }
 
   &__media-chip {
@@ -3311,6 +3173,140 @@ a { color: $color-accent; transition: color $transition; &:hover { color: $color
 
     &:hover { background-color: $color-accent-dark; color: $color-white; }
   }
+
+  // ── Top-left Tripadvisor Travelers' Choice badge ──────────
+  &__ta {
+    display: flex;
+    color: $color-white;
+    padding: 3rem;
+    // flex-direction: column;
+    justify-content: flex-start;
+    align-items: center;
+    gap: 1.5rem;
+    width: 100%;
+    z-index: 1;
+
+    // @include bp-md {
+    //   top: 2rem;
+    //   left: 2rem;
+    //   right: 2rem;
+    //   gap: 1.25rem;
+    // }
+
+    &-logo {
+      width: 80px;
+      height: auto;
+      flex-shrink: 0;
+
+      @include bp-md { width: 48px; }
+      @include bp-lg { width: 80px; }
+    }
+
+    &-text {
+      display: flex;
+      flex-direction: column;
+      gap: 0.15rem;
+      line-height: 1.25;
+      min-width: 0;
+    }
+
+    &-title {
+      font-family: $font-body;
+      font-size: 1.5rem;
+      font-style: normal;
+      font-weight: 600;
+      line-height: 120%; /* 1.2rem */
+
+      // @include bp-md { font-size: 1.1rem; }
+      // @include bp-lg { font-size: 1.2rem; }
+    }
+
+    &-sub {
+      font-family: $font-body;
+      font-size: 1.25rem;
+      font-style: normal;
+      font-weight: 300;
+      line-height: 120%; /* 1.2rem */
+
+      // @include bp-md { font-size: 1.1rem; }
+      // @include bp-lg { font-size: 1.2rem; }
+    }
+
+    &-rating {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      margin-top: 0.4rem;
+
+      strong {
+        font-family: $font-body;
+        font-size: 1.1rem;
+        font-weight: 300;
+
+        @include bp-md { font-size: 1.25rem; }
+      }
+    }
+
+    &-stars {
+      display: inline-flex;
+      align-items: center;
+      gap: 2px;
+
+      img {
+        width: 16px;
+        height: 16px;
+        display: block;
+
+        @include bp-md { width: 18px; height: 18px; }
+      }
+    }
+  }
+
+  // ── Bottom card title (sits above the footer row) ─────────
+  &__card-title {
+    font-family: $font-body;
+    font-size: clamp(1.4rem, 2.2vw, 3rem);
+    font-style: normal;
+    font-weight: 700;
+    line-height: 120%; /* 2.4rem */
+    color: $color-white;
+    margin: 0;
+    text-shadow: 0 1px 12px rgba(0, 0, 0, 0.35);
+  }
+
+  // ── White pill CTA link inside __media-footer ─────────────
+  &__cta-link {
+    display: flex;
+    padding: 1.5rem 2rem;
+    align-items: center;
+    gap: 0.75rem;
+
+    border-radius: 999px;
+    background: $color-white;
+
+    color: $color-primary;
+    font-size: 1rem;
+    font-style: normal;
+    font-weight: 700;
+    line-height: 120%; /* 1.2rem */
+  
+    text-decoration: none;
+
+    // width: 300px;
+
+    // box-shadow: $shadow-md;
+    // transition: background-color $transition, color $transition, transform $transition;
+    // flex-shrink: 0;
+
+    i { font-size: 1.5rem; transition: transform $transition; }
+
+    // &:hover {
+    //   background: $color-accent;
+    //   color: $color-white;
+    //   transform: translateY(-2px);
+    //   i { transform: translateX(2px); }
+    // }
+  }
 }
 
 // ============================================================
@@ -3319,6 +3315,13 @@ a { color: $color-accent; transition: color $transition; &:hover { color: $color
 .page-bestsellers {
   padding-block: 4rem;
   @include bp-md { padding-block: 5rem; }
+
+  &__sub {
+    color: $color-accent-dark;
+    font-weight: lighter;
+    text-transform: none;
+    line-height: 120%;
+  }
 
   &__inner {
     max-width: 1280px;
@@ -3374,28 +3377,53 @@ a { color: $color-accent; transition: color $transition; &:hover { color: $color
 // ============================================================
 // PRIVATE TOURS LISTING PAGE — filter tabs + featured card
 // ============================================================
+// .private-tours-listing {
+//   .container-fluid {
+//     padding: 1.5rem; /* mobile */
+
+//     @media (min-width: 768px) {
+//         padding: 1.5rem; /* at 1280-ish range */
+//     }
+//     @media (min-width: 1281px) {
+//         padding: 7.5rem 7.5rem; /* large screens */
+//     }
+//   }
+// }
+
 .tours-filter-tabs {
   display: flex;
   align-items: center;
-  gap: 0.45rem;
+  gap: 0.6rem;
   flex-wrap: wrap;
-  margin-bottom: 2rem;
+  margin: 3rem 0;
 
   &__btn {
-    font-size: 0.7rem;
-    font-weight: 600;
-    letter-spacing: 0.06em;
-    color: $color-text-muted;
+    display: flex;
+    flex: 1 0 0;
+    font-size: 0.875rem;
+    font-style: normal;
+    font-weight: 400;
+    line-height: 150%; /* 1.5rem */
+    color: $color-primary;
     background: $color-surface;
-    border: 1px solid $color-border;
-    border-radius: 20px;
-    padding: 0.45rem 1.05rem;
+    border: 1px solid transparent;
+    border-radius: 999px;
+    padding: 1rem 1.5rem;
     position: relative;
     transition: background-color $transition, color $transition, border-color $transition;
     white-space: nowrap;
+    width: 100%;
+    justify-content: center;
+    align-items: center;
 
-    &:hover,
-    &.is-active {
+    &:hover {
+      background: rgba($color-accent, 0.12);
+      color: $color-primary;
+    }
+
+    &.active,
+    &.is-active,
+    &[aria-selected="true"] {
       background: $color-accent;
       color: $color-white;
       border-color: $color-accent;
@@ -3403,9 +3431,271 @@ a { color: $color-accent; transition: color $transition; &:hover { color: $color
   }
 }
 
+// ============================================================
+// PRIVATE TOURS — INTRO SECTION  (page-private-tours.php)
+// ============================================================
+.pt-intro {
+  padding: 4rem 1.5rem 3rem;
+  border-bottom: 1px solid $color-border;
+
+  @include bp-md { padding: 5rem 2.5rem 4rem; }
+  @include bp-lg { padding: 6rem 7.5rem 4.5rem; }
+
+  &__inner {
+    display: grid;
+    gap: 2.5rem;
+    align-items: start;
+
+    @include bp-lg {
+      grid-template-columns: 1.05fr 1fr;
+      gap: 4rem;
+    }
+  }
+
+  &__heading {
+    font-family: $font-display;
+    font-size: clamp(2.75rem, 4.2vw, 3.4rem);
+    font-weight: 900;
+    line-height: 1.05;
+    letter-spacing: -0.01em;
+    text-transform: uppercase;
+    color: $color-primary;
+    margin: 0 0 1.5rem;
+  }
+
+  &__body {
+    color: $color-text;
+    font-size: 0.95rem;
+    line-height: 1.7;
+
+    p { margin: 0 0 1rem; }
+    p:first-child { font-size: 1.05rem; font-weight: 600; color: $color-primary; }
+    p:last-child  { margin-bottom: 0; }
+  }
+
+  &__media {
+    position: relative;
+    border-radius: 24px;
+    overflow: hidden;
+    background: $color-surface center/cover no-repeat;
+    aspect-ratio: 4 / 3;
+    min-height: 420px;
+
+    @include bp-lg { min-height: 540px; }
+  }
+
+  &__media-overlay {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(
+      to bottom,
+      rgba(0,0,0,0.05) 0%,
+      rgba(0,0,0,0.10) 35%,
+      rgba(0,0,0,0.55) 100%
+    );
+    pointer-events: none;
+  }
+
+  // Top-left TripAdvisor badge
+  &__ta {
+    position: absolute;
+    top: 1.25rem;
+    left: 1.25rem;
+    right: 1.25rem;
+    display: flex;
+    align-items: flex-start;
+    gap: 0.65rem;
+    color: $color-white;
+    max-width: 360px;
+
+    &-logo  { width: 44px; height: 44px; flex-shrink: 0; }
+    &-text  { display: flex; flex-direction: column; gap: 0.15rem; line-height: 1.3; }
+    &-title { font-size: 0.78rem; font-weight: 700; }
+    &-sub   { font-size: 0.72rem; opacity: 0.9; }
+    &-rating {
+      display: inline-flex; align-items: center; gap: 0.35rem; margin-top: 0.15rem;
+      strong { font-size: 0.85rem; font-weight: 700; }
+      img { height: 12px; width: auto; }
+    }
+  }
+
+  // Bottom-left title + bottom-right CTA
+  &__media-footer {
+    position: absolute;
+    left: 1.5rem;
+    right: 1.5rem;
+    bottom: 1.5rem;
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 1rem;
+  }
+
+  &__card-title {
+    font-family: $font-display;
+    font-size: clamp(1.4rem, 2.2vw, 1.85rem);
+    font-weight: 800;
+    color: $color-white;
+    line-height: 1.15;
+    margin: 0;
+    text-shadow: 0 1px 12px rgba(0,0,0,0.35);
+  }
+
+  &__cta {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    background: $color-white;
+    color: $color-primary;
+    border-radius: 999px;
+    padding: 0.7rem 1.25rem;
+    font-size: 0.82rem;
+    font-weight: 700;
+    text-decoration: none;
+    box-shadow: $shadow-md;
+    transition: background-color $transition, color $transition, transform $transition;
+    flex-shrink: 0;
+
+    i { font-size: 0.9rem; transition: transform $transition; }
+
+    &:hover {
+      background: $color-accent;
+      color: $color-white;
+      transform: translateY(-2px);
+      i { transform: translateX(2px); }
+    }
+  }
+}
+
+// ============================================================
+// PRIVATE TOURS LISTING — section heading + trust pills
+// ============================================================
+.private-tours-listing {
+  &__header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 1rem 1.5rem;
+    margin: 1rem 0 2.5rem;
+  }
+
+  &__heading {
+    font-family: $font-display;
+    font-size: clamp(2.75rem,5.5vw,4.25rem);
+    font-weight: 900;
+    color: $color-primary;
+    letter-spacing: -0.01em;
+    margin: 0;
+  }
+
+  &__trust {
+    display: inline-flex;
+    align-items: center;
+    flex-wrap: wrap;
+
+    display: flex;
+    padding: 1.5rem 2rem;
+    align-items: center;
+    gap: 1.5rem;
+    border-radius: 1rem;
+    background: $color-accent;
+  }
+
+  &__trust-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+
+    color: $color-white;
+    font-family: Inter;
+    font-size: 1rem;
+    font-style: normal;
+    font-weight: 300;
+    line-height: 150%; /* 1.5rem */
+    white-space: nowrap;
+
+    i { font-size: 1.5rem; }
+  }
+}
+
+// ============================================================
+// FEATURED HERO TOUR CARD (Private Tours)
+// Uses the regular .tour-card markup. At md+ the content slides to the
+// right half of the card and turns into one continuous dark-glass panel
+// (overriding the inner .tour-card__panel frosted-glass surface).
+// ============================================================
+.tour-card--featured--hero {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  // min-height: 28.75rem;
+  padding: 3rem;
+  border: 0;
+  border-radius: 1.5rem;
+  background: transparent;
+  overflow: hidden;
+  text-decoration: none;
+  color: $color-white;
+  isolation: isolate;
+
+  @include bp-md {
+    // min-height: 26rem;
+    flex-direction: row;
+    align-items: stretch;
+    justify-content: flex-end;
+  }
+
+  // @include bp-lg { min-height: 30rem; }
+  // @include bp-xl { min-height: 34rem; }
+
+  // Right-side dark glass content panel
+  .tour-card__content {
+    @include bp-md {
+      flex: 0 0 auto;
+      width: 100%;
+      // max-width: 600px;
+      margin-left: auto;
+      align-self: stretch;
+      padding: 1.75rem;
+      gap: 1.25rem;
+      background: rgb(255 255 255 / 2%);
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
+      border-radius: 1.5rem;
+      border: 0.3px solid rgb(255 255 255 / 10%);
+    }
+
+    @include bp-lg { padding: 2rem; }
+    @include bp-xl { padding: 2.25rem; width: 50%; }
+
+    .tour-card__title {
+      color: $color-white;
+      font-size: 2rem;
+      font-style: normal;
+      font-weight: 700;
+      line-height: 120%; /* 2.4rem */
+    }
+  }
+
+  // Inner panel becomes transparent so the whole right side reads as one
+  // dark-glass surface — only the white footer pill remains visible.
+  .tour-card__panel {
+    border: none;
+    @include bp-md {
+      background: transparent;
+      backdrop-filter: none;
+      -webkit-backdrop-filter: none;
+      padding: 0;
+      border-radius: 0;
+    }
+  }
+}
+
 .tour-card--featured {
   display: grid;
-  grid-template-columns: 1fr;
+  // grid-template-columns: 1fr;
   border-radius: 16px;
   overflow: hidden;
   background: $color-white;
@@ -3413,9 +3703,9 @@ a { color: $color-accent; transition: color $transition; &:hover { color: $color
   margin-bottom: 2rem;
   transition: transform $transition, box-shadow $transition;
 
-  &:hover { transform: translateY(-4px); box-shadow: $shadow-lg; }
+  // &:hover { transform: translateY(-4px); box-shadow: $shadow-lg; }
 
-  @include bp-md { grid-template-columns: 1.3fr 1fr; }
+  // @include bp-md { grid-template-columns: 1.3fr 1fr; }
 
   &__img {
     position: relative;
@@ -4312,6 +4602,16 @@ a { color: $color-accent; transition: color $transition; &:hover { color: $color
   }
 }
 
+.tour-card--featured__badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  position: absolute;
+  top: 1rem;
+  left: 1rem;
+  z-index: 2;
+}
+
 // Title link: inherit colour, no underline
 .tour-card--featured__title {
   font-family: $font-display;
@@ -4351,56 +4651,56 @@ a { color: $color-accent; transition: color $transition; &:hover { color: $color
   }
 }
 
-// ── Top bar (back link + breadcrumb) ─────────────────────────
-.tpv-topbar {
-  background: $color-bg;
-  border-bottom: 1px solid $color-border;
-  padding: 0.65rem 0;
+// ── Global Breadcrumb Bar (template-parts/breadcrumb.php) ────
+.bti-breadcrumb-bar {
+  border-bottom: 1px solid #DEDEDE;
+  background: #FFF;
+  padding: 0;
 
   .container {
     display: flex;
     align-items: center;
-    gap: 1.25rem;
-    flex-wrap: wrap;
+    padding: 0;
   }
+}
 
-  &__back {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.35rem;
-    font-size: 0.85rem;
-    font-weight: 600;
-    color: $color-primary;
+.bti-breadcrumb {
+  display: flex;
+  padding: 1.5rem 0;
+  gap: var(--p-3, 1rem);
+  align-items: center;
+  align-self: stretch;
+  flex: 1;
+  font-size: 0.875rem;
+  font-style: normal;
+  font-weight: 300;
+  line-height: 150%; /* 1.5rem */
+  
+  a {
+    color: $color-text-muted;
     text-decoration: none;
     white-space: nowrap;
-
-    i { font-size: 0.9rem; }
+    color: $color-primary;
     &:hover { color: $color-accent; }
   }
 
-  &__breadcrumb {
-    display: flex;
-    align-items: center;
-    gap: 0.35rem;
-    font-size: 0.8rem;
-    color: $color-text-muted;
-    flex: 1;
-    min-width: 0;
+  span {
+    color: rgba(34, 34, 34, 0.40);
+  }
 
-    a {
-      color: $color-text-muted;
-      text-decoration: none;
-      white-space: nowrap;
-      &:hover { color: $color-primary; }
-    }
+  > span:last-child {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
 
-    i { font-size: 0.65rem; flex-shrink: 0; }
-
-    > span:last-child {
-      overflow: hidden;
-      text-overflow: ellipsis;
-      white-space: nowrap;
-    }
+  &__sep {
+    font-size: 12px;
+    vertical-align: middle;
+    font-weight: bold;
+    color: #f0f0f0;
+    font-weight: 300;
+    flex-shrink: 0;
   }
 }
 
@@ -4441,8 +4741,15 @@ a { color: $color-accent; transition: color $transition; &:hover { color: $color
     display: flex;
     flex-direction: column;
     gap: 1.5rem;
-    padding-bottom: 2.5rem;
-    padding-top: 2rem;
+    padding: 1.5rem; // mobile default
+
+    @media (min-width: 768px) {
+        padding: 0 4rem 3rem; /* at 1280-ish range */
+    }
+
+    @media (min-width: 1281px) {
+        padding: 0 7.5rem 4rem; /* large screens */
+    }
 
     @include bp-md {
       flex-direction: row;
@@ -4471,7 +4778,7 @@ a { color: $color-accent; transition: color $transition; &:hover { color: $color
 
   &__title {
     font-family: $font-display;
-    font-size: clamp(2rem, 4vw, 3.25rem);
+    font-size: clamp(1.5rem, 4vw, 3rem);
     font-weight: 900;
     text-transform: uppercase;
     line-height: 1;
@@ -4481,11 +4788,19 @@ a { color: $color-accent; transition: color $transition; &:hover { color: $color
   }
 
   &__desc {
-    font-size: 1rem;
-    color: rgba(255,255,255,0.88);
-    margin: 0 0 0.75rem;
-    max-width: 58ch;
-    line-height: 1.55;
+    font-size: 1.125;
+    color: white;
+    margin: 0;
+    font-weight: 300;
+    line-height: 120%;
+  }
+
+  &__badges {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 0.75rem;
+    flex-shrink: 0;
   }
 
   &__rating {
@@ -4683,29 +4998,36 @@ a { color: $color-accent; transition: color $transition; &:hover { color: $color
 
 // ── Trust strip ──────────────────────────────────────────────
 .tpv-trust {
-  background: $color-surface;
-  border-top: 1px solid $color-border;
-  border-bottom: 1px solid $color-border;
-  padding: 0.9rem 0;
-  margin-top: 1.5rem;
+  // padding: 1.5rem;
 
   .container {
+    background: #E1EDEA;
+    border-top: 1px solid $color-border;
+    border-bottom: 1px solid $color-border;
+    border-radius: 1rem;
     display: flex;
     flex-wrap: wrap;
-    justify-content: center;
-    gap: 1rem 2rem;
+    justify-content: space-between;
+    align-items: center;
+    text-align: center;
+    padding: 1.5rem;
+    // gap: 0.5rem 1rem;
+
+    @include bp-sm { padding: 1.5rem 1.5rem; gap: 0.75rem 1.5rem; }
+    @include bp-md { padding: 1.5rem 3rem; gap: 1rem 2rem; }
+    @include bp-lg { padding: 1.5rem 5rem; gap: 1rem 5rem; }
   }
 
   &__item {
     display: inline-flex;
     align-items: center;
     gap: 0.45rem;
-    font-size: 0.82rem;
-    font-weight: 600;
-    color: $color-primary;
+    font-size: 1rem;
+    font-weight: 300;
+    color: $color-accent;
     white-space: nowrap;
 
-    i { color: $color-accent; font-size: 1rem; }
+    i { color: $color-accent; font-size: 1.5rem; }
   }
 }
 
@@ -4759,7 +5081,278 @@ a { color: $color-accent; transition: color $transition; &:hover { color: $color
 }
 
 // ── Main content + booking sidebar ───────────────────────────
+// ============================================================
+// TOUR TIPS — bottom of single tour product page
+// ============================================================
+.tour-tips {
+  background: $color-white;
+  border-top: 1px solid#DEDEDE;
+  // padding: 2rem 1.5rem;
+
+  // @include bp-md { padding: 3rem 2.5rem; }
+  // @include bp-lg { padding: 4rem 3rem; }
+
+  $tt-green: #1F6A3D;
+
+  // ── Base card ──────────────────────────────────────────────
+  &__card {
+    height: 100%;
+    background: $color-white;
+    border-radius: 1rem;
+    border: 1px solid #DEDEDE;
+    background: #FFF;
+    display: flex;
+    padding: 1.5rem;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 3rem;
+    flex: 1 0 0;
+
+    // @include bp-md { padding: 1.75rem; }
+  }
+
+  // ── Card variants ──────────────────────────────────────────
+  &__card--ta {
+    flex-direction: column;
+    justify-content: center;
+    gap: 1.25rem;
+  }
+
+  // Wraps __ta-head + __ta-text into one row, badge/title left, CTA right
+  &__ta-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    align-self: stretch;
+    gap: 1rem;
+    flex-wrap: wrap;
+  }
+
+  // Wraps the badge image + headline so they sit side-by-side
+  &__ta-head {
+    display: flex;
+    align-items: center;
+    gap: 1.5rem;
+    flex: 1 0 0;
+  }
+
+  &__card--info {
+    background: $color-surface;
+    border: none;
+  }
+
+  &__card--accent {
+    flex-direction: row;
+    display: flex;
+    padding: 1.5rem;
+    align-items: flex-start;
+    gap: 1.5rem;
+    flex: 1 0 0;
+    border-radius: 1rem;
+    border: 1px solid #DEDEDE;
+    background: #F7F7F7;
+
+    .tour-tips__card-title {
+      color: $color-primary;
+      align-self: stretch;
+      /* Headings/h4 fw-bold */
+      font-family: $font-body;
+      font-size: 1.5rem;
+      font-style: normal;
+      font-weight: 700;
+      line-height: 120%; /* 1.8rem */
+    }
+
+    // @include bp-md { padding: 2rem; gap: 1.5rem; }
+  }
+
+  // ── Tripadvisor card ───────────────────────────────────────
+  &__ta-mark {
+    width: 5rem;
+    height: 5rem;
+    flex-shrink: 0;
+    display: block;
+
+    // @include bp-md { width: 130px; height: 130px; }
+  }
+
+  &__ta-text {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.85rem;
+  }
+
+  &__ta-title {
+    margin: 0;
+    color: $color-ta;
+    font-family: $font-display;
+    font-size: 1.5rem;
+    font-style: normal;
+    font-weight: 900;
+    line-height: 100%; /* 1.5rem */
+
+    // @include bp-md { font-size: 1.55rem; }
+  }
+
+  &__visit {
+    display: flex;
+    padding: 0.5rem 1rem;
+    align-items: center;
+    gap: 0.5rem;
+    border-radius: 0.375rem;
+    background: #F1F1F1;
+    text-transform: uppercase;
+    text-decoration: none;
+    transition: background $transition;
+
+    span {
+      color: $color-primary;
+      font-family: $font-body;
+      font-size: 0.75rem;
+      font-style: normal;
+      font-weight: 700;
+      line-height: 150%; /* 1.125rem */
+    }
+    
+    svg {
+      color: $color-primary;
+    }
+
+    &:hover { background: #E2E5E9; color: $color-accent-dark; }
+
+    img { height: 14px; width: auto; display: block; }
+  }
+
+  // ── Booking + info cards ───────────────────────────────────
+  &__card-title {
+    margin: 0;
+    color: $color-primary;
+    font-size: 1rem;
+    font-style: normal;
+    font-weight: 600;
+    line-height: 120%; /* 1.2rem */
+    text-transform: none;
+  }
+
+  &__links {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.6rem;
+
+    a {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      color: $color-accent;
+      text-decoration: underline;
+      font-size: 0.875rem;
+      font-style: normal;
+      font-weight: 500;
+      line-height: 100%; /* 0.875rem */
+      transition: color $transition;
+
+      i { font-size: 1rem; }
+
+      &:hover { color: $color-accent-dark; }
+    }
+  }
+
+  &__notice {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.6rem;
+    margin: 0;
+    color: $tt-green;
+    font-size: 0.82rem;
+    line-height: 1.5;
+
+    i { font-size: 1.05rem; flex-shrink: 0; margin-top: 0.1rem; }
+    strong { display: block; font-weight: 700; margin-bottom: 0.15rem; }
+  }
+
+  // ── Accent cards (PRIVATE TOUR / BUS STOPS) ───────────────
+  &__icon {
+    flex-shrink: 0;
+    width: 44px;
+    height: 44px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: $color-accent;
+
+    i { font-size: 2rem; }
+
+    img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      display: block;
+    }
+  }
+
+  &__body {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 1rem;
+    flex: 1 0 0;
+
+    p {
+      margin: 0;
+      color: $color-text;
+      font-size: 1rem;
+      font-style: normal;
+      font-weight: 300;
+      line-height: 150%; /* 1.5rem */
+    }
+  }
+
+  &__email {
+    color: $color-accent;
+    font-weight: 300;
+    text-decoration: none;
+
+    &:hover { color: $color-accent-dark; }
+  }
+
+  &__btn {
+    align-self: flex-start;
+    align-items: center;
+    background: $color-accent;
+    border-radius: 8px;
+    display: flex;
+    padding: 0.5rem 1.5rem;
+    justify-content: center;
+    gap: 0.625rem;
+
+    color: $color-white;
+    font-size: 1rem;
+    font-style: normal;
+    font-weight: 300;
+    line-height: 150%; /* 1.5rem */
+
+    
+    text-decoration: none;
+    transition: background $transition, transform $transition;
+
+    i { font-size: 0.95rem; }
+
+    &:hover {
+      background: $color-accent-dark;
+      color: $color-white;
+      transform: translateY(-1px);
+    }
+  }
+}
+
 .tpv-content {
+  // padding-top: 1.5rem;
   &__inner {
     display: grid;
     grid-template-columns: 1fr;
@@ -4891,8 +5484,7 @@ a { color: $color-accent; transition: color $transition; &:hover { color: $color
 
 // ── Full-width Bokun booking section ─────────────────────────
 .tpv-booking-full {
-  margin-top: 3rem;
-  padding-top: 2.5rem;
+  padding-top: 1.5rem;
   // border-top: 1px solid $color-border;
 
   &__heading {
@@ -4902,18 +5494,6 @@ a { color: $color-accent; transition: color $transition; &:hover { color: $color
     color: $color-text;
   }
 
-  // iframe {
-  //   position: absolute !important;
-  //   opacity: 0 !important;
-  //   width: 1px !important;
-  //   height: 1px !important;
-  //   top: 0 !important;
-  //   left: 0 !important;
-  //   border: none !important;
-  //   display: block !important;
-  //   z-index: -1 !important;
-  //   pointer-events: none;
-  // }
 }
 
 // ── Bokun booking widget iframe embed ────────────────────────
@@ -4990,4 +5570,188 @@ a { color: $color-accent; transition: color $transition; &:hover { color: $color
     background: none;
     cursor: zoom-in;
   }
+}
+
+// ============================================================
+// TRIPADVISOR — Travelers' Choice banner
+// ============================================================
+$ta-green: #1F6A3D; // dark forest green used across the banner
+
+.tripadvisor-section {
+  background: $color-white;
+  border-top: 1px solid #DEDEDE;
+  // padding: 2.5rem 1.5rem;
+
+  // @include bp-md { padding: 3rem 3rem; }
+  // @include bp-lg { padding: 3.5rem 5rem; }
+  // @include bp-xl { padding: 4rem 7.5rem; }
+
+  &__inner {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 3rem;
+    align-items: center;
+    justify-items: flex-end;
+
+    @include bp-lg {
+      grid-template-columns: auto 1fr;
+      gap: 3rem;
+      // justify-items: stretch;
+    }
+  }
+
+  // Wraps the body copy + "Top 10%" callout as one column
+  &__content {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 3rem;
+    width: fit-content;
+
+    @include bp-lg {
+      flex-direction: row;
+      align-items: center;
+      // justify-content: space-between;
+      gap: 2.5rem;
+    }
+  }
+
+  // ── Award block ──────────────────────────────────────
+  &__award {
+    display: flex;
+    align-items: center;
+    gap: 3rem;
+    width: 100%;
+  }
+
+  &__award-mark {
+    width: 160px;
+    height: 160px;
+    flex-shrink: 0;
+    display: block;
+    object-fit: contain;
+
+    // @include bp-md  { width: 130px; height: 130px; }
+    // @include bp-xl  { width: 150px; height: 150px; }
+  }
+
+  &__award-text {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.65rem;
+  }
+
+  &__award-title {
+    color: #034C21;
+    font-family: $font-display;
+    font-size: 2.5rem;
+    font-style: normal;
+    font-weight: 900;
+    line-height: 2.375rem; /* 95% */
+    letter-spacing: -0.01em;
+    margin: 0;
+
+    // @include bp-md { font-size: 1.65rem; }
+    // @include bp-xl { font-size: 1.85rem; }
+  }
+
+  &__visit {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.5rem 1rem;
+    border: 0;
+    border-radius: 0.375rem;
+    background: #F1F1F1;
+
+
+    color: $color-text;
+    font-family: $font-body;
+    font-size: 0.75rem;
+    font-style: normal;
+    font-weight: 700;
+    line-height: 150%; /* 1.125rem */  
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    text-decoration: none;
+    transition: background $transition, color $transition;
+
+
+    &:hover {
+      background: #E2E5E9;
+      color:$color-text;
+    }
+
+    &:focus-visible {
+      outline: 2px solid $ta-green;
+      outline-offset: 2px;
+    }
+  }
+
+  &__visit-arrow {
+    flex-shrink: 0;
+  }
+
+  &__visit-logo {
+    height: 14px;
+    width: auto;
+    display: block;
+  }
+
+  // ── Body block ───────────────────────────────────────
+  &__body {
+    text-align: center;
+
+    @include bp-lg {
+      text-align: left;
+      max-width: 36rem;
+    }
+  }
+
+  &__heading {
+    color: #034C21;
+    font-family: $font-body;
+    font-size: 2.5rem;
+    // font-size: clamp(1.65rem, 2.5vw, 2.15rem);
+    font-style: normal;
+    font-weight: 700;
+    line-height: 120%; /* 3rem */
+    margin: 0 0 0.6rem;
+    text-transform: none;
+  }
+
+  &__desc {
+    color: #034C21;
+    font-family: $font-body;
+    font-size: 0.875rem;
+    font-style: normal;
+    font-weight: 400;
+    line-height: 150%; /* 1.3125rem */
+    margin: 0;
+
+  }
+
+  // ── Top 10% callout ──────────────────────────────────
+  &__top {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    color: #034C21;
+    text-align: center;
+    font-family: $font-display;
+    font-size: 3.75rem;
+    font-style: normal;
+    font-weight: 900;
+    line-height: 100%; /* 3.75rem */
+    letter-spacing: -0.03em;
+  }
+
+  // &__top-label {
+  //   font-size: clamp(2rem, 3vw, 2.75rem);
+  // }
+
+  // &__top-percent {
+  //   font-size: clamp(3.5rem, 6vw, 5.5rem);
+  // }
 }

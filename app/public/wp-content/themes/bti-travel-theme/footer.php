@@ -13,7 +13,7 @@ $img_uri = get_template_directory_uri() . '/images';
             <a href="<?php echo esc_url( home_url( '/' ) ); ?>" aria-label="<?php bloginfo( 'name' ); ?>">
                 <img class="footer-brand__logo"
                         src="<?php echo esc_url( "$img_uri/logo-BTItravel-white-text.webp" ); ?>"
-                        alt="<?php bloginfo( 'name' ); ?>" width="194" height="80" loading="lazy">
+                        alt="<?php bloginfo( 'name' ); ?>" loading="lazy">
             </a>
         </div>
 
@@ -64,9 +64,9 @@ $img_uri = get_template_directory_uri() . '/images';
                         $links = [
                             '/private-tours'    => 'Private Tours',
                             '/tailor-made-tours' => 'Tailor-Made Tours',
-                            '/minibus-day-tours' => 'Mini Bus Day Tours',
+                            '/mini-bus-day-tours' => 'Mini Bus Day Tours',
                             '/northern-lights'  => 'Northern Lights',
-                            '/private-transfer' => 'Private Airport Transfer',
+                            '/private-airport-transfer' => 'Private Airport Transfer',
                         ];
                         foreach ( $links as $path => $label ) {
                             printf( '<li><a href="%s">%s</a></li>', esc_url( home_url( $path ) ), esc_html__( $label, 'bti-travel' ) );

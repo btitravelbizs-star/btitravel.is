@@ -5,14 +5,6 @@
  *
  * Full product page built from Bokun API data.
  * URL: /tour/?activity=12345
- *
- * Layout:
- *  Hero (title + short desc + TA badge)
- *  Photo gallery grid
- *  Trust strip
- *  Meta bar (starts / duration / available / price)
- *  Two-column: tab content | Bokun calendar widget
- *  Good To Know
  */
 
 $activity_id  = absint( $_GET['activity'] ?? 0 );
@@ -44,9 +36,7 @@ if ( ! $activity_id || empty( $tour ) ) {
 }
 
 // ── Safe string helper ─────────────────────────────────────────
-// Bokun sometimes returns text fields as multilingual arrays
-// e.g. ['EN' => 'Hello', 'IS' => 'Halló']. This safely extracts
-// a plain string from whatever shape the field comes in.
+// Bokun sometimes returns text fields as multilingual arrays.
 $bti_str = static function( $val, string $lang = 'EN' ): string {
     if ( is_array( $val ) ) {
         return (string) (
@@ -61,21 +51,7 @@ $bti_str = static function( $val, string $lang = 'EN' ): string {
     return (string) $val;
 };
 
-// ── Extract extended fields from raw activity ──────────────────
-
-// Full description — try every known Bokun key
-$description = wp_kses_post( $bti_str(
-    $activity['description']
-    ?? $activity['fullDescription']
-    ?? $activity['body']
-    ?? $activity['content']
-    ?? $activity['longDescription']
-    ?? $activity['activityDescription']
-    ?? $tour['description']
-    ?? ''
-) );
-
-// Short intro shown in hero — also used as description fallback
+// Short intro shown in hero
 $short_desc = wp_strip_all_tags( $bti_str(
     $activity['excerpt']
     ?? $activity['shortDescription']
@@ -84,311 +60,161 @@ $short_desc = wp_strip_all_tags( $bti_str(
     ?? ''
 ) );
 
-// If full description is empty, use short description as fallback
-if ( ! $description && $short_desc ) {
-    $description = nl2br( esc_html( $short_desc ) );
-}
-
-// Highlights: may be array of strings or array of objects
-$highlights_raw = $activity['highlights'] ?? $activity['highlight'] ?? [];
-if ( is_string( $highlights_raw ) ) {
-    $highlights_raw = array_filter( array_map( 'trim', explode( "\n", $highlights_raw ) ) );
-}
-
-// Included / Excluded
-$inclusions_raw = $activity['inclusions'] ?? $activity['included'] ?? $activity['includedItems'] ?? [];
-$exclusions_raw = $activity['exclusions'] ?? $activity['excluded'] ?? $activity['excludedItems'] ?? [];
-// Sometimes these are HTML strings, sometimes arrays of objects
-$inclusions_html = is_array( $inclusions_raw )
-    ? ( ! empty( $inclusions_raw ) ? '<ul>' . implode( '', array_map( fn($i) => '<li>' . wp_kses_post( is_array($i) ? ($i['title'] ?? '') : (string) $i ) . '</li>', $inclusions_raw ) ) . '</ul>' : '' )
-    : wp_kses_post( $bti_str( $inclusions_raw ) );
-$exclusions_html = is_array( $exclusions_raw )
-    ? ( ! empty( $exclusions_raw ) ? '<ul>' . implode( '', array_map( fn($i) => '<li>' . wp_kses_post( is_array($i) ? ($i['title'] ?? '') : (string) $i ) . '</li>', $exclusions_raw ) ) . '</ul>' : '' )
-    : wp_kses_post( $bti_str( $exclusions_raw ) );
-
-// Price info text
-$price_info = wp_kses_post( $bti_str(
-    $activity['priceInfo'] ?? $activity['pricingInfo'] ?? $activity['additionalInfo'] ?? ''
-) );
-
-// Duration
-$duration = $tour['duration'] ?: '';
-
-// Season / availability
-$season = '';
-if ( ! empty( $activity['seasonalAvailability'] ) ) {
-    $season = wp_strip_all_tags( $bti_str( $activity['seasonalAvailability'] ) );
-} elseif ( ! empty( $activity['availabilityType'] ) ) {
-    $season = ucwords( strtolower( $bti_str( $activity['availabilityType'] ) ) );
-} else {
-    $season = __( 'All year', 'bti-travel' );
-}
-
-// Departure / start info
-$start_info = '';
-if ( ! empty( $activity['departurePoint'] ) ) {
-    $dp         = $activity['departurePoint'];
-    $start_info = is_array( $dp ) ? ( $dp['title'] ?? $dp['name'] ?? $bti_str( $dp ) ) : (string) $dp;
-}
-if ( ! $start_info ) $start_info = $tour['location'] ?: '';
-
-// Price display
-$price_display = '';
-if ( $tour['price'] ) {
-    $price_display = 'ISK ' . $tour['price'];
-    // Show range if maxPrice exists
-    $max_obj = $activity['highestPrice'] ?? $activity['toPrice'] ?? [];
-    $max_amt = (float) ( $max_obj['amount'] ?? $max_obj['value'] ?? 0 );
-    if ( $max_amt > 0 && number_format( $max_amt, 0, '.', ',' ) !== $tour['price'] ) {
-        $price_display .= ' – ISK ' . number_format( $max_amt, 0, '.', ',' );
-    }
-}
-
 // Rating
 $rating  = $tour['rating'];
 $reviews = $tour['reviews'];
 
-// ── Build photo list ───────────────────────────────────────────
-$all_photos = [];
-if ( ! empty( $activity['photos'] ) ) {
-    foreach ( $activity['photos'] as $photo ) {
-        $large = $photo['largeUrl'] ?? $photo['originalUrl'] ?? '';
-        if ( ! $large && ! empty( $photo['derived'] ) ) {
-            foreach ( $photo['derived'] as $d ) {
-                if ( ( $d['name'] ?? '' ) === 'large' ) { $large = $d['url'] ?? $d['cleanUrl'] ?? ''; break; }
-            }
-            if ( ! $large ) $large = $photo['derived'][0]['url'] ?? $photo['derived'][0]['cleanUrl'] ?? '';
+// ── Hero background photo ──────────────────────────────────────
+// Prefer the cover photo from Bokun. The single-activity API exposes it as
+// `primaryPhoto`; the search API uses `keyPhoto`. `normalise_activity()`
+// already resolves either of these into $tour['image_url'].
+$hero_photo = '';
+
+$cover = $activity['primaryPhoto'] ?? $activity['keyPhoto'] ?? null;
+if ( $cover ) {
+    $hero_photo = $cover['largeUrl'] ?? $cover['originalUrl'] ?? '';
+    if ( ! $hero_photo && ! empty( $cover['derived'] ) ) {
+        foreach ( $cover['derived'] as $d ) {
+            if ( ( $d['name'] ?? '' ) === 'large' ) { $hero_photo = $d['url'] ?? $d['cleanUrl'] ?? ''; break; }
         }
-        $thumb = $photo['thumbnailUrl'] ?? $photo['smallUrl'] ?? '';
-        if ( ! $thumb && ! empty( $photo['derived'] ) ) {
-            foreach ( $photo['derived'] as $d ) {
-                if ( in_array( $d['name'] ?? '', [ 'thumbnail', 'small' ], true ) ) { $thumb = $d['url'] ?? ''; break; }
-            }
-        }
-        if ( $large ) {
-            $all_photos[] = [ 'src' => $large, 'thumb' => $thumb ?: $large, 'alt' => wp_strip_all_tags( $photo['title'] ?? $tour['title'] ) ];
-        }
+        if ( ! $hero_photo ) $hero_photo = $cover['derived'][0]['url'] ?? $cover['derived'][0]['cleanUrl'] ?? '';
     }
 }
-if ( empty( $all_photos ) && $tour['image_url'] ) {
-    $all_photos[] = [ 'src' => $tour['image_url'], 'thumb' => $tour['image_url'], 'alt' => $tour['title'] ];
+
+// Fall back to the normalised image URL (which already covers cover-photo logic)
+if ( ! $hero_photo ) $hero_photo = $tour['image_url'] ?? '';
+
+// Last-resort: first photo in the gallery
+if ( ! $hero_photo && ! empty( $activity['photos'][0] ) ) {
+    $p          = $activity['photos'][0];
+    $hero_photo = $p['largeUrl'] ?? $p['originalUrl'] ?? '';
+    if ( ! $hero_photo && ! empty( $p['derived'] ) ) {
+        foreach ( $p['derived'] as $d ) {
+            if ( ( $d['name'] ?? '' ) === 'large' ) { $hero_photo = $d['url'] ?? ''; break; }
+        }
+        if ( ! $hero_photo ) $hero_photo = $p['derived'][0]['url'] ?? '';
+    }
 }
 
-$gallery_json  = wp_json_encode( $all_photos );
-$total_photos  = count( $all_photos );
-$hidden_photos = max( 0, $total_photos - 5 ); // show 5, rest behind overlay
-
-// ── Bokun Booking widget URL ───────────────────────────────────
-// No partialView=1: the full Bokun booking flow runs inside the
-// iframe so cart navigation is handled natively by Bokun's own JS.
-$calendar_url = $channel_uuid
-    ? sprintf(
-        'https://widgets.bokun.io/online-sales/%s/experience/%d',
-        $channel_uuid,
-        $activity_id
-      )
-    : '';
-
 get_header();
-
-// ── Admin debug panel (only logged-in admins see this) ─────────
-if ( current_user_can( 'manage_options' ) ) :
-    $debug_keys = array_keys( $activity );
-    $desc_preview = [
-        'description'      => substr( (string) ( $activity['description']      ?? '—' ), 0, 150 ),
-        'shortDescription' => substr( (string) ( $activity['shortDescription'] ?? '—' ), 0, 150 ),
-        'excerpt'          => substr( (string) ( $activity['excerpt']          ?? '—' ), 0, 150 ),
-        'body'             => substr( (string) ( $activity['body']             ?? '—' ), 0, 150 ),
-    ];
-    ?>
-    <details style="background:#1d2327;color:#a7aaad;padding:1rem 1.5rem;font-size:0.72rem;font-family:monospace;line-height:1.6;margin:0;">
-        <summary style="cursor:pointer;color:#72aee6;font-weight:700;">⚙ Admin Debug — Activity #<?php echo $activity_id; ?> (click to expand)</summary>
-        <p><strong style="color:#fff;">channel_uuid:</strong> <?php echo esc_html( $channel_uuid ?: '(empty — widget will not load)' ); ?></p>
-        <p><strong style="color:#fff;">calendar_url:</strong> <?php echo esc_html( $calendar_url ?: '(empty)' ); ?></p>
-        <p><strong style="color:#fff;">description:</strong> <?php echo esc_html( $description ?: '(empty)' ); ?></p>
-        <p><strong style="color:#fff;">short_desc:</strong> <?php echo esc_html( $short_desc ?: '(empty)' ); ?></p>
-        <p><strong style="color:#fff;">Activity keys:</strong> <?php echo esc_html( implode( ', ', $debug_keys ) ); ?></p>
-        <p><strong style="color:#fff;">Desc field previews:</strong></p>
-        <?php foreach ( $desc_preview as $k => $v ) : ?>
-            <p style="margin:0 0 .25rem;">&nbsp;&nbsp;<em><?php echo esc_html( $k ); ?></em>: <?php echo esc_html( $v ); ?></p>
-        <?php endforeach; ?>
-    </details>
-<?php endif;
 ?>
-
-<!-- ── Back bar ────────────────────────────────────────────────── -->
-<div class="tpv-topbar">
-    <div class="container">
-        <a href="javascript:history.back()" class="tpv-topbar__back">
-            <i class="bi bi-arrow-left" aria-hidden="true"></i>
-            <?php esc_html_e( 'Back', 'bti-travel' ); ?>
-        </a>
-        <nav class="tpv-topbar__breadcrumb" aria-label="Breadcrumb">
-            <a href="<?php echo esc_url( home_url( '/' ) ); ?>"><?php esc_html_e( 'Home', 'bti-travel' ); ?></a>
-            <i class="bi bi-chevron-right" aria-hidden="true"></i>
-            <a href="<?php echo esc_url( home_url( '/private-tours' ) ); ?>"><?php esc_html_e( 'Private Tours', 'bti-travel' ); ?></a>
-            <i class="bi bi-chevron-right" aria-hidden="true"></i>
-            <span><?php echo esc_html( $tour['title'] ); ?></span>
-        </nav>
-    </div>
-</div>
 
 <!-- ── Hero ────────────────────────────────────────────────────── -->
 <section class="tpv-hero">
-    <?php if ( ! empty( $all_photos[0]['src'] ) ) : ?>
-        <img src="<?php echo esc_url( $all_photos[0]['src'] ); ?>" alt="<?php echo esc_attr( $tour['title'] ); ?>" class="tpv-hero__bg" loading="eager">
+    <?php if ( $hero_photo ) : ?>
+        <img src="<?php echo esc_url( $hero_photo ); ?>" alt="<?php echo esc_attr( $tour['title'] ); ?>" class="tpv-hero__bg" loading="eager">
     <?php endif; ?>
     <div class="tpv-hero__overlay"></div>
-    <div class="tpv-hero__inner container">
-        <div class="tpv-hero__text">
-            <?php if ( $tour['badge'] ) : ?>
-                <span class="tpv-hero__badge"><?php echo esc_html( $tour['badge'] ); ?></span>
-            <?php endif; ?>
-            <h1 class="tpv-hero__title"><?php echo esc_html( $tour['title'] ); ?></h1>
+
+    <div class="tpv-hero__inner container-fluid">
+
+        <!-- Left: tour title + short description -->
+        <div class="tpv-hero__text  col-6 col-lg-6 text-start text-lg-left">
+            <h1 class="tpv-hero__title pb-3"><?php echo esc_html( $tour['title'] ); ?></h1>
             <?php if ( $short_desc ) : ?>
                 <p class="tpv-hero__desc"><?php echo esc_html( $short_desc ); ?></p>
             <?php endif; ?>
-            <?php if ( $rating > 0 ) : ?>
-                <div class="tpv-hero__rating">
-                    <span class="tpv-hero__stars">
-                        <?php for ( $i = 1; $i <= 5; $i++ ) : ?>
-                            <i class="bi bi-star<?php echo $i <= round( $rating ) ? '-fill' : ''; ?>" aria-hidden="true"></i>
-                        <?php endfor; ?>
-                    </span>
-                    <span class="tpv-hero__rating-val"><?php echo number_format( $rating, 1 ); ?></span>
-                    <?php if ( $reviews > 0 ) : ?>
-                        <span class="tpv-hero__reviews">(<?php echo number_format( $reviews ); ?> <?php esc_html_e( 'reviews', 'bti-travel' ); ?>)</span>
-                    <?php endif; ?>
-                </div>
-            <?php endif; ?>
         </div>
 
-        <?php /* TripAdvisor badge */ ?>
-        <?php
-        $ta_rating = get_field( 'ta_rating', get_the_ID() ) ?: 5;
-        $ta_count  = get_field( 'ta_review_count', get_the_ID() );
-        $ta_url    = get_field( 'ta_profile_url', get_the_ID() );
-        ?>
-        <div class="tpv-hero__ta">
-            <div class="tpv-hero__ta-badge">
-                <img src="<?php echo esc_url( get_template_directory_uri() . '/images/footer-travellerchoice.svg' ); ?>"
-                     alt="TripAdvisor Travellers' Choice" width="72" loading="lazy">
-                <div class="tpv-hero__ta-info">
-                    <div class="tpv-hero__ta-stars">
-                        <?php for ( $i = 0; $i < 5; $i++ ) : ?>
-                            <span class="tpv-hero__ta-dot"></span>
-                        <?php endfor; ?>
-                    </div>
-                    <?php if ( $ta_count ) : ?>
-                        <span class="tpv-hero__ta-count"><?php echo esc_html( number_format( $ta_count ) . ' ' . __( 'reviews', 'bti-travel' ) ); ?></span>
-                    <?php endif; ?>
-                    <?php if ( $ta_url ) : ?>
-                        <a href="<?php echo esc_url( $ta_url ); ?>" class="tpv-hero__ta-link" target="_blank" rel="noopener">
-                            <?php esc_html_e( 'See on TripAdvisor', 'bti-travel' ); ?>
-                        </a>
-                    <?php endif; ?>
+        <!-- Right: TripAdvisor award + rating badges -->
+        <div class="tpv-hero__badges col-6 col-lg-6 text-end text-lg-right">
+            <?php $img_uri = get_template_directory_uri() . '/images'; ?>
+
+            <!-- Card 1: Tripadvisor Travelers' Choice -->
+            <div class="hbadge hbadge--ta">
+                <div class="hbadge__logo">
+                    <img src="<?php echo esc_url( "$img_uri/travellerchoice-white-mini.svg" ); ?>"
+                        alt="Tripadvisor" width="64" height="64" loading="lazy">
+                </div>
+                <div class="hbadge__text text-start">
+                    <span class="hbadge__title"><?php esc_html_e( "Tripadvisor Travelers' Choice Awards", 'bti-travel' ); ?></span>
+                    <span class="hbadge__sub"><?php esc_html_e( 'Best of the best in Iceland: 2016 - 2025', 'bti-travel' ); ?></span>
                 </div>
             </div>
-        </div>
-    </div>
+
+            <!-- Card 2: Rating -->
+            <div class="hbadge hbadge--rating">
+                <!-- Score + laurel branches -->
+                <div class="hbadge__score-wrap">
+                    <img src="<?php echo esc_url( "$img_uri/review-branch-right.svg" ); ?>"
+                        class="hbadge__branch" alt="" aria-hidden="true" width="24" loading="lazy">
+                    <span class="hbadge__score">4.9</span>
+                    <img src="<?php echo esc_url( "$img_uri/review-branch-left.svg" ); ?>"
+                        class="hbadge__branch" alt="" aria-hidden="true" width="24" loading="lazy">
+                </div>
+                <!-- Divider -->
+                <div class="hbadge__divider" aria-hidden="true"></div>
+                <!-- Review block -->
+                <div class="hbadge__review">
+                    <!-- Row 1: avatars + count + stars -->
+                    <div class="hbadge__review-top">
+                        <div class="hbadge__avatars">
+                            <?php
+                            $avatars_uri  = get_template_directory_uri() . '/images/Avatar';
+                            $hero_avatars = [ 'Aaron-Buxton', 'Beth-Davies', 'Babak-Shammas', 'Daniela-Mandera', 'Jay-Doliente' ];
+                            foreach ( $hero_avatars as $av ) :
+                            ?>
+                            <img src="<?php echo esc_url( "$avatars_uri/$av.svg" ); ?>"
+                                alt="<?php echo esc_attr( $av ); ?>" width="40" height="40" loading="lazy">
+                            <?php endforeach; ?>
+                        </div>
+                        <span class="hbadge__count">1,000+</span>
+                        <div class="hbadge__stars">
+                            <?php
+                            $star_fill = esc_url( get_template_directory_uri() . '/images/bi-star-fill.svg' );
+                            $star_half = esc_url( get_template_directory_uri() . '/images/bi-star-half.svg' );
+                            for ( $s = 0; $s < 4; $s++ ) :
+                            ?>
+                            <img src="<?php echo $star_fill; ?>" alt="" width="22" height="22" aria-hidden="true">
+                            <?php endfor; ?>
+                            <img src="<?php echo $star_half; ?>" alt="" width="22" height="22" aria-hidden="true">
+                        </div>
+                    </div>
+                    <!-- Row 2: label -->
+                    <span class="hbadge__label"><?php esc_html_e( "Iceland's Top-rated Experience Provider", 'bti-travel' ); ?></span>
+                </div>
+            </div>
+        </div><!-- /.tpv-hero__badges -->
+
+    </div><!-- /.tpv-hero__inner -->
+
 </section>
 
-<!-- ── Photo gallery grid ───────────────────────────────────────── -->
-<!-- <?php if ( $total_photos > 0 ) : ?>
-<div class="tpv-gallery container" id="tpv-gallery" data-gallery="<?php echo esc_attr( $gallery_json ); ?>">
-    <div class="tpv-gallery__grid">
+<?php
+// ── Breadcrumb ─────────────────────────────────────────────
+// Prefer the explicit `from` query param (set by the listing-page
+// tour-card link) so the parent crumb reflects the page the user
+// came from. Fall back to the tour's Bokun-derived category.
+$bti_from_slug  = isset( $_GET['from'] ) ? sanitize_key( $_GET['from'] ) : '';
+$bti_categories = function_exists( 'bti_breadcrumb_categories' ) ? bti_breadcrumb_categories() : [];
+$bti_parent_cat = ( $bti_from_slug && isset( $bti_categories[ $bti_from_slug ] ) )
+    ? $bti_from_slug
+    : bti_tour_category_slug( $tour );
 
-        <?php /* Main photo — spans full height */ ?>
-        <div class="tpv-gallery__main">
-            <button class="tour-gallery__trigger" data-index="0" aria-label="<?php esc_attr_e( 'View photo gallery', 'bti-travel' ); ?>">
-                <img src="<?php echo esc_url( $all_photos[0]['src'] ); ?>"
-                     alt="<?php echo esc_attr( $all_photos[0]['alt'] ); ?>" loading="eager">
-            </button>
+get_template_part( 'template-parts/breadcrumb', null, [
+    'level'         => 3,
+    'category'      => $bti_parent_cat,
+    'current_label' => $tour['title'],
+    'variant'       => 'tour-product',
+] );
+?>
+
+
+<!-- ── Bokun booking widget ────────────────────────────────────── -->
+<section class="tpv-content section-pad py-xxl-5">
+    <div class="container px-xxl-0">
+
+        <!-- ── Trust strip ─────────────────────────────────────────────── -->
+        <div class="tpv-trust">
+            <div class="container">
+                <span class="tpv-trust__item"><i class="bi bi-shield-check" aria-hidden="true"></i><?php esc_html_e( 'Fast & Secure Payments', 'bti-travel' ); ?></span>
+                <span class="tpv-trust__item"><i class="bi bi-tag" aria-hidden="true"></i><?php esc_html_e( 'Best Price Guarantee', 'bti-travel' ); ?></span>
+                <span class="tpv-trust__item"><i class="bi bi-credit-card" aria-hidden="true"></i><?php esc_html_e( 'Flexible Cancellation', 'bti-travel' ); ?></span>
+                <span class="tpv-trust__item"><i class="bi bi-person-check" aria-hidden="true"></i><?php esc_html_e( 'Professional Guide', 'bti-travel' ); ?></span>
+            </div>
         </div>
 
-        <?php /* 4 thumbnails in 2×2 */ ?>
-        <?php for ( $i = 1; $i <= 4 && $i < $total_photos; $i++ ) :
-            $is_last  = ( $i === 4 );
-            $has_more = $is_last && $hidden_photos > 0;
-        ?>
-            <div class="tpv-gallery__thumb">
-                <button class="tour-gallery__trigger" data-index="<?php echo $i; ?>"
-                        aria-label="<?php echo $has_more ? esc_attr( sprintf( __( 'View all %d photos', 'bti-travel' ), $total_photos ) ) : esc_attr__( 'View photo', 'bti-travel' ); ?>">
-                    <img src="<?php echo esc_url( $all_photos[ $i ]['thumb'] ); ?>"
-                         alt="<?php echo esc_attr( $all_photos[ $i ]['alt'] ); ?>" loading="lazy">
-                    <?php if ( $has_more ) : ?>
-                        <span class="tpv-gallery__more" aria-hidden="true">+<?php echo $hidden_photos; ?></span>
-                    <?php endif; ?>
-                </button>
-            </div>
-        <?php endfor; ?>
-
-    </div>
-</div>
-<?php endif; ?> -->
-
-<!-- ── Trust strip ─────────────────────────────────────────────── -->
-<!-- <div class="tpv-trust">
-    <div class="container">
-        <span class="tpv-trust__item"><i class="bi bi-credit-card" aria-hidden="true"></i><?php esc_html_e( 'Fast & Secure Payments', 'bti-travel' ); ?></span>
-        <span class="tpv-trust__item"><i class="bi bi-tag-fill" aria-hidden="true"></i><?php esc_html_e( 'Best Price Guarantee', 'bti-travel' ); ?></span>
-        <span class="tpv-trust__item"><i class="bi bi-arrow-counterclockwise" aria-hidden="true"></i><?php esc_html_e( 'Flexible Cancellation', 'bti-travel' ); ?></span>
-        <span class="tpv-trust__item"><i class="bi bi-person-check-fill" aria-hidden="true"></i><?php esc_html_e( 'Professional Guide', 'bti-travel' ); ?></span>
-    </div>
-</div> -->
-
-<!-- ── Meta bar ────────────────────────────────────────────────── -->
-<!-- <div class="tpv-meta">
-    <div class="container">
-        <?php if ( $start_info ) : ?>
-            <div class="tpv-meta__item">
-                <i class="bi bi-geo-alt" aria-hidden="true"></i>
-                <div>
-                    <span class="tpv-meta__label"><?php esc_html_e( 'Tour starts', 'bti-travel' ); ?></span>
-                    <span class="tpv-meta__value"><?php echo esc_html( $start_info ); ?></span>
-                </div>
-            </div>
-        <?php endif; ?>
-        <?php if ( $duration ) : ?>
-            <div class="tpv-meta__item">
-                <i class="bi bi-clock" aria-hidden="true"></i>
-                <div>
-                    <span class="tpv-meta__label"><?php esc_html_e( 'Duration', 'bti-travel' ); ?></span>
-                    <span class="tpv-meta__value"><?php echo esc_html( $duration ); ?></span>
-                </div>
-            </div>
-        <?php endif; ?>
-        <?php if ( $season ) : ?>
-            <div class="tpv-meta__item">
-                <i class="bi bi-calendar3" aria-hidden="true"></i>
-                <div>
-                    <span class="tpv-meta__label"><?php esc_html_e( 'Available', 'bti-travel' ); ?></span>
-                    <span class="tpv-meta__value"><?php echo esc_html( $season ); ?></span>
-                </div>
-            </div>
-        <?php endif; ?>
-        <?php if ( $price_display ) : ?>
-            <div class="tpv-meta__item">
-                <i class="bi bi-tag" aria-hidden="true"></i>
-                <div>
-                    <span class="tpv-meta__label"><?php esc_html_e( 'Price', 'bti-travel' ); ?></span>
-                    <span class="tpv-meta__value tpv-meta__value--price">
-                        <?php esc_html_e( 'From', 'bti-travel' ); ?> <?php echo esc_html( $price_display ); ?>
-                    </span>
-                </div>
-            </div>
-        <?php endif; ?>
-    </div>
-</div> -->
-
-<!-- ── Description tabs + Booking Calendar ───────────────────── -->
-<section class="tpv-content section-pad">
-    <div class="container">
-
         <?php if ( $channel_uuid && $activity_id ) : ?>
-            <!-- Bokun official widget embed.
-                 BokunWidgetsLoader.js wires up the iframe + all postMessage
-                 handlers so photo gallery, Go to Cart, and checkout work. -->
             <div class="tpv-booking-full">
                 <div class="bokunWidget"
                      data-src="https://widgets.bokun.io/online-sales/<?php echo esc_attr( $channel_uuid ); ?>/experience/<?php echo (int) $activity_id; ?>?partialView=1">
@@ -415,10 +241,141 @@ if ( current_user_can( 'manage_options' ) ) :
             </div>
         <?php endif; ?>
 
-    </div><!-- /.container -->
+    </div>
+</section>
+
+<!-- ── Tour Tips ────────────────────────────────────────────────── -->
+<?php
+$img_uri = get_template_directory_uri() . '/images';
+$ta_url  = 'https://www.tripadvisor.com/Attraction_Review-g189970-d7114387-Reviews-Back_to_Iceland_travel-Reykjavik_Capital_Region.html';
+$tel_url = 'tel:+3547896355';
+$faq_url = home_url( '/faq' );
+$bus_url = home_url( '/bus-stops' );
+$mailto  = 'mailto:info@btitravel.is?subject=' . rawurlencode( 'Customise tour: ' . ( $tour['title'] ?? '' ) );
+?>
+<section class="tour-tips section-pad p-xxl-5">
+    <div class="container-fluid p-xxl-5">
+        <div class="row g-4">
+
+            <!-- ── Tripadvisor Travelers' Choice ── -->
+            <div class="col-12 col-lg-6">
+                <div class="tour-tips__card tour-tips__card--ta">
+                    <div class="tour-tips__ta-row">
+                        <div class="tour-tips__ta-head">
+                            <img class="tour-tips__ta-mark"
+                                 src="<?php echo esc_url( $img_uri . '/travellerchoice-620.svg' ); ?>"
+                                 alt="<?php esc_attr_e( "Tripadvisor Travelers' Choice", 'bti-travel' ); ?>"
+                                 loading="lazy">
+
+                            <h3 class="tour-tips__ta-title">
+                                <?php esc_html_e( 'Tripadvisor', 'bti-travel' ); ?><br>
+                                <?php esc_html_e( 'Travelers&rsquo; Choice', 'bti-travel' ); ?><br>
+                                <?php esc_html_e( 'Awards 2025', 'bti-travel' ); ?>
+                            </h3>
+                        </div>
+                        <div class="tour-tips__ta-text">
+                            <a class="tour-tips__visit"
+                               href="<?php echo esc_url( $ta_url ); ?>"
+                               target="_blank" rel="noopener noreferrer">
+                                <span><?php esc_html_e( 'VISIT US', 'bti-travel' ); ?></span>
+                                <svg width="6" height="10" viewBox="0 0 6 10" fill="none" aria-hidden="true">
+                                    <path d="M1 1L5 5L1 9" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+                                </svg>
+                                <img src="<?php echo esc_url( $img_uri . '/tripadvisor-wordmark.svg' ); ?>"
+                                     alt="Tripadvisor" loading="lazy">
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ── Booking questions ── -->
+            <div class="col-12 col-md-6 col-lg-3">
+                <div class="tour-tips__card tour-tips__card--ta">
+                    <h3 class="tour-tips__card-title"><?php esc_html_e( 'Have booking questions?', 'bti-travel' ); ?></h3>
+                    <ul class="tour-tips__links">
+                        <li>
+                            <a href="<?php echo esc_url( $tel_url ); ?>">
+                                <i class="bi bi-telephone" aria-hidden="true"></i>
+                                <?php esc_html_e( 'Call Now', 'bti-travel' ); ?>
+                            </a>
+                        </li>
+                        <li>
+                            <a href="<?php echo esc_url( $faq_url ); ?>">
+                                <i class="bi bi-question-circle" aria-hidden="true"></i>
+                                <?php esc_html_e( 'FAQ', 'bti-travel' ); ?>
+                            </a>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- ── Important information ── -->
+            <div class="col-12 col-md-6 col-lg-3">
+                <div class="tour-tips__card tour-tips__card--ta">
+                    <p class="tour-tips__notice">
+                        <i class="bi bi-exclamation-circle" aria-hidden="true"></i>
+                        <span>
+                            <strong><?php esc_html_e( 'Important information!', 'bti-travel' ); ?></strong>
+                            <?php esc_html_e( 'On boarding, we accept EUR | USD | GBP (Currency of the day) or ISK. An individual, secure payment link is also available on boarding.', 'bti-travel' ); ?>
+                        </span>
+                    </p>
+                </div>
+            </div>
+
+            <!-- ── This is a PRIVATE TOUR ── -->
+            <div class="col-12 col-lg-6">
+                <div class="tour-tips__card tour-tips__card--accent">
+                    <div class="tour-tips__icon">
+                        <img src="<?php echo esc_url( $img_uri . '/good-to-know/icon-free-pickup.svg' ); ?>"
+                             alt="" aria-hidden="true" loading="lazy">
+                    </div>
+                    <div class="tour-tips__body">
+                        <h3 class="tour-tips__card-title"><?php esc_html_e( 'This is a PRIVATE TOUR', 'bti-travel' ); ?></h3>
+                        <p>
+                            <?php esc_html_e(
+                                'It means there will be only you and your group on the bus with our driver/guide. We can customize this tour for you within the estimated time, free of charge. Of course, we can make it longer, just keep in mind it will cost a little more. Please send us an email',
+                                'bti-travel'
+                            ); ?>
+                            <a class="tour-tips__email" href="<?php echo esc_url( $mailto ); ?>">info@btitravel.is</a>
+                            <?php esc_html_e( 'to make this tour truly yours!', 'bti-travel' ); ?>
+                        </p>
+                        <a class="tour-tips__btn" href="<?php echo esc_url( $mailto ); ?>">
+                            <?php esc_html_e( 'Email Us', 'bti-travel' ); ?>
+                            <i class="bi bi-send" aria-hidden="true"></i>
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ── Bus Stops ── -->
+            <div class="col-12 col-lg-6">
+                <div class="tour-tips__card tour-tips__card--accent">
+                    <div class="tour-tips__icon">
+                        <img src="<?php echo esc_url( $img_uri . '/good-to-know/icon_48_bus.svg' ); ?>"
+                             alt="" aria-hidden="true" loading="lazy">
+                    </div>
+                    <div class="tour-tips__body">
+                        <h3 class="tour-tips__card-title"><?php esc_html_e( 'Bus Stops', 'bti-travel' ); ?></h3>
+                        <p>
+                            <?php esc_html_e(
+                                'NOTE: Some accommodation is in a bus free zone that requires guests to wait at a certain BUS STOP#. Map of Bus Stops.',
+                                'bti-travel'
+                            ); ?>
+                        </p>
+                        <a class="tour-tips__btn" href="<?php echo esc_url( $bus_url ); ?>">
+                            <?php esc_html_e( 'Read More', 'bti-travel' ); ?>
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
 </section>
 
 <?php
+
 get_template_part( 'template-parts/sections/good-to-know' );
-get_template_part( 'template-parts/sections/tripadvisor' );
+// get_template_part( 'template-parts/sections/tripadvisor' );
 get_footer();

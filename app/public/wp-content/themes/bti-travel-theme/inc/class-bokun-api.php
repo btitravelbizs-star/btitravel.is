@@ -34,7 +34,7 @@ class BTI_Bokun_API {
      */
     public function get_activities(
         int    $page     = 1,
-        int    $per_page = 12,
+        int    $per_page = 20,
         string $currency = 'ISK',
         string $lang     = 'EN'
     ): ?array {
@@ -43,9 +43,12 @@ class BTI_Bokun_API {
         $cached    = get_transient( $cache_key );
         if ( $cached !== false ) return $cached;
 
-        $qs     = http_build_query( compact( 'lang', 'currency' ) );
-        $path   = "/activity.json/search?{$qs}";
-        $body   = [];
+        $qs   = http_build_query( compact( 'lang', 'currency' ) );
+        $path = "/activity.json/search?{$qs}";
+        $body = [
+            'page'     => $page - 1, // Bokun uses 0-based page index
+            'pageSize' => $per_page,
+        ];
 
         if ( $this->channel_uuid ) {
             $body['bookingChannelUUID'] = $this->channel_uuid;
@@ -58,6 +61,127 @@ class BTI_Bokun_API {
         }
 
         return $result;
+    }
+
+    /**
+     * Fetch ALL activities across all pages from Bokun.
+     * Used when an operator filter is active and we need every product.
+     */
+    public function get_all_activities(
+        string $currency = 'ISK',
+        string $lang     = 'EN',
+        int    $page_size = 50
+    ): array {
+
+        $cache_key = "bti_bokun_all_acts_{$currency}_{$lang}";
+        $cached    = get_transient( $cache_key );
+        if ( $cached !== false ) return $cached;
+
+        $all  = [];
+        $page = 1;
+
+        do {
+            $response = $this->get_activities( $page, $page_size, $currency, $lang );
+            $items    = self::extract_items( $response );
+
+            if ( empty( $items ) ) break;
+
+            $all = array_merge( $all, $items );
+
+            // Stop if Bokun returned fewer items than the page size — last page reached.
+            $done = count( $items ) < $page_size;
+            $page++;
+
+            // Safety cap: never exceed 10 pages (500 products).
+            if ( $page > 10 ) break;
+
+        } while ( ! $done );
+
+        set_transient( $cache_key, $all, self::CACHE_TTL );
+
+        return $all;
+    }
+
+    /**
+     * Fetch a single Bokun Product List by ID.
+     * Used to drive curated per-page/per-section product groupings that are
+     * managed in Bokun admin → Settings → Product Lists.
+     *
+     * @param int    $id        Product List ID (the number after # in Bokun admin).
+     * @param string $currency  ISO currency code.
+     * @param string $lang      Language code.
+     * @return array|null
+     */
+    public function get_product_list(
+        int    $id,
+        string $currency = 'ISK',
+        string $lang     = 'EN'
+    ): ?array {
+
+        $cache_key = "bti_bokun_list_{$id}_{$currency}_{$lang}";
+        $cached    = get_transient( $cache_key );
+        if ( $cached !== false ) return $cached;
+
+        $qs     = http_build_query( compact( 'lang', 'currency' ) );
+        $path   = "/product-list.json/{$id}?{$qs}";
+        $result = $this->request( 'GET', $path );
+
+        if ( is_array( $result ) ) {
+            set_transient( $cache_key, $result, self::CACHE_TTL );
+        }
+
+        return $result;
+    }
+
+    /**
+     * Fetch all activities owned by the authenticated vendor (your own Experiences).
+     * active-ids returns {suppliers:[{supplierId, activityIds:[...]}]} — we flatten
+     * all IDs across every supplier, then fetch each activity individually.
+     *
+     * NOTE: prefer get_all_activities() for bulk display — it uses the channel search
+     * which fetches 50 at a time instead of one call per product.
+     *
+     * @param string $currency  ISO currency code.
+     * @param string $lang      Language code.
+     * @return array[]
+     */
+    public function get_own_activities(
+        string $currency = 'ISK',
+        string $lang     = 'EN'
+    ): array {
+
+        $cache_key = "bti_bokun_own_acts_{$currency}_{$lang}";
+        $cached    = get_transient( $cache_key );
+        if ( $cached !== false ) return $cached;
+
+        // active-ids response: { suppliers: [ { supplierId, activityIds: [...] } ] }
+        $response = $this->get_active_ids();
+        $flat_ids = [];
+
+        if ( isset( $response['suppliers'] ) && is_array( $response['suppliers'] ) ) {
+            foreach ( $response['suppliers'] as $supplier ) {
+                foreach ( (array) ( $supplier['activityIds'] ?? [] ) as $id ) {
+                    $flat_ids[] = (int) $id;
+                }
+            }
+        } elseif ( is_array( $response ) && isset( $response[0] ) && is_int( $response[0] ) ) {
+            // Flat array fallback in case Bokun changes the response shape.
+            $flat_ids = array_map( 'intval', $response );
+        }
+
+        if ( empty( $flat_ids ) ) return [];
+
+        $activities = [];
+        foreach ( $flat_ids as $id ) {
+            $activity = $this->get_activity( $id, $currency, $lang );
+            if ( is_array( $activity ) ) {
+                $activities[] = $activity;
+            }
+        }
+
+        set_transient( $cache_key, $activities, self::CACHE_TTL );
+
+        return $activities;
     }
 
     /**
@@ -248,14 +372,24 @@ class BTI_Bokun_API {
                   ?? $a['fromPrice']
                   ?? $a['pricing']['defaultPrice']
                   ?? $a['defaultPrice']
+                  ?? $a['nextDefaultPriceMoney']
                   ?? [];
 
         $price_amt = (float) ( $price_obj['amount'] ?? $price_obj['value'] ?? 0 );
+        // Product-list / single-activity endpoint uses scalar nextDefaultPrice
+        if ( $price_amt === 0.0 ) {
+            $price_amt = (float) ( $a['nextDefaultPrice'] ?? 0 );
+        }
         // Search API returns price as a direct scalar at the top level
         if ( $price_amt === 0.0 ) {
             $price_amt = (float) ( $a['price'] ?? 0 );
         }
-        $currency  = $str( $price_obj['currency'] ?? $a['currency'] ?? 'ISK' );
+        $currency  = $str(
+            $price_obj['currency']
+            ?? $a['currency']
+            ?? ( $a['vendor']['currencyCode'] ?? '' )
+            ?? 'ISK'
+        );
 
         // ── Duration ───────────────────────────────────────────
         $duration_raw = $a['duration'] ?? $a['durationText'] ?? '';
@@ -281,9 +415,26 @@ class BTI_Bokun_API {
         $rating  = (float) ( $a['reviewScore'] ?? $a['reviewRating'] ?? $a['reviewsAvg'] ?? $a['rating'] ?? 0 );
         $reviews = (int)   ( $a['reviewCount'] ?? $a['reviewsCount'] ?? $a['reviews'] ?? 0 );
 
+        // ── Keywords ───────────────────────────────────────────
+        // Bokun "Keywords" (admin UI) land in the `keywords` array on activity endpoints.
+        $keywords = [];
+        if ( ! empty( $a['keywords'] ) && is_array( $a['keywords'] ) ) {
+            foreach ( $a['keywords'] as $kw ) {
+                $kw_str = is_array( $kw )
+                    ? $str( $kw['name'] ?? $kw['title'] ?? $kw['value'] ?? '' )
+                    : (string) $kw;
+                $kw_str = trim( $kw_str );
+                if ( $kw_str !== '' ) {
+                    $keywords[] = $kw_str;
+                }
+            }
+            $keywords = array_values( array_unique( $keywords ) );
+        }
+
         // ── Badge / category ───────────────────────────────────
-        $badge = '';
-        if ( ! empty( $a['categories'] ) ) {
+        // Prefer first keyword; fall back to categories / activityCategories / productCategory.
+        $badge = $keywords[0] ?? '';
+        if ( ! $badge && ! empty( $a['categories'] ) ) {
             $badge = $str( $a['categories'][0]['name'] ?? $a['categories'][0] ?? '' );
         }
         // Search API returns activityCategories as uppercase enum strings e.g. "WHALE_WATCHING"
@@ -325,6 +476,18 @@ class BTI_Bokun_API {
             $location = trim( explode( ',', $location )[0] );
         }
 
+        // ── Status ────────────────────────────────────────────
+        // Bokun uses different fields across endpoints:
+        //   status (string): "ACTIVE" | "INACTIVE" | "DRAFT"
+        //   active / bookable / enabled (boolean)
+        $status_str = strtoupper( (string) ( $a['status'] ?? '' ) );
+        if ( $status_str !== '' ) {
+            $is_active = $status_str === 'ACTIVE';
+        } else {
+            // Fall back to boolean flags when no status string is present.
+            $is_active = (bool) ( $a['active'] ?? $a['bookable'] ?? $a['enabled'] ?? true );
+        }
+
         return [
             'id'          => (int)    ( $a['id']               ?? 0 ),
             'title'       => $str( $a['title']            ?? '' ),
@@ -340,7 +503,9 @@ class BTI_Bokun_API {
             'image_url'   => $image_url,
             'booking_url' => $booking_url,
             'badge'       => $badge,
+            'keywords'    => $keywords,
             'location'    => $location ?: 'Reykjavík',
+            'active'      => $is_active,
             // Raw data kept for custom access
             'raw'         => $a,
         ];

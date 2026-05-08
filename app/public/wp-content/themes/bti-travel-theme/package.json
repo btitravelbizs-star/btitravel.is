@@ -11,7 +11,7 @@
     "bootstrap:js": "cp node_modules/bootstrap/dist/js/bootstrap.bundle.min.js dist/js/bootstrap.bundle.min.js",
     "bootstrap:icons-fonts": "cp node_modules/bootstrap-icons/font/fonts/* dist/css/fonts/",
     "build": "npm run sass:build && npm run js:build && npm run bootstrap:js && npm run bootstrap:icons-fonts",
-    "bs": "browser-sync start --proxy 'localhost:10004' --https --files 'dist/css/*.css,dist/js/main.min.js,**/*.php' --no-notify --open",
+    "bs": "NODE_OPTIONS=--no-deprecation browser-sync start --proxy 'localhost:10004' --files 'dist/css/*.css,dist/js/main.min.js,**/*.php' --no-notify --open",
     "dev": "npm-run-all --parallel sass:watch js:watch bs"
   },
   "devDependencies": {

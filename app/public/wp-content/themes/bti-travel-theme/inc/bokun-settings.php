@@ -23,7 +23,30 @@ add_action( 'admin_init', function () {
     register_setting( 'bti_bokun_group', 'bti_bokun_access_key',   [ 'sanitize_callback' => 'sanitize_text_field' ] );
     register_setting( 'bti_bokun_group', 'bti_bokun_secret_key',   [ 'sanitize_callback' => 'sanitize_text_field' ] );
     register_setting( 'bti_bokun_group', 'bti_bokun_channel_uuid', [ 'sanitize_callback' => 'sanitize_text_field' ] );
+    register_setting( 'bti_bokun_group', 'bti_bokun_vendor_id',    [ 'sanitize_callback' => 'absint' ] );
+
+    // Product List ID mappings — each drives a specific page/section on the site.
+    foreach ( bti_bokun_list_option_map() as $option => $label ) {
+        register_setting( 'bti_bokun_group', $option, [ 'sanitize_callback' => 'absint' ] );
+    }
 } );
+
+/**
+ * Central registry mapping WP option keys to Bokun Product Lists.
+ * Adding a new list here auto-creates a settings field and a getter.
+ */
+function bti_bokun_list_option_map(): array {
+    return [
+        'bti_bokun_list_private_tours'                 => 'Private Tours — main grid',
+        'bti_bokun_list_private_tours_featured'        => 'Private Tours — featured banner',
+        'bti_bokun_list_private_tours_bestsellers'     => 'Private Tours — bestsellers (homepage)',
+        'bti_bokun_list_minibus'                       => 'Mini Bus Day Tours — main grid',
+        'bti_bokun_list_minibus_bestsellers'           => 'Mini Bus Day Tours — bestsellers (homepage)',
+        'bti_bokun_list_northern_lights'               => 'Northern Lights Tours — main grid',
+        'bti_bokun_list_airport_transfer'              => 'Private Airport Transfer — main grid',
+        'bti_bokun_list_airport_transfer_bestsellers'  => 'Private Airport Transfer — bestsellers (homepage)',
+    ];
+}
 
 // ============================================================
 // AJAX: Raw API debug — shows exactly what Bokun returns
@@ -98,6 +121,7 @@ add_action( 'wp_ajax_bti_bokun_test', function () {
 function bti_bokun_settings_page(): void {
     $access_key   = esc_attr( get_option( 'bti_bokun_access_key',   '' ) );
     $channel_uuid = esc_attr( get_option( 'bti_bokun_channel_uuid', '' ) );
+    $vendor_id    = (int) get_option( 'bti_bokun_vendor_id', 0 );
     $has_secret   = get_option( 'bti_bokun_secret_key', '' ) !== '';
     $flushed      = isset( $_GET['flushed'] );
 
@@ -183,6 +207,56 @@ function bti_bokun_settings_page(): void {
                                 </p>
                             </td>
                         </tr>
+                        <tr>
+                            <th scope="row">
+                                <label for="bti_bokun_vendor_id">
+                                    <?php esc_html_e( 'Your Vendor / Supplier ID', 'bti-travel' ); ?>
+                                </label>
+                            </th>
+                            <td>
+                                <input
+                                    type="number"
+                                    id="bti_bokun_vendor_id"
+                                    name="bti_bokun_vendor_id"
+                                    value="<?php echo $vendor_id ?: ''; ?>"
+                                    class="small-text"
+                                    placeholder="e.g. 346"
+                                    min="1"
+                                >
+                                <p class="description">
+                                    <?php esc_html_e( 'Your Bokun supplier/vendor ID. Found in Bokun admin → Settings → Company information (numeric ID in URL). Legacy — Product Lists below are the new mechanism.', 'bti-travel' ); ?>
+                                </p>
+                            </td>
+                        </tr>
+                    </table>
+
+                    <h2 style="margin-top:2rem;"><?php esc_html_e( 'Product List IDs', 'bti-travel' ); ?></h2>
+                    <p class="description" style="margin-bottom:1rem;">
+                        <?php esc_html_e( 'Map each site section to a Bokun Product List. Find list IDs in Bokun admin → Settings → Product Lists (the number after the # symbol).', 'bti-travel' ); ?>
+                    </p>
+                    <table class="form-table" role="presentation">
+                        <?php foreach ( bti_bokun_list_option_map() as $option => $label ) :
+                            $value = (int) get_option( $option, 0 );
+                        ?>
+                            <tr>
+                                <th scope="row">
+                                    <label for="<?php echo esc_attr( $option ); ?>">
+                                        <?php echo esc_html( $label ); ?>
+                                    </label>
+                                </th>
+                                <td>
+                                    <input
+                                        type="number"
+                                        id="<?php echo esc_attr( $option ); ?>"
+                                        name="<?php echo esc_attr( $option ); ?>"
+                                        value="<?php echo $value ?: ''; ?>"
+                                        class="small-text"
+                                        placeholder="e.g. 107354"
+                                        min="1"
+                                    >
+                                </td>
+                            </tr>
+                        <?php endforeach; ?>
                     </table>
 
                     <?php submit_button( __( 'Save Settings', 'bti-travel' ) ); ?>

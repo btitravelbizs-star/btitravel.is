@@ -11,8 +11,8 @@
 
 <a class="sr-only" href="#home"><?php esc_html_e( 'Skip to content', 'bti-travel' ); ?></a>
 
-<header id="masthead" class="site-header p-0 m-0 p-xxl-5 p-xl-4 p-lg-0 p-md-0 p-sm-2" role="banner">
-    <div class="header-inner container-fluid px-0 px-xxl-5 px-xl-2 px-lg-0 px-md-0">
+<header id="masthead" class="site-header px-xxl-5" role="banner">
+    <div class="header-inner container-fluid p-xxl-5">
 
         <!-- Logo -->
         <a href="<?php echo esc_url( home_url( '/' ) ); ?>" class="site-logo" rel="home" aria-label="<?php bloginfo( 'name' ); ?>">
@@ -40,6 +40,21 @@
                     'menu_id'        => 'primary-menu',
                     'container'      => false,
                     'fallback_cb'    => function() {
+                        // Current path for active-state matching
+                        $current_path = '/' . trim( wp_parse_url( $_SERVER['REQUEST_URI'], PHP_URL_PATH ), '/' );
+
+                        // Sub-menu items with their paths
+                        $sub = [
+                            '/tailor-made-tours'  => __( 'Tailor-Made Tours',       'bti-travel' ),
+                            '/mini-bus-day-tours' => __( 'Mini Bus Day Tours',      'bti-travel' ),
+                            '/northern-lights'    => __( 'Northern Lights',         'bti-travel' ),
+                            '/private-airport-transfer'   => __( 'Private Airport Transfer','bti-travel' ),
+                        ];
+
+                        // Check if current page is a sub-menu child of "All Tours"
+                        $is_sub_active = isset( $sub[ $current_path ] );
+                        $is_tours      = $current_path === '/tours' || $is_sub_active || is_post_type_archive( 'tour' ) || is_singular( 'tour' );
+
                         echo '<ul id="primary-menu">';
 
                         // Home
@@ -52,30 +67,35 @@
 
                         // Private Tours
                         printf(
-                            '<li class="menu-item"><a href="%s">%s</a></li>',
+                            '<li class="menu-item%s"><a href="%s">%s</a></li>',
+                            $current_path === '/private-tours' ? ' current-menu-item' : '',
                             esc_url( home_url( '/private-tours' ) ),
                             esc_html__( 'Private Tours', 'bti-travel' )
                         );
 
-                        // All Tours — with dropdown
-                        echo '<li class="menu-item menu-item-has-children">';
-                        printf( '<a href="%s">%s</a>', esc_url( home_url( '/tours' ) ), esc_html__( 'All Tours', 'bti-travel' ) );
+                        // All Tours — dropdown trigger only (no link)
+                        $tours_classes = 'menu-item menu-item-has-children';
+                        if ( $is_tours ) {
+                            $tours_classes .= ' current-menu-ancestor';
+                        }
+                        printf( '<li class="%s">', esc_attr( $tours_classes ) );
+                        printf( '<a href="#" aria-haspopup="true" aria-expanded="false" onclick="return false;">%s</a>', esc_html__( 'All Tours', 'bti-travel' ) );
                         echo '<ul class="sub-menu">';
-                        $sub = [
-                            home_url( '/tailor-made-tours' ) => __( 'Tailor-Made Tours',       'bti-travel' ),
-                            home_url( '/minibus-day-tours' ) => __( 'Mini Bus Day Tours',       'bti-travel' ),
-                            home_url( '/northern-lights' )   => __( 'Northern Lights',          'bti-travel' ),
-                            home_url( '/private-transfer' )  => __( 'Private Airport Transfer', 'bti-travel' ),
-                        ];
-                        foreach ( $sub as $url => $label ) {
-                            printf( '<li class="menu-item"><a href="%s">%s</a></li>', esc_url( $url ), esc_html( $label ) );
+                        foreach ( $sub as $path => $label ) {
+                            printf(
+                                '<li class="menu-item%s"><a href="%s">%s</a></li>',
+                                $current_path === $path ? ' current-menu-item' : '',
+                                esc_url( home_url( $path ) ),
+                                esc_html( $label )
+                            );
                         }
                         echo '</ul>';
                         echo '</li>';
 
                         // About Us
                         printf(
-                            '<li class="menu-item"><a href="%s">%s</a></li>',
+                            '<li class="menu-item%s"><a href="%s">%s</a></li>',
+                            $current_path === '/about' ? ' current-menu-item' : '',
                             esc_url( home_url( '/about' ) ),
                             esc_html__( 'About Us', 'bti-travel' )
                         );
@@ -85,29 +105,16 @@
                 ] );
                 ?>
             </div>
+
+            <!-- Mobile-only: social icons at bottom of open menu panel -->
+            <div class="site-nav__actions">
+                <?php get_template_part( 'template-parts/components/header-social' ); ?>
+            </div>
         </nav>
 
         <!-- Right: social icons + CTA -->
         <div class="header-actions">
-            <?php $img = get_template_directory_uri() . '/images'; ?>
-            <div class="header-social">
-                <a href="#" aria-label="Facebook">
-                    <img src="<?php echo esc_url( "$img/header-icon-facebook.svg" ); ?>" alt="Facebook" width="24" height="24">
-                </a>
-                <a href="#" aria-label="Instagram">
-                    <img src="<?php echo esc_url( "$img/footer-icon-intragram.svg" ); ?>" alt="Instagram" width="24" height="24">
-                </a>
-                <a href="#" aria-label="TripAdvisor">
-                    <img src="<?php echo esc_url( "$img/header-icon-tripadvisory.svg" ); ?>" alt="TripAdvisor" width="36" height="24">
-                </a>
-                <a href="mailto:info@backtoiceland.is" aria-label="Email">
-                    <img src="<?php echo esc_url( "$img/header-icon-email.svg" ); ?>" alt="Email" width="24" height="24">
-                </a>
-            </div>
-            <a href="<?php echo esc_url( home_url( '/contact' ) ); ?>" class="nav-cta">
-                <img src="<?php echo esc_url( "$img/header-icon-call.svg" ); ?>" alt="" width="18" height="18" aria-hidden="true">
-                <?php esc_html_e( 'Call Now', 'bti-travel' ); ?>
-            </a>
+            <?php get_template_part( 'template-parts/components/header-actions' ); ?>
         </div>
 
     </div>

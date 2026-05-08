@@ -4,154 +4,87 @@
  *
  * Renders a row of Bokun tour cards.
  * Accepts $args:
- *   'limit'         int     Number of cards to show (default 3)
+ *   'limit'         int     Number of cards to show (default 3; 0 = no limit)
  *   'heading'       string  Section heading (default 'Our Bestsellers')
  *   'subheading'    string  Optional subheading
  *   'show_trust'    bool    Show inline trust pills (default true)
+ *   'list_option'   string  Option key holding a Bokun Product List ID (e.g. 'bti_bokun_list_minibus').
+ *                           When provided, tours are pulled from that list.
+ *                           Falls back to the generic channel feed when empty/unset.
  *
  * Usage:
  *   get_template_part( 'template-parts/sections/page-bestsellers', null, [
- *       'limit'      => 4,
- *       'heading'    => 'Popular Tours',
- *       'show_trust' => false,
+ *       'limit'       => 4,
+ *       'heading'     => 'Popular Tours',
+ *       'list_option' => 'bti_bokun_list_minibus',
  *   ] );
  */
 
-$limit      = (int)  ( $args['limit']      ?? 3 );
-$heading    = (string) ( $args['heading']    ?? __( 'Our Bestsellers', 'bti-travel' ) );
-$subheading = (string) ( $args['subheading'] ?? '' );
-$show_trust = (bool)   ( $args['show_trust'] ?? true );
+$limit       = (int)    ( $args['limit']       ?? 3 );
+$heading     = (string) ( $args['heading']     ?? __( 'Our Bestsellers', 'bti-travel' ) );
+$subheading  = (string) ( $args['subheading']  ?? '' );
+$show_trust  = (bool)   ( $args['show_trust']  ?? true );
+$list_option = (string) ( $args['list_option'] ?? '' );
 
-$tours = bti_get_bokun_tours( $limit );
+if ( $list_option !== '' ) {
+    $list_id = (int) get_option( $list_option, 0 );
+    $tours   = $list_id ? bti_get_bokun_product_list( $list_id ) : [];
+    if ( $limit > 0 && count( $tours ) > $limit ) {
+        $tours = array_slice( $tours, 0, $limit );
+    }
+} else {
+    $tours = bti_get_bokun_tours( $limit );
+}
 ?>
 
-<section class="page-bestsellers section-pad">
-    <div class="container">
+<section class="private-tours-listing page-bestsellers section-pad p-xxl-5">
+    <div class="container-fluid p-xxl-5">
 
-        <?php if ( $heading ) : ?>
-            <div class="page-bestsellers__header">
-                <h2 class="page-bestsellers__heading"><?php echo esc_html( $heading ); ?></h2>
-                <?php if ( $subheading ) : ?>
-                    <p class="page-bestsellers__sub"><?php echo esc_html( $subheading ); ?></p>
+        <!-- ── Section heading + trust pills ── -->
+        <?php if ( $heading || $show_trust ) : ?>
+            <div class="private-tours-listing__header">
+                <?php if ( $heading ) : ?>
+                    <h2 class="private-tours-listing__heading"><?php echo esc_html( $heading ); ?></h2>
+                <?php endif; ?>
+
+                <?php if ( $show_trust ) : ?>
+                    <div class="private-tours-listing__trust">
+                        <span class="private-tours-listing__trust-pill">
+                            <i class="bi bi-shield-check" aria-hidden="true"></i>
+                            <?php esc_html_e( 'Best Practice Guarantee', 'bti-travel' ); ?>
+                        </span>
+                        <span class="private-tours-listing__trust-pill">
+                            <i class="bi bi-tag" aria-hidden="true"></i>
+                            <?php esc_html_e( 'Easy Booking', 'bti-travel' ); ?>
+                        </span>
+                        <span class="private-tours-listing__trust-pill">
+                            <i class="bi bi-credit-card" aria-hidden="true"></i>
+                            <?php esc_html_e( 'Flexible Cancellation', 'bti-travel' ); ?>
+                        </span>
+                    </div>
                 <?php endif; ?>
             </div>
         <?php endif; ?>
 
-        <?php if ( $show_trust ) : ?>
-            <div class="trust-pills">
-                <span class="trust-pill">
-                    <i class="bi bi-shield-check" aria-hidden="true"></i>
-                    Free cancellation
-                </span>
-                <span class="trust-pill">
-                    <i class="bi bi-star-fill" aria-hidden="true"></i>
-                    5-star rated
-                </span>
-                <span class="trust-pill">
-                    <i class="bi bi-person-check" aria-hidden="true"></i>
-                    Local expert guides
-                </span>
-            </div>
-        <?php endif; ?>
-
+        <!-- ── Tour grid ── -->
         <?php if ( ! empty( $tours ) ) : ?>
-            <div class="tour-cards-grid row g-4">
-                <?php foreach ( $tours as $tour ) :
-                    $img_url     = esc_url( $tour['image_url'] );
-                    $title       = esc_html( $tour['title'] );
-                    $duration    = esc_html( $tour['duration'] );
-                    $location    = esc_html( $tour['location'] );
-                    $price       = esc_html( $tour['price'] );
-                    $currency    = esc_html( $tour['currency'] );
-                    $rating      = (float) $tour['rating'];
-                    $reviews     = (int) $tour['reviews'];
-                    $badge       = esc_html( $tour['badge'] );
-                    $booking_url = esc_url( $tour['booking_url'] );
-                    $next_avail  = esc_html( $tour['next_available'] ?? '' );
-                ?>
-                    <div class="col-12 col-md-6 col-lg-<?php echo ( $limit <= 2 ? '6' : '4' ); ?>">
-                        <article class="tour-card tour-card--overlay h-100">
-
-                            <?php /* Background image */ ?>
-                            <div class="tour-card__bg" aria-hidden="true">
-                                <?php if ( $img_url ) : ?>
-                                    <img src="<?php echo $img_url; ?>" alt="<?php echo $title; ?>" loading="lazy">
-                                <?php endif; ?>
-                            </div>
-
-                            <?php /* Card content overlay */ ?>
-                            <div class="tour-card__content">
-
-                                <?php /* Top section: badge + title + location */ ?>
-                                <div class="tour-card__top">
-                                    <?php if ( $badge ) : ?>
-                                        <span class="tour-card__badge"><?php echo $badge; ?></span>
-                                    <?php endif; ?>
-                                    <h3 class="tour-card__title"><?php echo $title; ?></h3>
-                                    <?php if ( $location ) : ?>
-                                        <p class="tour-card__location">
-                                            <i class="bi bi-geo-alt" aria-hidden="true"></i>
-                                            <?php echo $location; ?>
-                                        </p>
-                                    <?php endif; ?>
-                                </div>
-
-                                <?php /* Frosted glass panel: meta + footer */ ?>
-                                <div class="tour-card__panel">
-
-                                    <?php if ( $rating > 0 || $next_avail ) : ?>
-                                        <div class="tour-card__meta-row">
-                                            <?php if ( $rating > 0 ) : ?>
-                                                <span class="tour-card__rating">
-                                                    <i class="bi bi-star-fill" aria-hidden="true"></i>
-                                                    <?php echo number_format( $rating, 1 ); ?>
-                                                    <?php if ( $reviews > 0 ) : ?>
-                                                        <span class="tour-card__reviews">(<?php echo number_format( $reviews ); ?>)</span>
-                                                    <?php endif; ?>
-                                                </span>
-                                            <?php endif; ?>
-                                            <?php if ( $next_avail ) : ?>
-                                                <span class="tour-card__avail">
-                                                    <i class="bi bi-calendar3" aria-hidden="true"></i>
-                                                    <?php echo $next_avail; ?>
-                                                </span>
-                                            <?php endif; ?>
-                                        </div>
-                                    <?php endif; ?>
-
-                                    <?php if ( $duration ) : ?>
-                                        <div class="tour-card__duration-row">
-                                            <i class="bi bi-clock" aria-hidden="true"></i>
-                                            <?php echo $duration; ?>
-                                        </div>
-                                    <?php endif; ?>
-
-                                    <div class="tour-card__footer">
-                                        <div class="tour-card__price">
-                                            <?php if ( $price ) : ?>
-                                                <span class="tour-card__price-from">From</span>
-                                                <span class="tour-card__price-amt"><?php echo $currency; ?> <?php echo $price; ?></span>
-                                            <?php else : ?>
-                                                <span class="tour-card__price-amt">Contact us</span>
-                                            <?php endif; ?>
-                                        </div>
-                                        <?php if ( $booking_url ) : ?>
-                                            <a href="<?php echo $booking_url; ?>" class="tour-card__cta btn btn-primary btn-sm stretched-link">
-                                                Book Now
-                                            </a>
-                                        <?php endif; ?>
-                                    </div>
-
-                                </div>
-                            </div>
-
-                        </article>
+            <div class="tour-cards-grid row g-4 my-xxl-5 py-xxl-5">
+                <?php foreach ( $tours as $tour ) : ?>
+                    <div class="col-12 col-sm-6 col-lg-4 col-xl-3">
+                        <?php get_template_part( 'template-parts/components/tour-card', null, [
+                            'tour'          => $tour,
+                            'extra_classes' => 'h-100',
+                        ] ); ?>
                     </div>
                 <?php endforeach; ?>
             </div>
 
         <?php else : ?>
             <p class="text-muted"><?php esc_html_e( 'Tours are loading — check back soon.', 'bti-travel' ); ?></p>
+        <?php endif; ?>
+
+        <?php if ( $subheading ) : ?>
+            <h3 class="page-bestsellers__sub"><?php echo esc_html( $subheading ); ?></h3>
         <?php endif; ?>
 
     </div>
