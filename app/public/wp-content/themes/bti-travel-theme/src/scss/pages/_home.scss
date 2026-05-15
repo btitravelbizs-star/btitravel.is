@@ -10,7 +10,7 @@
 // ============================================================
 .puffin-section {
     background: #fff;
-    padding-block: clamp(3rem, 7vw, 7.5rem); // Figma: 120px top/bottom
+    // padding-block: clamp(3rem, 7vw, 7.5rem); // Figma: 120px top/bottom
     overflow-x: hidden;
 
     // ── ① Action row ──────────────────────────────────────────
@@ -20,15 +20,16 @@
         justify-content: space-between;
         gap: 2rem;
         flex-wrap: wrap;
-        padding-inline: clamp(1.5rem, 7vw, 7.5rem); // Figma: 120px sides
-        margin-bottom: clamp(2rem, 6vw, 7.5rem);     // Figma: 120px gap between rows
+        // padding-inline: clamp(1.5rem, 7vw, 7.5rem); // Figma: 120px sides
+        // margin-bottom: clamp(2rem, 6vw, 7.5rem);     // Figma: 120px gap between rows
     }
 
     &__headline {
         font-family: $font-display;
-        font-size: clamp(2.75rem, 6vw, 5rem); // Figma: 80px
+        font-size: clamp(3rem, 6vw, 5rem); // Figma: 80px
         font-weight: 900;
-        line-height: 0.9;                  // Figma: lineH=72 on 80px = 0.9
+        line-height: 0.9;     
+        letter-spacing: 0.01em;             // Figma: lineH=72 on 80px = 0.9
         color: $color-primary;
         text-transform: uppercase;
         margin: 0;
@@ -85,9 +86,9 @@
     }
 
     // ── ② Slide Gallery (full-bleed) ──────────────────────────
-    &__gallery {
-        margin-bottom: clamp(2rem, 6vw, 7.5rem); // Figma: 120px gap between rows
-    }
+    // &__gallery {
+    //     margin-bottom: clamp(2rem, 6vw, 7.5rem); // Figma: 120px gap between rows
+    // }
 
     // Scrollable strip — Featured + slide images all scroll together
     &__slides {
@@ -99,9 +100,9 @@
         scrollbar-width: none;
         cursor: grab;
         // Indent start so Featured aligns with action row text
-        padding-inline-start: clamp(1.5rem, 7vw, 7.5rem);
+        // padding-inline-start: clamp(1.5rem, 7vw, 7.5rem);
         // Right padding so last slide has breathing room
-        padding-inline-end: clamp(1.5rem, 7vw, 7.5rem);
+        // padding-inline-end: clamp(1.5rem, 7vw, 7.5rem);
 
         &::-webkit-scrollbar { display: none; }
         &:active { cursor: grabbing; }
@@ -176,6 +177,7 @@
     }
 
     &__rating-score {
+        color: $color-white;
         font-family: $font-body;
         font-size: 1rem;
         font-style: normal;
@@ -225,7 +227,7 @@
         flex-direction: column;
         gap: 2.5rem;
         align-items: flex-start;
-        padding-inline: clamp(1.5rem, 7vw, 7.5rem); // Figma: 120px sides
+        // padding-inline: clamp(1.5rem, 7vw, 7.5rem); // Figma: 120px sides
 
         @include bp-md {
             flex-direction: row;
@@ -239,7 +241,7 @@
         flex-direction: column;
         gap: 1.25rem;
         flex: 1;
-        max-width: 58rem; // ~923px
+        // max-width: 58rem; // ~923px
     }
 
     &__desc {

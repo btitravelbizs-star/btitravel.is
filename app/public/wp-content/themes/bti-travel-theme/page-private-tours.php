@@ -26,11 +26,11 @@ $rest = ( $featured_tours[0] ?? null ) ? $main_tours : array_slice( $main_tours,
 if ( $featured ) :
 ?>
 
-<section class="private-tours-listing section-pad p-xxl-5" id="tours-listing">
-    <div class="container-fluid p-xxl-5">
+<section class="private-tours-listing section-pad p-4 p-xxl-5" id="tours-listing">
+    <div class="container-fluid p-0 p-xxl-5">
 
         <!-- ── Section heading + trust pills ── -->
-        <div class="private-tours-listing__header">
+        <div class="private-tours-listing__header py-3 py-xxl-5">
             <h2 class="private-tours-listing__heading"><?php esc_html_e( 'Private Tours', 'bti-travel' ); ?></h2>
             <div class="private-tours-listing__trust">
                 <span class="private-tours-listing__trust-pill">
@@ -173,7 +173,7 @@ if ( $featured ) :
         }
         ?>
         <?php if ( ! empty( $keyword_tabs ) ) : ?>
-            <div class="tours-filter-tabs" role="tablist" aria-label="<?php esc_attr_e( 'Filter tours by keyword', 'bti-travel' ); ?>">
+            <div class="tours-filter-tabs d-none d-md-flex" role="tablist" aria-label="<?php esc_attr_e( 'Filter tours by keyword', 'bti-travel' ); ?>">
                 <button
                     class="tours-filter-tabs__btn active"
                     data-filter="all"
@@ -192,6 +192,43 @@ if ( $featured ) :
                         <?php echo esc_html( $kw ); ?>
                     </button>
                 <?php endforeach; ?>
+            </div>
+
+            <!-- Mobile-only dropdown variant of the filter tabs -->
+            <div class="tours-filter-dropdown dropdown d-block d-md-none">
+                <button
+                    class="btn btn-light dropdown-toggle rounded-pill w-100 d-flex align-items-center justify-content-between px-4 py-3 tours-filter-dropdown__toggle"
+                    type="button"
+                    id="toursFilterDropdown"
+                    data-bs-toggle="dropdown"
+                    data-bs-auto-close="true"
+                    aria-expanded="false"
+                    aria-label="<?php esc_attr_e( 'Filter tours by keyword', 'bti-travel' ); ?>"
+                >
+                    <span class="tours-filter-dropdown__label"><?php esc_html_e( 'All Tours', 'bti-travel' ); ?></span>
+                </button>
+                <ul class="dropdown-menu w-100 tours-filter-dropdown__menu" aria-labelledby="toursFilterDropdown">
+                    <li>
+                        <button
+                            type="button"
+                            class="dropdown-item active tours-filter-dropdown__item"
+                            data-filter="all"
+                        >
+                            <?php esc_html_e( 'All Tours', 'bti-travel' ); ?>
+                        </button>
+                    </li>
+                    <?php foreach ( $keyword_tabs as $kw ) : ?>
+                        <li>
+                            <button
+                                type="button"
+                                class="dropdown-item tours-filter-dropdown__item"
+                                data-filter="<?php echo esc_attr( sanitize_title( $kw ) ); ?>"
+                            >
+                                <?php echo esc_html( $kw ); ?>
+                            </button>
+                        </li>
+                    <?php endforeach; ?>
+                </ul>
             </div>
         <?php endif; ?>
 

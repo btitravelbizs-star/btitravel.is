@@ -21,7 +21,8 @@
       "WebFetch(domain:www.tripadvisor.com)",
       "Bash(wp db:*)",
       "Bash('/Users/jaydoliente/Library/Application Support/Local/lightning-services/mysql-8.0.35+4/bin/darwin-arm64/bin/mysql' -u root -proot -S '/Users/jaydoliente/Library/Application Support/Local/run/BKe1XRiTD/mysql/mysqld.sock' local -e ':*)",
-      "WebFetch(domain:back-to-iceland-travel.bokun.io)"
+      "WebFetch(domain:back-to-iceland-travel.bokun.io)",
+      "Bash(git ls-tree *)"
     ]
   }
 }

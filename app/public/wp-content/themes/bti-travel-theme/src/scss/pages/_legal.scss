@@ -1,0 +1,100 @@
+// ============================================================
+// _legal.scss  —  Cancellation Policy / Terms & Conditions / Cookies
+// Permanent (non-fixed) header + dedicated breadcrumb bar.
+// Active when <body> has the `legal-page` class (added in functions.php).
+// ============================================================
+@use '../variables' as *;
+
+// Pin the page title to the top while the user scrolls through the long
+// legal copy below. Scoped to Cancellation Policy and Terms only — Cookies
+// is intentionally excluded even though it shares `body.legal-page`.
+body.page-template-page-cancellation,
+body.page-template-page-terms {
+  main.section .entry-header {
+    position: sticky;
+    top: 0;
+    z-index: 5;
+    background: $color-white;
+    padding-block: 1rem;
+  }
+}
+
+body.legal-page {
+
+  // ----------------------------------------------------------------
+  // Header — sit in document flow, locked to the solid (scrolled)
+  // appearance. No scroll-triggered transitions on these pages.
+  // ----------------------------------------------------------------
+  .site-header {
+    position: relative;
+    height: $nav-height;
+    background: $color-white;
+    box-shadow: 0 1px 10px rgba(0, 0, 0, 0.10);
+    border-bottom: 1px solid rgba(0, 0, 0, 0.06);
+    backdrop-filter: none;
+    transition: none;
+
+    // Force dark logo + menu text regardless of the `is-scrolled` class.
+    // The class can briefly flicker on mobile (cached JS, body-tap close
+    // handler races, etc) and white-on-white reading was the result.
+    // Anchoring on `body.legal-page` makes this independent of JS state.
+    .site-logo__img--white { display: none !important; }
+    .site-logo__img--dark  { display: block !important; }
+
+    .nav-pill li > a       { color: $color-text; }
+    .menu-toggle span      { background-color: $color-text; }
+    .header-social a img   { color: $color-text; opacity: 1; }
+  }
+
+  // ----------------------------------------------------------------
+  // Breadcrumb — full-width bar beneath the header.
+  // Reuses the existing `.breadcrumbs` markup from
+  // bti_travel_breadcrumbs(); we just rewrap the layout.
+  // ----------------------------------------------------------------
+  .breadcrumbs {
+    max-width: none;
+    width: 100%;
+    margin: 0;
+    padding: 1rem 1.5rem;
+    background: $color-white;
+    border-bottom: 1px solid $color-border;
+    font-size: 0.875rem;
+    color: $color-text-muted;
+
+    @include bp-md  { padding-inline: 2.5rem; }
+    @include bp-lg  { padding-inline: 3rem; }
+    @include bp-xxl { padding-inline: 5rem; }
+
+    a {
+      color: $color-text-muted;
+      &:hover { color: $color-accent; }
+    }
+
+    span.sep {
+      margin: 0 0.5rem;
+      color: $color-border;
+    }
+  }
+
+  // ----------------------------------------------------------------
+  // Main content — tighter top padding now that the header is
+  // in-flow (no fixed-header offset needed).
+  // ----------------------------------------------------------------
+  main.section {
+    padding-block: 3rem;
+    @include bp-md { padding-block: 4rem; }
+    @include bp-lg { padding-block: 5rem; }
+
+    .entry-header h1 {
+      font-size: clamp(2rem, 4.5vw, 3.5rem);
+      font-weight: 800;
+      line-height: 1.1;
+      margin: 0;
+    }
+
+    .entry-content {
+      h2, h3 { color: $color-accent; }
+      a       { color: $color-accent; }
+    }
+  }
+}

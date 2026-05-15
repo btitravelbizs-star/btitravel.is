@@ -45,12 +45,12 @@ if ( empty( $bokun_tours ) ) {
         <!-- ── Two-column section header ── -->
         <div class="home-bestsellers__header container-fluid p-0 m-0 js-reveal">
             <div class="row align-items-center p-0 m-0">
-                <div class="col-12 col-lg-6 p-xxl-0">
+                <div class="col-12 col-lg-6 p-0">
                     <h2 class="section-title private-tours__heading mb-xxl-0">
                         <?php echo esc_html( $heading_top ); ?><?php if ( $heading_main ) : ?><br><?php echo esc_html( $heading_main ); ?><?php endif; ?>
                     </h2>
                 </div>
-                <div class="col-12 col-lg-6">
+                <div class="col-12 col-lg-6 p-0">
                     <?php foreach ( $description as $para ) : ?>
                         <p><?php echo esc_html( $para ); ?></p>
                     <?php endforeach; ?>
@@ -69,7 +69,7 @@ if ( empty( $bokun_tours ) ) {
                         </div>
                     </div>
 
-                    <div class="col-12 col-lg-3 pt-4 px-xxl-5">
+                    <div class="col-12 col-lg-3 pt-5 pb-0 px-0 ps-xl-3 px-xxl-5">
                         <div class="private-tours__cta">
                             <?php if ( 'minibus-bestsellers' === $section_id ) :
                                 $images_uri = get_stylesheet_directory_uri() . '/images';

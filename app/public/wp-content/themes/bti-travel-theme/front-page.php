@@ -65,7 +65,7 @@ $slides = [
                             <h1 class="hero-slide__discover m-0 p-0"><?php esc_html_e( 'Discover Iceland', 'bti-travel' ); ?></h1>
                             <p class="hero-slide__sub pt-3 pt-xxl-4"><?php esc_html_e( 'All adventures departing from', 'bti-travel' ); ?> <i class="bi bi-geo"></i> <?php esc_html_e( 'Reykjavik to the most beautiful places in Iceland', 'bti-travel' ); ?></p>
                         </div>
-                        <div class="hero-slide__social mx-auto pt-4" aria-label="<?php esc_attr_e( 'Follow us on social media', 'bti-travel' ); ?>">
+                        <div class="hero-slide__social mx-auto pt-4 <?php echo $i > 0 ? ' hero-slide__social--visible' : ''; ?>" aria-label="<?php esc_attr_e( 'Follow us on social media', 'bti-travel' ); ?>">
                             <a href="#" aria-label="Facebook">
                                 <img src="<?php echo esc_url( "$img/header-icon-facebook.svg" ); ?>" alt="Facebook" width="24" height="24">
                             </a>
@@ -82,11 +82,11 @@ $slides = [
                     </div>
                 </div>
                 <!-- Bottom bar -->
-                <div class="hero-slide__bottom row align-items-end">
+                <div class="hero-slide__bottom row align-items-end py-5 px-3 p-xxl-5">
                 
                     <!-- Left: slide-specific content -->
-                    <div class="hero-slide__left col-12 col-lg-6 pt-0 px-0 pb-5 pb-xxl-0 text-start text-lg-left">
-                        <h2 class="hero-slide__title pb-3 m-0"><?php echo esc_html( $slide['title'] ); ?></h2>
+                    <div class="hero-slide__left col-12 col-lg-6 pt-0 px-0 pb-3 pb-xxl-0 text-start text-lg-left">
+                        <h2 class="hero-slide__title hero-slide__home-title pb-xxl-3 pb-2 m-0"><?php echo esc_html( $slide['title'] ); ?></h2>
                         <p class="hero-slide__desc pb-xxl-4"><?php echo esc_html( $slide['desc'] ); ?></p>
                         <a href="<?php echo esc_url( $slide['cta_href'] ); ?>" class="hero-slide__cta">
                             <div class="hero-slide__cta-content">
@@ -191,7 +191,7 @@ $puffin_slide_ids = array_filter( $all_puffin_ids, fn( $id ) => $id !== $feature
 <section class="puffin-section">
 
     <!-- ① Action row -->
-    <div class="puffin-section__action js-reveal">
+    <div class="puffin-section__action p-4 mx-0 my-0 mt-xl-5 mb-xl-0 mx-xl-5 p-xl-5 js-reveal">
         <h2 class="puffin-section__headline">
             <?php esc_html_e( 'YOUR JOURNEY', 'bti-travel' ); ?><br>
             <?php esc_html_e( 'OUR EXPERTISE', 'bti-travel' ); ?>
@@ -210,7 +210,7 @@ $puffin_slide_ids = array_filter( $all_puffin_ids, fn( $id ) => $id !== $feature
     </div>
 
     <!-- ② Slide Gallery (full-bleed, horizontal scroll) -->
-    <div class="puffin-section__gallery js-reveal">
+    <div class="puffin-section__gallery my-xl-5 js-reveal">
 
         <!-- Slides: scrollable strip (Featured card + gallery images) -->
         <div class="puffin-section__slides">
@@ -286,7 +286,7 @@ $puffin_slide_ids = array_filter( $all_puffin_ids, fn( $id ) => $id !== $feature
     </div>
 
     <!-- ③ Bottom row: description + Tripadvisor badge -->
-    <div class="puffin-section__bottom js-reveal">
+    <div class="puffin-section__bottom js-reveal p-4 mb-xl-5 mx-xxl-5 p-xl-5">
         <div class="puffin-section__desc-group">
             <p class="puffin-section__desc pb-xxl-4">
                 <?php esc_html_e( 'Our private tours, operated directly by Back To Iceland, use late-model vehicles such as Sprinters, V-Classes, Suburbans, Land Rovers, and Land Cruisers ensuring a comfortable, flexible, and personalized experience. Our driver-guides are professional and knowledgeable, ensuring your trip is enjoyable, stress-free, and unforgettable. ', 'bti-travel' ); ?>

@@ -27,8 +27,8 @@ $card_title = get_field( 'intro_card_title' ) ?: ( $heading ?: '' );
 if ( ! $heading && ! $body ) return;
 ?>
 
-<section class="page-intro section-pad p-xxl-5">
-    <div class="container-fluid p-xxl-5">
+<section class="page-intro section-pad p-4 p-xxl-5">
+    <div class="container-fluid p-0 p-xxl-5">
         <div class="page-intro__inner">
 
             <?php /* ── Left column: text ── */ ?>
@@ -38,7 +38,7 @@ if ( ! $heading && ! $body ) return;
                 <?php endif; ?>
 
                 <?php if ( $heading ) : ?>
-                    <h2 class="page-intro__heading"><?php echo esc_html( $heading ); ?></h2>
+                    <h2 class="page-intro__heading mt-3 mb-5"><?php echo esc_html( $heading ); ?></h2>
                 <?php endif; ?>
 
                 <?php if ( $subheading ) : ?>

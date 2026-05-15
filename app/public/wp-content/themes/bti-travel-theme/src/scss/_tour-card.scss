@@ -18,6 +18,8 @@
   color: $color-white;
   isolation: isolate;
 
+  @include bp-lg-down{ padding: 1rem; }
+
   &::after {
     content: '';
     position: absolute;
@@ -115,8 +117,7 @@
     align-self: stretch;
 
     @include bp-md { padding: 0.5rem 0; }
-    @include bp-lg { padding: 0.5rem 0; }
-    @include bp-xl { padding: 1rem; }
+    @include bp-lg-down { padding: 1rem 0.5rem; }
   }
 
   &__badges {
@@ -271,7 +272,7 @@
     border-radius: 62.4375rem;
     background: $color-white;
 
-    @media (max-width: 1280px) { border-radius: 1.5rem; display: block !important; text-align: center !important; padding: 0.5rem 1rem; }
+    // @media (max-width: 1280px) { border-radius: 1.5rem; display: block !important; text-align: center !important; padding: 0.5rem 1rem; }
   }
 
   &__price {
@@ -303,8 +304,17 @@
     border: 0;
     padding: 0;
     white-space: nowrap;
+
+    @include bp-sm-down { display: inline-flex; }
+    @include bp-lg { 
+      .label {
+        display: none;
+      }
+    }
+    @include bp-xxl { 
+      .label {
+        display: block;
+      }
+    }
   }
-
-@include bp-lg-down{ padding: 1rem; }
-
 }

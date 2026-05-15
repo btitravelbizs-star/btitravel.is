@@ -36,45 +36,79 @@ $tpl_video_map = [
     'page-minibus-day-tours.php'        => 'hero-mini-bus-day-tours.mp4',
     'page-northern-lights.php'          => 'hero-northern-lights.mp4',
     'page-private-airport-transfer.php' => 'hero-private-transfer.mp4',
+    'page-tailor-made-tours.php'        => 'hero-tailor-made-tours.mp4',
+    'page-faq.php'                      => 'hero-faq.mp4',
 ];
 $slug_video_map = [
     'private-tours'            => 'hero-private-tour.mp4',
     'minibus-day-tours'        => 'hero-mini-bus-day-tours.mp4',
     'northern-lights'          => 'hero-northern-lights.mp4',
     'private-airport-transfer' => 'hero-private-transfer.mp4',
+    'tailor-made-tours'        => 'hero-tailor-made-tours.mp4',
+    'faq'                      => 'hero-faq.mp4',
+];
+
+// Some pages keep their hero video in /images/<page>/ rather than /videos/.
+$tpl_video_url_map = [
+    'page-about.php' => $img_uri . '/about/hero-about-us.mp4',
+];
+$slug_video_url_map = [
+    'about' => $img_uri . '/about/hero-about-us.mp4',
+];
+
+// Pages that use the rich hero layout (badge cards on the right). Pages here
+// without a video entry render the same layout with the ACF image background.
+$rich_layout_templates = [
+    'page-private-tours.php',
+    'page-minibus-day-tours.php',
+    'page-northern-lights.php',
+    'page-private-airport-transfer.php',
+    'page-tailor-made-tours.php',
+    'page-faq.php',
+    'page-about.php',
 ];
 
 $video_file = '';
+$video_url  = '';
+$tpl        = '';
+$slug       = '';
 if ( is_page() ) {
     $tpl        = get_page_template_slug( get_the_ID() );
     $slug       = get_post_field( 'post_name', get_the_ID() );
-    $video_file = $tpl_video_map[ $tpl ] ?? $slug_video_map[ $slug ] ?? '';
+    $video_url  = $tpl_video_url_map[ $tpl ] ?? $slug_video_url_map[ $slug ] ?? '';
+    if ( ! $video_url ) {
+        $video_file = $tpl_video_map[ $tpl ] ?? $slug_video_map[ $slug ] ?? '';
+        $video_url  = $video_file ? $videos_uri . '/' . $video_file : '';
+    }
 }
 
-if ( $video_file ) :
-    $video_url = $videos_uri . '/' . $video_file;
-    ?>
-    <section class="hero-slide hero-slide--standalone" aria-label="<?php echo esc_attr( $heading ?: __( 'Hero banner', 'bti-travel' ) ); ?>">
+$is_rich_layout = $video_url || ( $tpl && in_array( $tpl, $rich_layout_templates, true ) );
 
-        <!-- Video background -->
-        <video class="hero-slide__video" autoplay muted loop playsinline preload="auto">
-            <source src="<?php echo esc_url( $video_url ); ?>" type="video/mp4">
-        </video>
+if ( $is_rich_layout ) :
+    ?>
+    <section class="hero-slide hero-slide--standalone <?php echo $video_url ? '' : 'hero-slide--image'; ?>" aria-label="<?php echo esc_attr( $heading ?: __( 'Hero banner', 'bti-travel' ) ); ?>"<?php echo ! $video_url && $bg_url ? ' style="background-image:url(' . esc_url( $bg_url ) . ')"' : ''; ?>>
+
+        <?php if ( $video_url ) : ?>
+            <!-- Video background -->
+            <video class="hero-slide__video" autoplay muted loop playsinline preload="auto">
+                <source src="<?php echo esc_url( $video_url ); ?>" type="video/mp4">
+            </video>
+        <?php endif; ?>
 
         <!-- Dark gradient overlay -->
         <div class="hero-slide__overlay" aria-hidden="true"></div>
 
         <!-- Hero contents -->
-        <div class="hero-slide__contents container-fluid text-center">
-            <div class="hero-slide__bottom row align-items-end">
+        <div class="hero-slide__contents container-fluid text-center p-xl-4 p-xxl-5">
+            <div class="hero-slide__bottom row align-items-end p-xl-4 p-xxl-5">
 
                 <!-- Left: page title + description + CTA -->
-                <div class="hero-slide__left col-12 col-lg-6 pt-0 px-0 pb-5 pb-xxl-0 text-start text-lg-left">
+                <div class="hero-slide__left col-12 col-lg-6 pt-0 px-3 px-xxl-0 pb-xxl-0 text-start text-lg-left">
                     <?php if ( $heading ) : ?>
                         <h1 class="hero-slide__title pb-3 m-0"><?php echo esc_html( $heading ); ?></h1>
                     <?php endif; ?>
                     <?php if ( $sub ) : ?>
-                        <p class="hero-slide__desc pb-xxl-4"><?php echo esc_html( $sub ); ?></p>
+                        <p class="hero-slide__desc"><?php echo esc_html( $sub ); ?></p>
                     <?php endif; ?>
                     <?php if ( $cta_l && $cta_u ) : ?>
                         <a href="<?php echo esc_url( $cta_u ); ?>" class="hero-slide__cta">
@@ -91,7 +125,7 @@ if ( $video_file ) :
                 </div>
 
                 <!-- Right: TripAdvisor award + rating cards (mirrors the homepage hero) -->
-                <div class="hero-slide__right col-12 col-lg-6 p-0 text-end text-lg-right">
+                <div class="hero-slide__right col-12 col-lg-6 p-3 p-xxl-0 text-end text-lg-right">
 
                     <!-- Card 1: Tripadvisor Travelers' Choice -->
                     <div class="hbadge hbadge--ta">

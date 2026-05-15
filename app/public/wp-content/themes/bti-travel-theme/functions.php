@@ -13,6 +13,7 @@ require_once get_template_directory() . '/inc/class-bokun-api.php';
 require_once get_template_directory() . '/inc/bokun-settings.php';
 require_once get_template_directory() . '/inc/gallery-settings.php';
 require_once get_template_directory() . '/inc/acf-fields.php';
+require_once get_template_directory() . '/inc/clear-cache.php';
 
 /**
  * Returns the URL for viewing a single Bokun activity on the site's product view page.
@@ -677,6 +678,18 @@ function bti_travel_excerpt_more() {
 add_filter( 'excerpt_more', 'bti_travel_excerpt_more' );
 
 // ============================================================
+// Body class: legal/policy pages (Cancellation, Terms, Cookies)
+// Permanent header (no scroll effects) + simple breadcrumb layout
+// ============================================================
+function bti_travel_legal_body_class( $classes ) {
+    if ( is_page_template( [ 'page-cancellation.php', 'page-terms.php', 'page-cookies.php' ] ) ) {
+        $classes[] = 'legal-page';
+    }
+    return $classes;
+}
+add_filter( 'body_class', 'bti_travel_legal_body_class' );
+
+// ============================================================
 // Helper: Get Breadcrumbs
 // ============================================================
 function bti_travel_breadcrumbs() {
@@ -735,6 +748,48 @@ function bti_travel_register_post_types() {
         'menu_icon'           => 'dashicons-palmtree',
         'supports'            => [ 'title', 'editor', 'thumbnail', 'excerpt', 'custom-fields' ],
         'show_in_rest'        => true,
+    ] );
+
+    register_post_type( 'bti_faq', [
+        'label'        => __( 'FAQs', 'bti-travel' ),
+        'labels'       => [
+            'name'          => __( 'FAQs',         'bti-travel' ),
+            'singular_name' => __( 'FAQ',          'bti-travel' ),
+            'add_new'       => __( 'Add New FAQ',  'bti-travel' ),
+            'add_new_item'  => __( 'Add New FAQ',  'bti-travel' ),
+            'edit_item'     => __( 'Edit FAQ',     'bti-travel' ),
+            'all_items'     => __( 'All FAQs',     'bti-travel' ),
+            'menu_name'     => __( 'FAQs',         'bti-travel' ),
+        ],
+        'public'       => false,
+        'show_ui'      => true,
+        'show_in_menu' => true,
+        'menu_icon'    => 'dashicons-editor-help',
+        'supports'     => [ 'title', 'editor', 'page-attributes' ],
+        'has_archive'  => false,
+        'rewrite'      => false,
+        'show_in_rest' => true,
+    ] );
+
+    register_post_type( 'bti_guide', [
+        'label'        => __( 'Guides', 'bti-travel' ),
+        'labels'       => [
+            'name'          => __( 'Guides',         'bti-travel' ),
+            'singular_name' => __( 'Guide',          'bti-travel' ),
+            'add_new'       => __( 'Add New Guide', 'bti-travel' ),
+            'add_new_item'  => __( 'Add New Guide', 'bti-travel' ),
+            'edit_item'     => __( 'Edit Guide',    'bti-travel' ),
+            'all_items'     => __( 'All Guides',    'bti-travel' ),
+            'menu_name'     => __( 'Guides',         'bti-travel' ),
+        ],
+        'public'       => false,
+        'show_ui'      => true,
+        'show_in_menu' => true,
+        'menu_icon'    => 'dashicons-groups',
+        'supports'     => [ 'title', 'editor', 'thumbnail', 'page-attributes' ],
+        'has_archive'  => false,
+        'rewrite'      => false,
+        'show_in_rest' => true,
     ] );
 
     register_post_type( 'destination', [

@@ -17,10 +17,11 @@ if ( ! defined( 'ABSPATH' ) ) exit;
 if ( ! function_exists( 'acf_add_local_field_group' ) ) return;
 
 // ── Shared location rules: all main page templates ────────────
+// Note: page-tailor-made-tours.php uses its own field group (see 5c) and does
+// not render the shared Good To Know / Footer Gallery / Page Intro sections.
 $main_templates = [
     'page-about.php',
     'page-private-tours.php',
-    'page-tailor-made-tours.php',
     'page-minibus-day-tours.php',
     'page-northern-lights.php',
     'page-private-airport-transfer.php',
@@ -33,6 +34,7 @@ $main_location = array_map( fn( $tpl ) => [
 
 // Other pages also get a hero (but not the common sections)
 $all_page_templates   = array_merge( $main_templates, [
+    'page-tailor-made-tours.php',
     'page-faq.php',
     'page-cancellation.php',
     'page-cookies.php',
@@ -250,6 +252,147 @@ acf_add_local_field_group( [
     'menu_order'     => 15,
     'position'       => 'normal',
     'style'          => 'seamless',
+    'label_placement' => 'top',
+] );
+
+
+// ── 5b. FAQ Page ──────────────────────────────────────────────
+acf_add_local_field_group( [
+    'key'    => 'group_bti_faq',
+    'title'  => 'FAQ Sections',
+    'fields' => [
+        [
+            'key'           => 'field_faq_intro_heading',
+            'label'         => 'Intro Heading',
+            'name'          => 'faq_intro_heading',
+            'type'          => 'text',
+            'default_value' => 'Everything you need to know',
+        ],
+        [
+            'key'           => 'field_faq_intro_body',
+            'label'         => 'Intro Body',
+            'name'          => 'faq_intro_body',
+            'type'          => 'textarea',
+            'rows'          => 3,
+            'default_value' => 'Find answers to common questions about our tours, booking process, and what to expect on your Icelandic adventure.',
+        ],
+        [
+            'key'           => 'field_faq_outro_heading',
+            'label'         => 'Outro Heading',
+            'name'          => 'faq_outro_heading',
+            'type'          => 'text',
+            'default_value' => 'Got More Questions?',
+        ],
+        [
+            'key'           => 'field_faq_outro_body',
+            'label'         => 'Outro Body',
+            'name'          => 'faq_outro_body',
+            'type'          => 'textarea',
+            'rows'          => 3,
+            'default_value' => "Our team of Iceland experts is just a message away. Whether you're curious about tour details, weather prep, or which adventure suits you best, we're here to help. Contact our support team and let's plan your perfect Iceland experience.",
+            'instructions'  => 'Use the literal phrase "Contact our support team" — it will be auto-linked to the email below.',
+        ],
+        [
+            'key'           => 'field_faq_contact_email',
+            'label'         => 'Contact Email',
+            'name'          => 'faq_contact_email',
+            'type'          => 'email',
+            'default_value' => 'info@btitravel.is',
+        ],
+    ],
+    'location' => [
+        [ [ 'param' => 'page_template', 'operator' => '==', 'value' => 'page-faq.php' ] ],
+    ],
+    'menu_order'     => 12,
+    'position'       => 'normal',
+    'style'          => 'seamless',
+    'label_placement' => 'top',
+] );
+
+
+// ── 5c. Tailor-Made Tours Page ────────────────────────────────
+acf_add_local_field_group( [
+    'key'    => 'group_bti_tailor_made_tours',
+    'title'  => 'Tailor-Made Tours Sections',
+    'fields' => [
+        [
+            'key'           => 'field_tmt_welcome_heading',
+            'label'         => 'Welcome Heading',
+            'name'          => 'tmt_welcome_heading',
+            'type'          => 'text',
+            'required'      => 1,
+            'default_value' => 'WELCOME, THIS IS WHERE WE TAILOR MAKE YOUR DREAMS.',
+            'instructions'  => 'Body headline shown above the gallery carousel.',
+        ],
+        [
+            'key'           => 'field_tmt_design_heading',
+            'label'         => 'Body Heading',
+            'name'          => 'tmt_design_heading',
+            'type'          => 'text',
+            'default_value' => 'Design your dream tour with us!',
+        ],
+        [
+            'key'           => 'field_tmt_design_intro',
+            'label'         => 'Body Lead Text',
+            'name'          => 'tmt_design_intro',
+            'type'          => 'text',
+            'default_value' => 'If you put experience above all this is the place for you.',
+        ],
+        [
+            'key'           => 'field_tmt_design_body',
+            'label'         => 'Body Content',
+            'name'          => 'tmt_design_body',
+            'type'          => 'wysiwyg',
+            'tabs'          => 'all',
+            'toolbar'       => 'full',
+            'media_upload'  => 0,
+            'instructions'  => 'Main copy for the left column.',
+        ],
+        [
+            'key'           => 'field_tmt_partners_heading',
+            'label'         => 'Partners Heading',
+            'name'          => 'tmt_partners_heading',
+            'type'          => 'text',
+            'default_value' => 'Trusted Travel Partners for Your Journey',
+        ],
+        [
+            'key'           => 'field_tmt_brochure_intro',
+            'label'         => 'Brochure Intro Text',
+            'name'          => 'tmt_brochure_intro',
+            'type'          => 'text',
+            'default_value' => 'Check out our full Expedition Camp for Large Groups brochure here',
+        ],
+        [
+            'key'           => 'field_tmt_brochure_file',
+            'label'         => 'Brochure PDF',
+            'name'          => 'tmt_brochure_file',
+            'type'          => 'file',
+            'return_format' => 'array',
+            'mime_types'    => 'pdf',
+            'instructions'  => 'PDF brochure shown in the download box.',
+        ],
+        [
+            'key'           => 'field_tmt_form_heading',
+            'label'         => 'Form Heading',
+            'name'          => 'tmt_form_heading',
+            'type'          => 'text',
+            'default_value' => 'Craft your bespoke adventure!',
+        ],
+        [
+            'key'           => 'field_tmt_form_recipient',
+            'label'         => 'Form Notification Email',
+            'name'          => 'tmt_form_recipient',
+            'type'          => 'email',
+            'default_value' => 'info@btitravel.is',
+            'instructions'  => 'Receives the form submission notification (also recorded by the Google Sheet).',
+        ],
+    ],
+    'location' => [
+        [ [ 'param' => 'page_template', 'operator' => '==', 'value' => 'page-tailor-made-tours.php' ] ],
+    ],
+    'menu_order'      => 14,
+    'position'        => 'normal',
+    'style'           => 'seamless',
     'label_placement' => 'top',
 ] );
 

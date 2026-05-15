@@ -92,6 +92,7 @@ $img_uri = get_template_directory_uri() . '/images';
                             '/faq'          => 'FAQ',
                             '/about'        => 'About Us',
                             '/cancellation' => 'Cancellation Policy',
+                            '/terms'        => 'Terms and Conditions',
                         ];
                         foreach ( $links as $path => $label ) {
                             printf( '<li><a href="%s">%s</a></li>', esc_url( home_url( $path ) ), esc_html__( $label, 'bti-travel' ) );
@@ -151,7 +152,7 @@ $img_uri = get_template_directory_uri() . '/images';
             &copy; <?php echo esc_html( gmdate( 'Y' ) ); ?> <?php esc_html_e( 'BTI Travel. All Rights Reserved.', 'bti-travel' ); ?>
         </p>
         <div class="site-footer__legal">
-            <a href="<?php echo esc_url( home_url( '/cookies' ) ); ?>"><i class="bi bi-cookie"></i><?php esc_html_e( 'Cookies', 'bti-travel' ); ?></a>
+            <button type="button" class="cookie-reopen js-cookie-open"><i class="bi bi-cookie"></i><?php esc_html_e( 'Cookies', 'bti-travel' ); ?></button>
         </div>
     </div>
 
@@ -175,6 +176,24 @@ $img_uri = get_template_directory_uri() . '/images';
     </div>
 </div>
 
+
+<!-- ── Cookie Consent Banner ────────────────────────────────── -->
+<div id="cookie-banner" class="cookie-banner" role="dialog" aria-modal="false" aria-labelledby="cookie-banner-title" aria-describedby="cookie-banner-desc" hidden>
+    <button type="button" class="cookie-banner__close js-cookie-close" aria-label="<?php esc_attr_e( 'Close', 'bti-travel' ); ?>">
+        <i class="bi bi-x" aria-hidden="true"></i>
+    </button>
+    <div class="cookie-banner__media">
+        <img src="<?php echo esc_url( get_template_directory_uri() . '/images/coooookies.webp' ); ?>" alt="" loading="lazy" width="240" height="180">
+    </div>
+    <h3 id="cookie-banner-title" class="cookie-banner__title"><?php esc_html_e( 'Cookies!', 'bti-travel' ); ?></h3>
+    <p id="cookie-banner-desc" class="cookie-banner__desc">
+        <?php esc_html_e( 'We use cookies to enhance your browsing experience, provide personalized content, and analyze our traffic. By clicking "Accept All", you consent to our use of cookies. You can manage your preferences or learn more about our', 'bti-travel' ); ?>
+    </p>
+    <div class="cookie-banner__actions">
+        <a class="cookie-banner__link" href="<?php echo esc_url( home_url( '/terms' ) ); ?>"><?php esc_html_e( 'Terms and Conditions', 'bti-travel' ); ?></a>
+        <button type="button" class="cookie-banner__accept js-cookie-accept"><?php esc_html_e( 'Accept All', 'bti-travel' ); ?></button>
+    </div>
+</div>
 
 <?php wp_footer(); ?>
 </body>

@@ -478,6 +478,8 @@ body.nav-open { overflow: hidden; }
     margin-top: auto;
     padding-top: 1.5rem;
 
+    @include bp-sm-down { padding-bottom: 3rem; }
+
     .header-social {
       display: flex !important;
       gap: 1.25rem;

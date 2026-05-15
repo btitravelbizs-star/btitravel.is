@@ -11,7 +11,11 @@
 
 <a class="sr-only" href="#home"><?php esc_html_e( 'Skip to content', 'bti-travel' ); ?></a>
 
-<header id="masthead" class="site-header px-xxl-5" role="banner">
+<?php
+$bti_force_solid_header = is_page_template( [ 'page-cancellation.php', 'page-terms.php', 'page-cookies.php' ] );
+$bti_header_classes     = 'site-header px-xxl-5' . ( $bti_force_solid_header ? ' is-scrolled' : '' );
+?>
+<header id="masthead" class="<?php echo esc_attr( $bti_header_classes ); ?>" role="banner"<?php echo $bti_force_solid_header ? ' data-nav-force-solid="true"' : ''; ?>>
     <div class="header-inner container-fluid p-xxl-5">
 
         <!-- Logo -->

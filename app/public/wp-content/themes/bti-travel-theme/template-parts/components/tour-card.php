@@ -129,9 +129,8 @@ $images_uri    = get_template_directory_uri() . '/images';
                         <strong><?php esc_html_e( 'Contact us', 'bti-travel' ); ?></strong>
                     <?php endif; ?>
                 </div>
-                <a href="<?php echo esc_url( $booking_url ); ?>"
-                   class="tour-card__btn">
-                    <?php esc_html_e( 'Book Now', 'bti-travel' ); ?> <i class="bi bi-arrow-right"></i>
+                <a href="<?php echo esc_url( $booking_url ); ?>" class="tour-card__btn">
+                    <span class="label"><?php esc_html_e( 'Book Now', 'bti-travel' ); ?></span> <i class="bi bi-arrow-right"></i>
                 </a>
             </div>
         </div>

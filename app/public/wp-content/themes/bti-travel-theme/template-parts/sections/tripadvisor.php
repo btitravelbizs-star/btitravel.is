@@ -1,8 +1,10 @@
 <?php
 /**
  * Section: Tripadvisor
- * Static social-proof banner shown above the Footer Gallery on all main pages.
- * Content is hardcoded — no admin fields.
+ * Compact Travelers' Choice Awards banner shown above the Footer Gallery on
+ * all main pages (except About — which uses its own tripadvisor-awards
+ * template-part). Single-row layout: badge + title + Visit Us | body | Top 10%.
+ * Hardcoded content, no admin fields.
  */
 
 if ( ! defined( 'ABSPATH' ) ) exit;
@@ -11,14 +13,14 @@ $img_uri     = get_template_directory_uri() . '/images';
 $profile_url = 'https://www.tripadvisor.com/Attraction_Review-g189970-d7114387-Reviews-Back_to_Iceland_travel-Reykjavik_Capital_Region.html';
 ?>
 <section class="tripadvisor-section p-xxl-5 js-reveal" aria-label="<?php esc_attr_e( 'Tripadvisor Travelers Choice Awards', 'bti-travel' ); ?>">
-    <div class="tripadvisor-section__inner mx-xxl-5 p-xxl-5">
+    <div class="tripadvisor-section__inner p-4 p-xxl-5">
 
-        <!-- ── Award badge ────────────────────────────── -->
-        <div class="tripadvisor-section__award">
+        <!-- ── Left: badge + title + visit pill ─────────── -->
+        <div class="tripadvisor-section__award mb-4 mb-xxl-0">
             <img class="tripadvisor-section__award-mark"
-                src="<?php echo esc_url( "$img_uri/travellerchoice-620.svg" ); ?>"
-                alt="<?php esc_attr_e( 'Tripadvisor Travelers\' Choice', 'bti-travel' ); ?>"
-                loading="lazy">
+                 src="<?php echo esc_url( "$img_uri/travellerchoice-620.svg" ); ?>"
+                 alt="<?php esc_attr_e( 'Tripadvisor Travelers\' Choice', 'bti-travel' ); ?>"
+                 loading="lazy">
 
             <div class="tripadvisor-section__award-text">
                 <h3 class="tripadvisor-section__award-title">
@@ -33,7 +35,7 @@ $profile_url = 'https://www.tripadvisor.com/Attraction_Review-g189970-d7114387-R
                     <span class="tripadvisor-section__visit-label">
                         <?php esc_html_e( 'VISIT US', 'bti-travel' ); ?>
                     </span>
-                    <svg xmlns="http://www.w3.org/2000/svg" width="6" height="10" viewBox="0 0 6 10" fill="none" aria-hidden="true">
+                    <svg class="tripadvisor-section__visit-arrow" xmlns="http://www.w3.org/2000/svg" width="6" height="10" viewBox="0 0 6 10" fill="none" aria-hidden="true">
                         <path d="M1 1L5 5L1 9" stroke="#161B19" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
                     </svg>
                     <img src="<?php echo esc_url( "$img_uri/tripadvisor-wordmark.svg" ); ?>"
@@ -42,7 +44,7 @@ $profile_url = 'https://www.tripadvisor.com/Attraction_Review-g189970-d7114387-R
             </div>
         </div>
 
-        <!-- ── Body + Top 10% ────────────────────────── -->
+        <!-- ── Right: body + Top 10% callout ────────────── -->
         <div class="tripadvisor-section__content">
             <div class="tripadvisor-section__body">
                 <h2 class="tripadvisor-section__heading">

@@ -1,0 +1,160 @@
+// ============================================================
+// _faq.scss  —  FAQ page (page-faq.php)
+// ============================================================
+@use '../variables' as *;
+
+// ----------------------------------------------------------------
+// Hero — when the rich layout is used without a video, the bg is
+// applied as a CSS background-image on .hero-slide--image.
+// ----------------------------------------------------------------
+.hero-slide--image {
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+}
+
+// ----------------------------------------------------------------
+// Intro section — heading on left, description on right
+// ----------------------------------------------------------------
+.faq-intro {
+  // padding-block: 3.5rem;
+  // @include bp-md { padding-block: 4.5rem; }
+  // @include bp-lg { padding-block: 5.5rem; }
+
+  &__grid {
+    display: block;
+    // gap: 2rem;
+    align-items: center;
+
+    // @include bp-md {
+    //   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    //   gap: 6rem;
+    // }
+  }
+
+  &__heading {
+    font-family: $font-display, $font-body;
+    font-size: clamp(2rem, 4.5vw, 5rem);
+    font-style: normal;
+    font-weight: 900;
+    line-height: 100%; /* 4.5rem */
+    // margin: 0;
+    color: $color-text;
+  }
+
+  &__body {
+    font-size: 1rem;
+    line-height: 1.6;
+    color: $color-text;
+    margin: 0;
+
+    @include bp-md { font-size: 1.0625rem; }
+  }
+}
+
+// ----------------------------------------------------------------
+// FAQ list — accordion items
+// ----------------------------------------------------------------
+.faq-list {
+  // padding-block: 0 4rem;
+  // @include bp-md { padding-block: 0 5rem; }
+
+  &__items {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+  }
+}
+
+.faq-item {
+  background: #F9F9F9;
+  border: 1px solid#efefef;
+  border-radius: 1rem;
+  padding: 1.5rem 3rem;
+
+  // @include bp-md { padding: 1.75rem 2rem; }
+
+  &__head {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    padding-bottom: 1rem;
+    border-bottom: 1px solid $color-border;
+  }
+
+  &__icon {
+    flex-shrink: 0;
+    width: 28px;
+    height: 28px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    color: $color-accent;
+    font-size: 1.25rem;
+    line-height: 1;
+  }
+
+  &__q {
+    flex: 1;
+    margin: 0;
+    font-size: 1.25rem;
+    font-style: normal;
+    font-weight: 600;
+    line-height: 120%; /* 1.5rem */
+    color: $color-text;
+
+    @include bp-md { font-size: 1.0625rem; }
+  }
+
+  &__a {
+    margin: 0;
+    padding-top: 1rem;
+    color: $color-text;
+    font-size: 1rem;
+    font-style: normal;
+    font-weight: 300;
+    line-height: 150%; /* 1.5rem */
+
+    p:last-child { margin-bottom: 0; }
+  }
+}
+
+// ----------------------------------------------------------------
+// Outro CTA
+// ----------------------------------------------------------------
+.faq-outro {
+  padding-block: 0 4rem;
+  @include bp-md { padding-block: 0 5rem; }
+
+  &__heading {
+    font-family: $font-display, $font-body;
+    font-size: 1.5rem;
+    font-style: normal;
+    font-weight: 700;
+    line-height: 120%; /* 1.8rem */
+    margin: 0 0 1.5rem;
+    color: $color-text;
+  }
+
+  &__body {
+    font-size: 1rem;
+    font-style: normal;
+    font-weight: 400;
+    line-height: 150%; /* 1.5rem */
+    color: $color-text;
+    margin: 0;
+  }
+
+  &__link {
+    color: $color-accent;
+    font-size: 1rem;
+    font-style: normal;
+    font-weight: 700;
+    line-height: 150%;
+
+    &:hover { color: $color-accent-dark; }
+  }
+}

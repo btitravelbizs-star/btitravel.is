@@ -4,14 +4,14 @@
  * Used on all Main Pages.
  *
  * ACF Fields (registered in inc/acf-fields.php):
- *   gtk_heading  — Text      (default: "GOOD TO KNOW")
+ *   gtk_heading  — Text      (default: "Good to Know")
  *   gtk_items    — Repeater
  *     ├── gtk_icon   — Image (returns array)
  *     ├── gtk_title  — Text
  *     └── gtk_body   — Textarea
  */
 
-$heading = get_field( 'gtk_heading' ) ?: __( 'GOOD TO KNOW', 'bti-travel' );
+$heading = get_field( 'gtk_heading' ) ?: __( 'Good to Know', 'bti-travel' );
 $items   = get_field( 'gtk_items' );
 
 // Default cards used whenever no ACF items are set (e.g. tour product page).
@@ -53,7 +53,7 @@ if ( ! $items ) {
 ?>
 <section class="good-to-know js-reveal">
     <div class="good-to-know__inner">
-        <h2 class="good-to-know__heading"><?php echo esc_html( $heading ); ?></h2>
+        <h2 class="good-to-know__heading mb-xxl-5"><?php echo esc_html( $heading ); ?></h2>
         <div class="good-to-know__grid">
             <?php foreach ( $items as $item ) :
                 $icon = $item['gtk_icon'] ?? null;

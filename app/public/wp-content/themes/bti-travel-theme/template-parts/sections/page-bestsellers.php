@@ -37,12 +37,12 @@ if ( $list_option !== '' ) {
 }
 ?>
 
-<section class="private-tours-listing page-bestsellers section-pad p-xxl-5">
-    <div class="container-fluid p-xxl-5">
+<section class="private-tours-listing page-bestsellers section-pad p-4 p-xxl-5">
+    <div class="container-fluid p-0 p-xxl-5">
 
         <!-- ── Section heading + trust pills ── -->
         <?php if ( $heading || $show_trust ) : ?>
-            <div class="private-tours-listing__header">
+            <div class="private-tours-listing__header py-3 pt-xl-3 pb-xl-5 py-xxl-0">
                 <?php if ( $heading ) : ?>
                     <h2 class="private-tours-listing__heading"><?php echo esc_html( $heading ); ?></h2>
                 <?php endif; ?>
@@ -84,7 +84,7 @@ if ( $list_option !== '' ) {
         <?php endif; ?>
 
         <?php if ( $subheading ) : ?>
-            <h3 class="page-bestsellers__sub"><?php echo esc_html( $subheading ); ?></h3>
+            <h3 class="page-bestsellers__sub pt-4 pt-xxl-0"><?php echo esc_html( $subheading ); ?></h3>
         <?php endif; ?>
 
     </div>

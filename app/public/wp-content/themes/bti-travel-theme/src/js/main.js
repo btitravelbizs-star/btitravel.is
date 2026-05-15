@@ -8,10 +8,23 @@ const ready = (fn) => {
     else document.addEventListener('DOMContentLoaded', fn);
 };
 
+// PHP marks legal/policy templates with body.legal-page; on those pages the
+// header must stay in its solid (is-scrolled) state always, regardless of
+// scroll position or nav state. The body class is a one-way lock — JS never
+// removes it — so anchoring on it makes the rule impossible to accidentally
+// strip from any code path (mobile nav close, document click, scroll, etc).
+const isHeaderForcedSolid = () =>
+    document.body.classList.contains('legal-page') ||
+    document.querySelector('.site-header')?.dataset.navForceSolid === 'true';
+
 // Header: transparent → solid on scroll. Exposed so the nav can re-sync on close.
 const updateHeaderScrolled = () => {
     const header = document.querySelector('.site-header');
-    if (!header || header.dataset.navForceSolid === 'true') return;
+    if (!header) return;
+    if (isHeaderForcedSolid()) {
+        header.classList.add('is-scrolled');
+        return;
+    }
     header.classList.toggle('is-scrolled', window.scrollY > 60);
 };
 const initHeader = () => {
@@ -28,21 +41,27 @@ const initNav = () => {
     const header = document.querySelector('.site-header');
     if (!toggle || !nav) return;
 
+    // Track when WE forced solid (vs PHP) so close() can revert only its
+    // own change, never the page-level lock.
+    let forcedSolidByNav = false;
+
     const open  = () => {
         nav.classList.add('is-open');
         document.body.classList.add('nav-open');
         toggle.setAttribute('aria-expanded', 'true');
-        if (header) {
+        if (header && !isHeaderForcedSolid()) {
             header.dataset.navForceSolid = 'true';
             header.classList.add('is-scrolled');
+            forcedSolidByNav = true;
         }
     };
     const close = () => {
         nav.classList.remove('is-open');
         document.body.classList.remove('nav-open');
         toggle.setAttribute('aria-expanded', 'false');
-        if (header) {
+        if (header && forcedSolidByNav && !document.body.classList.contains('legal-page')) {
             delete header.dataset.navForceSolid;
+            forcedSolidByNav = false;
             updateHeaderScrolled();
         }
     };
@@ -73,10 +92,12 @@ const initHeroSwiper = () => {
     // Remove loop so each video plays once and we control the transition
     el.querySelectorAll('.hero-slide__video').forEach(v => v.removeAttribute('loop'));
 
+    const isMobile = window.matchMedia('(max-width: 767px)').matches;
+
     const swiper = new window.Swiper(el, {
         loop:       true,
-        speed:      3000,
-        effect:     'fade',
+        speed:      isMobile ? 600 : 3000,
+        effect:     isMobile ? 'slide' : 'fade',
         fadeEffect: { crossFade: true },
         autoplay:   false,   // driven by video duration
         pagination: {
@@ -594,14 +615,15 @@ const initGemsGallery = () => {
 
 // ============================================================
 // Footer Gallery — moving carousel + lightbox
+// Reused by the Tailor-Made Tours "welcome" gallery via initMarqueeGallery.
 // ============================================================
-const initFooterGallery = () => {
-    const carousel = document.querySelector('.footer-gallery__carousel[data-gallery="footer"]');
-    const lightbox = document.getElementById('footer-lightbox');
-    const backdrop = document.getElementById('footer-lightbox-backdrop');
+const initMarqueeGallery = (key, imagesGlobalKey) => {
+    const carousel = document.querySelector(`.footer-gallery__carousel[data-gallery="${key}"]`);
+    const lightbox = document.getElementById(`${key}-lightbox`);
+    const backdrop = document.getElementById(`${key}-lightbox-backdrop`);
     if (!carousel || !lightbox || !backdrop) return;
 
-    const images = window.footerGalleryImages || [];
+    const images = window[imagesGlobalKey] || [];
     if (!images.length) return;
 
     // ── Marquee-style Swiper carousel ──────────────────────
@@ -680,7 +702,7 @@ const initFooterGallery = () => {
     };
 
     // Open from carousel slide
-    carousel.querySelectorAll('[data-lightbox="footer"]').forEach((item) => {
+    carousel.querySelectorAll(`[data-lightbox="${key}"]`).forEach((item) => {
         item.addEventListener('click', (e) => {
             e.preventDefault();
             open(parseInt(item.dataset.index, 10) || 0);
@@ -711,6 +733,517 @@ const initFooterGallery = () => {
             delta > 0 ? goTo(current + 1) : goTo(current - 1);
         }
     }, { passive: true });
+};
+
+const initFooterGallery  = () => initMarqueeGallery('footer',  'footerGalleryImages');
+const initWelcomeGallery = () => initMarqueeGallery('welcome', 'welcomeGalleryImages');
+
+// ============================================================
+// Grid Lightbox — for static photo grids (no swiper carousel).
+// Used by About page Fleet + About Us Gallery sections.
+// ============================================================
+const initGridLightbox = (key, imagesGlobalKey) => {
+    const grid     = document.querySelector(`[data-gallery="${key}"]`);
+    const lightbox = document.getElementById(`${key}-lightbox`);
+    const backdrop = document.getElementById(`${key}-lightbox-backdrop`);
+    if (!grid || !lightbox || !backdrop) return;
+
+    const images = window[imagesGlobalKey] || [];
+    if (!images.length) return;
+
+    const imgEl     = lightbox.querySelector('.fg-lightbox__img');
+    const counterEl = lightbox.querySelector('.fg-lightbox__counter');
+    const thumbsEl  = lightbox.querySelector('.fg-lightbox__thumbs');
+    const prevBtn   = lightbox.querySelector('.fg-lightbox__prev');
+    const nextBtn   = lightbox.querySelector('.fg-lightbox__next');
+    const closeBtn  = lightbox.querySelector('.fg-lightbox__close');
+    const thumbBtns = lightbox.querySelectorAll('.fg-lightbox__thumb');
+
+    let current = 0;
+    let isOpen  = false;
+    const total = images.length;
+
+    const goTo = (index) => {
+        current = ((index % total) + total) % total;
+        const { src, alt } = images[current];
+
+        imgEl.classList.add('is-loading');
+        const tmp = new Image();
+        tmp.onload = () => {
+            imgEl.src = src;
+            imgEl.alt = alt || '';
+            imgEl.classList.remove('is-loading');
+        };
+        tmp.src = src;
+
+        counterEl.textContent = `${current + 1} / ${total}`;
+
+        thumbBtns.forEach((btn, i) => btn.classList.toggle('is-active', i === current));
+        const activeThumb = thumbBtns[current];
+        if (activeThumb && thumbsEl) {
+            activeThumb.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'center' });
+        }
+    };
+
+    const open = (index) => {
+        isOpen = true;
+        lightbox.classList.add('is-open');
+        lightbox.setAttribute('aria-hidden', 'false');
+        backdrop.classList.add('is-open');
+        document.body.style.overflow = 'hidden';
+        goTo(index);
+        requestAnimationFrame(() => closeBtn.focus());
+    };
+
+    const close = () => {
+        isOpen = false;
+        lightbox.classList.remove('is-open');
+        lightbox.setAttribute('aria-hidden', 'true');
+        backdrop.classList.remove('is-open');
+        document.body.style.overflow = '';
+    };
+
+    grid.querySelectorAll(`[data-lightbox="${key}"]`).forEach((item) => {
+        item.addEventListener('click', (e) => {
+            e.preventDefault();
+            open(parseInt(item.dataset.index, 10) || 0);
+        });
+    });
+
+    prevBtn.addEventListener('click', () => goTo(current - 1));
+    nextBtn.addEventListener('click', () => goTo(current + 1));
+    closeBtn.addEventListener('click', close);
+    backdrop.addEventListener('click', close);
+    thumbBtns.forEach((btn, i) => btn.addEventListener('click', () => goTo(i)));
+
+    document.addEventListener('keydown', (e) => {
+        if (!isOpen) return;
+        if (e.key === 'ArrowLeft')  { e.preventDefault(); goTo(current - 1); }
+        if (e.key === 'ArrowRight') { e.preventDefault(); goTo(current + 1); }
+        if (e.key === 'Escape')     close();
+    });
+
+    let touchStartX = 0;
+    lightbox.addEventListener('touchstart', (e) => {
+        touchStartX = e.touches[0].clientX;
+    }, { passive: true });
+    lightbox.addEventListener('touchend', (e) => {
+        const delta = touchStartX - e.changedTouches[0].clientX;
+        if (Math.abs(delta) > 48) {
+            delta > 0 ? goTo(current + 1) : goTo(current - 1);
+        }
+    }, { passive: true });
+};
+
+const initFleetGallery   = () => initGridLightbox('fleet',          'fleetGalleryImages');
+const initAboutGallery   = () => initGridLightbox('about-gallery',  'aboutGalleryImages');
+
+// ============================================================
+// Timeline — click-and-drag horizontal scroll (scrollbar is hidden in CSS).
+// Suppresses the click that would otherwise open the lightbox when the user
+// was actually dragging instead of clicking a card.
+// ============================================================
+const initTimelineDragScroll = () => {
+    const el = document.querySelector('.about-timeline');
+    if (!el) return;
+
+    let isDown    = false;
+    let startX    = 0;
+    let startLeft = 0;
+    let moved     = 0;
+    let lastX     = 0;
+    let lastT     = 0;
+    let velocity  = 0;   // px per frame (~16ms), positive = pointer moving right
+    let rafId     = 0;
+
+    const cancelMomentum = () => {
+        if (rafId) { cancelAnimationFrame(rafId); rafId = 0; }
+    };
+
+    // Inertia tween after the user releases — decay velocity each frame
+    // and stop once it falls below a threshold or hits a scroll boundary.
+    const runMomentum = () => {
+        const decay = 0.94;
+        const step = () => {
+            velocity *= decay;
+            const max = el.scrollWidth - el.clientWidth;
+            el.scrollLeft = Math.max(0, Math.min(max, el.scrollLeft - velocity));
+            const atEdge = el.scrollLeft <= 0 || el.scrollLeft >= max;
+            if (Math.abs(velocity) > 0.4 && !atEdge) {
+                rafId = requestAnimationFrame(step);
+            } else {
+                rafId = 0;
+                el.classList.remove('is-dragging');
+            }
+        };
+        rafId = requestAnimationFrame(step);
+    };
+
+    const onDown = (e) => {
+        // Ignore right/middle clicks
+        if (e.button !== undefined && e.button !== 0) return;
+        cancelMomentum();
+        isDown    = true;
+        moved     = 0;
+        startX    = e.pageX;
+        lastX     = e.pageX;
+        lastT     = performance.now();
+        velocity  = 0;
+        startLeft = el.scrollLeft;
+        el.classList.add('is-dragging');
+    };
+
+    const onMove = (e) => {
+        if (!isDown) return;
+        const now = performance.now();
+        const dx  = e.pageX - startX;
+        moved = Math.max(moved, Math.abs(dx));
+        el.scrollLeft = startLeft - dx;
+
+        // Track velocity in px/frame so momentum reads naturally
+        const dt = (now - lastT) || 16;
+        velocity = ((e.pageX - lastX) / dt) * 16;
+        lastX = e.pageX;
+        lastT = now;
+    };
+
+    const onUp = () => {
+        if (!isDown) return;
+        isDown = false;
+        if (Math.abs(velocity) > 1) {
+            runMomentum();
+        } else {
+            el.classList.remove('is-dragging');
+        }
+    };
+
+    el.addEventListener('mousedown', onDown);
+    window.addEventListener('mousemove', onMove);
+    window.addEventListener('mouseup',   onUp);
+
+    // Translate vertical wheel into horizontal scroll for a smoother trackpad/wheel feel.
+    el.addEventListener('wheel', (e) => {
+        if (Math.abs(e.deltaY) > Math.abs(e.deltaX)) {
+            el.scrollLeft += e.deltaY;
+            e.preventDefault();
+        }
+    }, { passive: false });
+
+    // If the cursor traveled more than a few px, treat the gesture as a drag
+    // and suppress the click so card lightboxes don't fire mid-drag.
+    el.addEventListener('click', (e) => {
+        if (moved > 6) {
+            e.stopPropagation();
+            e.preventDefault();
+        }
+    }, true);
+};
+
+// ============================================================
+// Timeline lightbox — each card has its own image set (FileBird folder).
+// Thumbs are rebuilt on every open so each card shows only its own photos.
+// ============================================================
+const initTimelineLightbox = () => {
+    const grid     = document.querySelector('[data-gallery="about-timeline"]');
+    const lightbox = document.getElementById('about-timeline-lightbox');
+    const backdrop = document.getElementById('about-timeline-lightbox-backdrop');
+    const map      = window.aboutTimelineImagesMap || {};
+    if (!grid || !lightbox || !backdrop) return;
+
+    const imgEl     = lightbox.querySelector('.fg-lightbox__img');
+    const counterEl = lightbox.querySelector('.fg-lightbox__counter');
+    const thumbsEl  = lightbox.querySelector('.fg-lightbox__thumbs');
+    const prevBtn   = lightbox.querySelector('.fg-lightbox__prev');
+    const nextBtn   = lightbox.querySelector('.fg-lightbox__next');
+    const closeBtn  = lightbox.querySelector('.fg-lightbox__close');
+
+    let images  = [];
+    let current = 0;
+    let isOpen  = false;
+    let trigger = null;
+
+    const goTo = (index) => {
+        if (!images.length) return;
+        const total = images.length;
+        current = ((index % total) + total) % total;
+        const { src, alt } = images[current];
+
+        imgEl.classList.add('is-loading');
+        const tmp = new Image();
+        tmp.onload = () => {
+            imgEl.src = src;
+            imgEl.alt = alt || '';
+            imgEl.classList.remove('is-loading');
+        };
+        tmp.src = src;
+
+        counterEl.textContent = `${current + 1} / ${total}`;
+
+        thumbsEl.querySelectorAll('.fg-lightbox__thumb').forEach((btn, i) => {
+            btn.classList.toggle('is-active', i === current);
+        });
+        const activeThumb = thumbsEl.children[current];
+        if (activeThumb) {
+            activeThumb.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'center' });
+        }
+    };
+
+    const buildThumbs = () => {
+        thumbsEl.innerHTML = '';
+        images.forEach((img, i) => {
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'fg-lightbox__thumb';
+            btn.setAttribute('aria-label', `View image ${i + 1} of ${images.length}`);
+            const t = document.createElement('img');
+            t.src = img.thumb || img.src;
+            t.alt = '';
+            t.loading = 'lazy';
+            btn.appendChild(t);
+            btn.addEventListener('click', () => goTo(i));
+            thumbsEl.appendChild(btn);
+        });
+        // Hide nav + thumbs strip when there's only one image
+        const single = images.length <= 1;
+        prevBtn.style.display = single ? 'none' : '';
+        nextBtn.style.display = single ? 'none' : '';
+        thumbsEl.parentElement.style.display = single ? 'none' : '';
+    };
+
+    const open = (cardIndex, sourceEl) => {
+        const set = map[cardIndex] || map[String(cardIndex)] || [];
+        if (!set.length) return;
+        images  = set;
+        trigger = sourceEl || null;
+        buildThumbs();
+        isOpen = true;
+        lightbox.classList.add('is-open');
+        lightbox.setAttribute('aria-hidden', 'false');
+        backdrop.classList.add('is-open');
+        document.body.style.overflow = 'hidden';
+        goTo(0);
+        requestAnimationFrame(() => closeBtn.focus());
+    };
+
+    const close = () => {
+        // Move focus out before applying aria-hidden so assistive tech
+        // doesn't see a focused element inside an aria-hidden subtree.
+        if (lightbox.contains(document.activeElement)) {
+            document.activeElement.blur();
+        }
+        isOpen = false;
+        lightbox.classList.remove('is-open');
+        lightbox.setAttribute('aria-hidden', 'true');
+        backdrop.classList.remove('is-open');
+        document.body.style.overflow = '';
+        if (trigger && typeof trigger.focus === 'function') trigger.focus();
+        trigger = null;
+    };
+
+    grid.querySelectorAll('[data-lightbox="about-timeline"]').forEach((item) => {
+        item.addEventListener('click', (e) => {
+            e.preventDefault();
+            open(parseInt(item.dataset.index, 10) || 0, item);
+        });
+    });
+
+    prevBtn.addEventListener('click', () => goTo(current - 1));
+    nextBtn.addEventListener('click', () => goTo(current + 1));
+    closeBtn.addEventListener('click', close);
+    backdrop.addEventListener('click', close);
+
+    document.addEventListener('keydown', (e) => {
+        if (!isOpen) return;
+        if (e.key === 'ArrowLeft')  { e.preventDefault(); goTo(current - 1); }
+        if (e.key === 'ArrowRight') { e.preventDefault(); goTo(current + 1); }
+        if (e.key === 'Escape')     close();
+    });
+
+    let touchStartX = 0;
+    lightbox.addEventListener('touchstart', (e) => {
+        touchStartX = e.touches[0].clientX;
+    }, { passive: true });
+    lightbox.addEventListener('touchend', (e) => {
+        const delta = touchStartX - e.changedTouches[0].clientX;
+        if (Math.abs(delta) > 48) {
+            delta > 0 ? goTo(current + 1) : goTo(current - 1);
+        }
+    }, { passive: true });
+};
+
+// ============================================================
+// Tailor-Made Tours — contact form → Google Apps Script Web App
+// Submits as application/x-www-form-urlencoded so the Apps Script can
+// read the fields via e.parameter (no CORS preflight required).
+// ============================================================
+const initTmtForm = () => {
+    const form = document.querySelector('form[data-tmt-form]');
+    if (!form) return;
+
+    const endpoint = form.dataset.endpoint;
+    if (!endpoint) return;
+
+    const submitBtn = form.querySelector('.tmt-form__submit');
+    const statusEl  = form.querySelector('.tmt-form__status');
+    const phoneEl   = form.querySelector('input[name="phone"]');
+    const emailEl   = form.querySelector('input[name="email"]');
+    const whenEl    = form.querySelector('input[name="when"]');
+
+    const setStatus = (text, kind) => {
+        if (!statusEl) return;
+        statusEl.textContent = text;
+        statusEl.classList.remove('is-success', 'is-error');
+        if (kind) statusEl.classList.add(`is-${kind}`);
+    };
+
+    // ── Per-field error helpers ──────────────────────────────
+    const fieldOf = (input) => input?.closest('.tmt-form__field');
+    const errorOf = (input) => {
+        const id = input?.getAttribute('aria-describedby');
+        return id ? form.querySelector(`#${id}`) : null;
+    };
+
+    const setFieldError = (input, message) => {
+        const wrap = fieldOf(input);
+        const err  = errorOf(input);
+        if (!wrap || !err) return;
+        if (message) {
+            err.textContent = message;
+            wrap.classList.add('has-error');
+            input.setAttribute('aria-invalid', 'true');
+        } else {
+            err.textContent = '';
+            wrap.classList.remove('has-error');
+            input.removeAttribute('aria-invalid');
+        }
+    };
+
+    const clearAllFieldErrors = () => {
+        form.querySelectorAll('.tmt-form__field.has-error').forEach((wrap) => {
+            wrap.classList.remove('has-error');
+            const err = wrap.querySelector('.tmt-form__error');
+            if (err) err.textContent = '';
+            const input = wrap.querySelector('input,textarea');
+            input?.removeAttribute('aria-invalid');
+        });
+    };
+
+    // ── Phone: strip non-digits as user types / pastes ───────
+    if (phoneEl) {
+        const sanitize = () => {
+            const cleaned = phoneEl.value.replace(/\D+/g, '');
+            if (phoneEl.value !== cleaned) phoneEl.value = cleaned;
+        };
+        phoneEl.addEventListener('input', sanitize);
+        phoneEl.addEventListener('paste', () => requestAnimationFrame(sanitize));
+        // Block any non-digit/non-control key
+        phoneEl.addEventListener('keydown', (e) => {
+            if (e.ctrlKey || e.metaKey || e.altKey) return;
+            if (e.key.length !== 1) return; // allow Tab, Backspace, arrows, etc.
+            if (!/[0-9]/.test(e.key)) e.preventDefault();
+        });
+    }
+
+    // ── Clear a field's error as the user edits it ───────────
+    form.querySelectorAll('input,textarea').forEach((el) => {
+        el.addEventListener('input', () => {
+            if (fieldOf(el)?.classList.contains('has-error')) setFieldError(el, '');
+        });
+    });
+
+    // ── Validation ───────────────────────────────────────────
+    const isValidEmail = (v) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v);
+
+    const validate = () => {
+        let firstInvalid = null;
+        const fail = (el, msg) => {
+            setFieldError(el, msg);
+            if (!firstInvalid) firstInvalid = el;
+        };
+
+        // Email — required, must look like an address
+        if (emailEl) {
+            const v = emailEl.value.trim();
+            if (!v) fail(emailEl, 'Please enter your email address.');
+            else if (!isValidEmail(v)) fail(emailEl, 'Please enter a valid email address.');
+        }
+
+        // Phone — optional, but if present must be all digits
+        if (phoneEl) {
+            const v = phoneEl.value.trim();
+            if (v && !/^[0-9]{6,20}$/.test(v)) {
+                fail(phoneEl, 'Phone must be digits only (6–20 numbers).');
+            }
+        }
+
+        // When — optional, but if set must be today or later
+        if (whenEl && whenEl.value) {
+            const today = new Date(); today.setHours(0, 0, 0, 0);
+            const picked = new Date(whenEl.value + 'T00:00:00');
+            if (isNaN(picked.getTime()) || picked < today) {
+                fail(whenEl, 'Please select today or a future date.');
+            }
+        }
+
+        return firstInvalid;
+    };
+
+    const encode = (data) => Object.keys(data)
+        .map((k) => encodeURIComponent(k) + '=' + encodeURIComponent(data[k]))
+        .join('&');
+
+    form.addEventListener('submit', async (e) => {
+        e.preventDefault();
+
+        // Honeypot — silently succeed for bots
+        if (form.elements.website && form.elements.website.value) {
+            setStatus('Thanks! We will be in touch shortly.', 'success');
+            form.reset();
+            return;
+        }
+
+        clearAllFieldErrors();
+        setStatus('', '');
+
+        const firstInvalid = validate();
+        if (firstInvalid) {
+            firstInvalid.focus({ preventScroll: false });
+            return;
+        }
+
+        // Collect every named field into a flat object
+        const payload = {};
+        new FormData(form).forEach((value, key) => {
+            payload[key] = typeof value === 'string' ? value : '';
+        });
+        payload.submitted_at = new Date().toISOString();
+
+        if (submitBtn) {
+            submitBtn.disabled    = true;
+            submitBtn.dataset.label = submitBtn.textContent;
+            submitBtn.textContent = 'Sending…';
+        }
+
+        try {
+            await fetch(endpoint, {
+                method:  'POST',
+                mode:    'no-cors', // Apps Script returns opaque; trust no-throw as success
+                headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+                body:    encode(payload),
+            });
+
+            setStatus('Thanks! Your enquiry has been sent. We will be in touch shortly.', 'success');
+            form.reset();
+            if (typeof showToast === 'function') showToast('Enquiry submitted!', 'success');
+        } catch (err) {
+            setStatus('Sorry, something went wrong. Please try again or email us directly.', 'error');
+        } finally {
+            if (submitBtn) {
+                submitBtn.disabled    = false;
+                submitBtn.textContent = submitBtn.dataset.label || 'Submit';
+            }
+        }
+    });
 };
 
 // ============================================================
@@ -859,31 +1392,46 @@ const initTourTabs = () => {
 // Tour Category Filter (page-private-tours.php)
 // ============================================================
 const initTourFilter = () => {
-    const filterBtns = document.querySelectorAll('.tours-filter-tabs__btn');
-    const tourItems  = document.querySelectorAll('.tour-filter-item');
-    if (!filterBtns.length) return;
+    const filterBtns    = document.querySelectorAll('.tours-filter-tabs__btn');
+    const dropdownItems = document.querySelectorAll('.tours-filter-dropdown__item');
+    const dropdownLabel = document.querySelector('.tours-filter-dropdown__label');
+    const tourItems     = document.querySelectorAll('.tour-filter-item');
+    if (!filterBtns.length && !dropdownItems.length) return;
+
+    const applyFilter = (filter, label) => {
+        filterBtns.forEach((b) => {
+            const isActive = b.dataset.filter === filter;
+            b.classList.toggle('active', isActive);
+            b.setAttribute('aria-selected', isActive ? 'true' : 'false');
+        });
+
+        dropdownItems.forEach((d) => {
+            d.classList.toggle('active', d.dataset.filter === filter);
+        });
+
+        if (dropdownLabel && label) dropdownLabel.textContent = label;
+
+        tourItems.forEach((item) => {
+            const slugs = (item.dataset.category || '').split(/\s+/).filter(Boolean);
+            if (filter === 'all' || slugs.includes(filter)) {
+                item.style.display = '';
+                item.setAttribute('aria-hidden', 'false');
+            } else {
+                item.style.display = 'none';
+                item.setAttribute('aria-hidden', 'true');
+            }
+        });
+    };
 
     filterBtns.forEach((btn) => {
         btn.addEventListener('click', () => {
-            const filter = btn.dataset.filter;
+            applyFilter(btn.dataset.filter, btn.textContent.trim());
+        });
+    });
 
-            filterBtns.forEach((b) => {
-                b.classList.remove('active');
-                b.setAttribute('aria-selected', 'false');
-            });
-            btn.classList.add('active');
-            btn.setAttribute('aria-selected', 'true');
-
-            tourItems.forEach((item) => {
-                const slugs = (item.dataset.category || '').split(/\s+/).filter(Boolean);
-                if (filter === 'all' || slugs.includes(filter)) {
-                    item.style.display = '';
-                    item.setAttribute('aria-hidden', 'false');
-                } else {
-                    item.style.display = 'none';
-                    item.setAttribute('aria-hidden', 'true');
-                }
-            });
+    dropdownItems.forEach((item) => {
+        item.addEventListener('click', () => {
+            applyFilter(item.dataset.filter, item.textContent.trim());
         });
     });
 };
@@ -1014,6 +1562,40 @@ const initBreadcrumbVariant = (prevPath) => {
     nav.appendChild(span);
 };
 
+/**
+ * initCookieConsent
+ * - Shows the bottom-right cookie banner unless consent is stored.
+ * - "Accept All" persists consent in localStorage; banner stays hidden across visits.
+ * - X (close) dismisses for the current session only — banner returns next visit.
+ * - Footer "Cookies" button (.js-cookie-open) re-opens the banner anytime.
+ */
+const initCookieConsent = () => {
+    const banner = document.getElementById('cookie-banner');
+    if (!banner) return;
+
+    const STORAGE_KEY = 'bti_cookie_consent';
+    const acceptBtn  = banner.querySelector('.js-cookie-accept');
+    const closeBtn   = banner.querySelector('.js-cookie-close');
+    const reopenBtns = document.querySelectorAll('.js-cookie-open');
+
+    const show = () => { banner.hidden = false; };
+    const hide = () => { banner.hidden = true; };
+
+    let stored = null;
+    try { stored = localStorage.getItem(STORAGE_KEY); } catch (_) { /* storage blocked */ }
+
+    if (stored !== 'accepted') show();
+
+    acceptBtn?.addEventListener('click', () => {
+        try { localStorage.setItem(STORAGE_KEY, 'accepted'); } catch (_) {}
+        hide();
+    });
+
+    closeBtn?.addEventListener('click', hide);
+
+    reopenBtns.forEach((btn) => btn.addEventListener('click', show));
+};
+
 // Init
 ready(() => {
     const prevPath = initPrevPath();   // must run first — reads then writes prev_path
@@ -1029,9 +1611,16 @@ ready(() => {
     initPuffinSlides();
     initGemsGallery();
     initFooterGallery();
+    initWelcomeGallery();
+    initFleetGallery();
+    initAboutGallery();
+    initTimelineLightbox();
+    initTimelineDragScroll();
+    initTmtForm();
     initReviewStrips();
     initTourTabs();
     initTourFilter();
     initTourGalleryLightbox();
     initBreadcrumbVariant(prevPath);   // depends on initPrevPath result
+    initCookieConsent();
 });

@@ -42,6 +42,17 @@ img { max-width: 100%; height: auto; display: block; }
 a { color: var(--color-primary); text-decoration: none; transition: color var(--transition); }
 a:hover { color: var(--color-primary-dk); }
 ul, ol { list-style: none; }
+
+// Restore native markers for editor-rendered lists. The reset above strips
+// bullets globally for layout lists (nav, grids); WP's block editor uses
+// `.wp-block-list` for actual content lists, where bullets/numbers belong.
+ul.wp-block-list  { list-style: disc; padding-left: 1.5rem; margin-bottom: 1rem; }
+ol.wp-block-list  { list-style: decimal; padding-left: 1.5rem; margin-bottom: 1rem; }
+.wp-block-list li { margin-bottom: 0.35rem; line-height: 1.6; }
+.wp-block-list ul,
+.wp-block-list ol { margin: 0.35rem 0 0.35rem 1rem; }
+.wp-block-list ul { list-style: circle; }
+.wp-block-list ol { list-style: lower-alpha; }
 h1, h2, h3, h4, h5, h6 { font-family: var(--font-heading); color: var(--color-dark); line-height: 1.25; margin-bottom: .5em; }
 h1 { font-size: clamp(2rem, 5vw, 3rem); }
 h2 { font-size: clamp(1.5rem, 3vw, 2.25rem); }
