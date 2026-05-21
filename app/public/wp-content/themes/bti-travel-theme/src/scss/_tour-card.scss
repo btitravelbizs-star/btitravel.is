@@ -8,7 +8,7 @@
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  min-height: 28.75rem;
+  min-height: 28rem;
   padding: 1.25rem;
   border: 0;
   border-radius: 1.5rem;
@@ -18,6 +18,7 @@
   color: $color-white;
   isolation: isolate;
 
+  @include bp-lg-down { min-height: 24rem; }
   @include bp-lg-down{ padding: 1rem; }
 
   &::after {
@@ -97,8 +98,9 @@
     flex-direction: column;
     justify-content: space-between;
     height: 100%;
-    gap: 1rem;
+    gap: 4rem;
     pointer-events: none;
+    @include bp-sm-down { gap: 2rem; }
   }
 
   // Re-enable pointer events on real interactive children
@@ -305,10 +307,21 @@
     padding: 0;
     white-space: nowrap;
 
+    // .label {
+    //   font-size: 9px;
+    //   letter-spacing: 0.01px;
+    // }
+
     @include bp-sm-down { display: inline-flex; }
-    @include bp-lg { 
+    @include bp-xl { 
       .label {
         display: none;
+      }
+    }
+
+    @media (max-width: 1680px) {
+      .label {
+        display: none !important;
       }
     }
     @include bp-xxl { 

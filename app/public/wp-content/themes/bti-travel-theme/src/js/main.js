@@ -330,21 +330,36 @@ const initPuffinSlides = () => {
     const strip = document.querySelector('.puffin-section__slides');
     if (!strip) return;
 
-    const SPEED    = 1.2;  // px per frame (~72px/s at 60fps)
-    const PAUSE_MS = 2000; // ms before auto-scroll resumes
+    const SPEED_PPS = 72;   // px per second (frame-rate independent)
+    const PAUSE_MS  = 2000; // ms before auto-scroll resumes
 
     let animId     = null;
     let paused     = false;
     let pauseTimer = null;
+    let lastTs     = 0;     // for delta-time stepping
+    let pos        = 0;     // float accumulator (avoids sub-pixel rounding stalls)
+    let cachedHalf = 0;     // cached halfWidth (recomputed on resize / image load)
 
     // Clone all children for seamless infinite loop
     const originals = Array.from(strip.children);
     originals.forEach((child) => strip.appendChild(child.cloneNode(true)));
 
-    const halfWidth = () => strip.scrollWidth / 2;
+    const measure = () => {
+        cachedHalf = strip.scrollWidth / 2;
+    };
+    measure();
+
+    // Recompute on resize and after any image inside the strip finishes loading
+    // (avoids the wrap threshold shifting under us mid-tick, which caused the
+    // "stuck/shaking" symptom while the reveal animation + images were settling).
+    window.addEventListener('resize', measure);
+    strip.querySelectorAll('img').forEach((img) => {
+        if (!img.complete) img.addEventListener('load', measure, { once: true });
+    });
 
     const startTick = () => {
         if (animId) return;
+        lastTs = 0;
         animId = requestAnimationFrame(tick);
     };
 
@@ -354,19 +369,30 @@ const initPuffinSlides = () => {
         if (isFinite(duration)) {
             pauseTimer = setTimeout(() => {
                 paused = false;
-                startTick(); // restart loop if it was stopped
+                lastTs = 0; // reset so the first post-pause frame doesn't jump
+                startTick();
             }, duration);
         }
     };
 
-    // ── Auto-scroll tick ──────────────────────────────────────
-    const tick = () => {
+    // Sync the float accumulator to whatever the user just scrolled to.
+    const syncPos = () => {
+        pos = strip.scrollLeft;
+    };
+
+    // ── Auto-scroll tick (delta-time based) ───────────────────
+    const tick = (ts) => {
         if (!paused) {
-            strip.scrollLeft += SPEED;
-            if (strip.scrollLeft >= halfWidth()) {
-                strip.scrollLeft -= halfWidth();
+            // Skip if layout isn't ready (hidden during reveal / images loading)
+            // or if there's nothing to scroll.
+            if (cachedHalf > 0 && strip.scrollWidth > strip.clientWidth) {
+                const dt = lastTs ? Math.min(ts - lastTs, 50) : 16; // clamp big gaps
+                pos += (SPEED_PPS * dt) / 1000;
+                if (pos >= cachedHalf) pos -= cachedHalf;
+                strip.scrollLeft = pos;
             }
         }
+        lastTs = ts;
         animId = requestAnimationFrame(tick);
     };
 
@@ -383,50 +409,54 @@ const initPuffinSlides = () => {
     });
 
     window.addEventListener('mousemove', (e) => {
-        if (!isDragging) return;
+        if (!isDragging || cachedHalf <= 0) return;
         const delta = lastX - e.clientX;
         lastX = e.clientX;
-        let next = strip.scrollLeft + delta;
-        if (next < 0) next += halfWidth();
-        if (next >= halfWidth()) next -= halfWidth();
-        strip.scrollLeft = next;
+        pos += delta;
+        if (pos < 0) pos += cachedHalf;
+        if (pos >= cachedHalf) pos -= cachedHalf;
+        strip.scrollLeft = pos;
     });
 
     window.addEventListener('mouseup', () => {
         if (!isDragging) return;
         isDragging         = false;
         strip.style.cursor = '';
+        syncPos();
         pause(PAUSE_MS);
     });
 
     // ── Touch swipe ───────────────────────────────────────────
     let touchStartX  = 0;
-    let touchScrollL = 0;
+    let touchStartP  = 0;
 
     strip.addEventListener('touchstart', (e) => {
-        touchStartX  = e.touches[0].clientX;
-        touchScrollL = strip.scrollLeft;
+        touchStartX = e.touches[0].clientX;
+        touchStartP = pos;
         pause(Infinity);
     }, { passive: true });
 
     strip.addEventListener('touchmove', (e) => {
+        if (cachedHalf <= 0) return;
         const walk = (touchStartX - e.touches[0].clientX) * 1.2;
-        let next   = touchScrollL + walk;
-        if (next < 0) next += halfWidth();
-        if (next >= halfWidth()) next -= halfWidth();
-        strip.scrollLeft = next;
+        let next   = touchStartP + walk;
+        next = ((next % cachedHalf) + cachedHalf) % cachedHalf;
+        pos = next;
+        strip.scrollLeft = pos;
     }, { passive: true });
 
     strip.addEventListener('touchend', () => {
+        syncPos();
         pause(PAUSE_MS);
     }, { passive: true });
 
     // ── Mouse wheel ───────────────────────────────────────────
     strip.addEventListener('wheel', (e) => {
-        let next = strip.scrollLeft + e.deltaY * 0.5;
-        if (next < 0) next += halfWidth();
-        if (next >= halfWidth()) next -= halfWidth();
-        strip.scrollLeft = next;
+        if (cachedHalf <= 0) return;
+        let next = pos + e.deltaY * 0.5;
+        next = ((next % cachedHalf) + cachedHalf) % cachedHalf;
+        pos = next;
+        strip.scrollLeft = pos;
         pause(PAUSE_MS);
     }, { passive: true });
 
@@ -435,15 +465,17 @@ const initPuffinSlides = () => {
         const io = new IntersectionObserver((entries) => {
             entries.forEach((entry) => {
                 if (entry.isIntersecting) {
+                    measure();           // re-measure in case layout shifted since init
+                    syncPos();
                     startTick();
                 } else {
                     cancelAnimationFrame(animId);
                     animId = null;
                     clearTimeout(pauseTimer);
-                    paused = false; // reset so it resumes cleanly when visible again
+                    paused = false;
                 }
             });
-        }, { threshold: 0 }); // fire as soon as any pixel is visible
+        }, { threshold: 0 });
         io.observe(strip);
     } else {
         startTick();
@@ -628,7 +660,7 @@ const initMarqueeGallery = (key, imagesGlobalKey) => {
 
     // ── Marquee-style Swiper carousel ──────────────────────
     if (window.Swiper) {
-        new window.Swiper(carousel, {
+        const swiper = new window.Swiper(carousel, {
             slidesPerView: 'auto',
             spaceBetween: 0,
             loop: true,
@@ -646,6 +678,19 @@ const initMarqueeGallery = (key, imagesGlobalKey) => {
                 momentum: false,
             },
         });
+
+        // Mobile: Swiper's autoplay pauses on touchstart but the freeMode+loop
+        // combo in v12 doesn't reliably resume on touchend. Force restart on
+        // touch release / cancel / pointer leave so the marquee keeps moving.
+        if (swiper && swiper.autoplay) {
+            const resume = () => {
+                if (swiper.autoplay && !swiper.destroyed) swiper.autoplay.start();
+            };
+            swiper.on('touchEnd', resume);
+            carousel.addEventListener('touchend',    resume, { passive: true });
+            carousel.addEventListener('touchcancel', resume, { passive: true });
+            carousel.addEventListener('pointerleave', resume);
+        }
     }
 
     // ── Lightbox ───────────────────────────────────────────
@@ -921,13 +966,78 @@ const initTimelineDragScroll = () => {
     window.addEventListener('mousemove', onMove);
     window.addEventListener('mouseup',   onUp);
 
-    // Translate vertical wheel into horizontal scroll for a smoother trackpad/wheel feel.
-    el.addEventListener('wheel', (e) => {
-        if (Math.abs(e.deltaY) > Math.abs(e.deltaX)) {
-            el.scrollLeft += e.deltaY;
-            e.preventDefault();
+    // ── Mobile touch handlers ─────────────────────────────────────
+    // CSS sets `touch-action: pan-y` at < md so native horizontal scroll is
+    // disabled (this fixes iOS Safari's gesture-lock that traps vertical pans
+    // inside overflow-x scrollers). We re-implement horizontal pan in JS here
+    // with direction detection so vertical swipes propagate naturally to the
+    // page and only horizontal swipes scroll the timeline.
+    const isMobile = () => window.matchMedia('(max-width: 767px)').matches;
+    let tStartX = 0, tStartY = 0, tStartScroll = 0;
+    let tDir    = null;   // 'h' | 'v' | null (locked once intent is clear)
+    let tLastX  = 0, tLastT = 0;
+
+    el.addEventListener('touchstart', (e) => {
+        if (!isMobile() || e.touches.length !== 1) return;
+        cancelMomentum();
+        const t = e.touches[0];
+        tStartX      = t.clientX;
+        tStartY      = t.clientY;
+        tStartScroll = el.scrollLeft;
+        tDir         = null;
+        velocity     = 0;
+        tLastX       = t.clientX;
+        tLastT       = performance.now();
+        moved        = 0;
+    }, { passive: true });
+
+    el.addEventListener('touchmove', (e) => {
+        if (!isMobile() || e.touches.length !== 1) return;
+        const t  = e.touches[0];
+        const dx = t.clientX - tStartX;
+        const dy = t.clientY - tStartY;
+
+        // Lock direction after a small threshold so jitter doesn't flip axes.
+        if (tDir === null) {
+            if (Math.abs(dx) <= 8 && Math.abs(dy) <= 8) return;
+            tDir = Math.abs(dx) > Math.abs(dy) ? 'h' : 'v';
         }
+
+        if (tDir === 'h') {
+            e.preventDefault();                // suppress any default
+            el.scrollLeft = tStartScroll - dx; // manual horizontal scroll
+            moved = Math.max(moved, Math.abs(dx));
+
+            // Capture velocity for inertia after touch release.
+            const now = performance.now();
+            const dt  = (now - tLastT) || 16;
+            velocity  = ((t.clientX - tLastX) / dt) * 16;
+            tLastX    = t.clientX;
+            tLastT    = now;
+        }
+        // Vertical: do NOT preventDefault — browser scrolls the page naturally.
     }, { passive: false });
+
+    el.addEventListener('touchend', () => {
+        if (!isMobile()) return;
+        if (tDir === 'h' && Math.abs(velocity) > 1) {
+            runMomentum();                // reuse the existing inertia tween
+        } else {
+            el.classList.remove('is-dragging');
+        }
+        tDir = null;
+    }, { passive: true });
+
+    el.addEventListener('touchcancel', () => {
+        if (!isMobile()) return;
+        tDir = null;
+        el.classList.remove('is-dragging');
+    }, { passive: true });
+
+    // Wheel handling removed — previously we converted vertical wheel into
+    // horizontal scroll, which trapped users trying to scroll past the
+    // timeline. Horizontal navigation on desktop now happens via click-and-drag
+    // (mousedown handlers above) or native trackpad horizontal swipes (deltaX).
 
     // If the cursor traveled more than a few px, treat the gesture as a drag
     // and suppress the click so card lightboxes don't fire mid-drag.
@@ -1089,6 +1199,15 @@ const initTmtForm = () => {
     const emailEl   = form.querySelector('input[name="email"]');
     const whenEl    = form.querySelector('input[name="when"]');
 
+    // Open the native calendar when the user clicks anywhere in the date
+    // field — not just the tiny indicator. Falls back silently on browsers
+    // without showPicker() support (older Safari).
+    if (whenEl && typeof whenEl.showPicker === 'function') {
+        const openPicker = () => { try { whenEl.showPicker(); } catch (_) {} };
+        whenEl.addEventListener('click', openPicker);
+        whenEl.addEventListener('focus', openPicker);
+    }
+
     const setStatus = (text, kind) => {
         if (!statusEl) return;
         statusEl.textContent = text;
@@ -1192,8 +1311,42 @@ const initTmtForm = () => {
         .map((k) => encodeURIComponent(k) + '=' + encodeURIComponent(data[k]))
         .join('&');
 
+    // ─── Duplicate-submission defence ─────────────────────────────
+    // Three independent layers so any one of them catches a duplicate:
+    //
+    //   1. `isSubmitting` flag — a closure variable that's flipped to true
+    //      before any async work and back to false in `finally`. Any submit
+    //      event that fires while the previous one is still in flight is
+    //      short-circuited at the top of the handler.
+    //
+    //   2. Disabled submit button — set in the same synchronous tick as the
+    //      lock flag, before `await`. Browsers won't fire a submit from a
+    //      disabled control, so the lock + disable cover each other.
+    //
+    //   3. Post-submit cooldown — even after `finally` clears the lock, a
+    //      timestamp gate prevents a brand-new submission for 1.5s. Guards
+    //      against the user mashing Submit after the success message shows.
+    //
+    // The handler is registered exactly once (initTmtForm runs once from the
+    // single ready() callback, and `document.querySelector` resolves only
+    // the single `form[data-tmt-form]` on the page), so there are no stacked
+    // listeners to dedupe.
+    let isSubmitting = false;
+    let lastSubmitAt = 0;
+    const COOLDOWN_MS = 1500;
+
     form.addEventListener('submit', async (e) => {
+        // (a) Always neutralise the native form post. If we ever skip this,
+        //     the browser would also POST the form to the current URL, which
+        //     for this page is a no-op but would cause a page reload + the
+        //     fetch — i.e. two submissions.
         e.preventDefault();
+
+        // (b) Lock check FIRST — runs synchronously before any other code so
+        //     a back-to-back submit (Enter-key autorepeat, double-tap, etc.)
+        //     never reaches the fetch path.
+        if (isSubmitting) return;
+        if (Date.now() - lastSubmitAt < COOLDOWN_MS) return;
 
         // Honeypot — silently succeed for bots
         if (form.elements.website && form.elements.website.value) {
@@ -1211,20 +1364,34 @@ const initTmtForm = () => {
             return;
         }
 
-        // Collect every named field into a flat object
-        const payload = {};
-        new FormData(form).forEach((value, key) => {
-            payload[key] = typeof value === 'string' ? value : '';
-        });
-        payload.submitted_at = new Date().toISOString();
-
+        // (c) Engage the lock and disable the button in the SAME synchronous
+        //     tick, before any `await`. This is the critical step that
+        //     prevents the race where two queued submit events both pass
+        //     the lock check before either has set it to true.
+        isSubmitting = true;
         if (submitBtn) {
-            submitBtn.disabled    = true;
+            submitBtn.disabled      = true;
             submitBtn.dataset.label = submitBtn.textContent;
-            submitBtn.textContent = 'Sending…';
+            submitBtn.textContent   = 'Sending…';
         }
 
+        // Collect every named field into a flat object. Skip the honeypot
+        // (`website`) and the source-page tracker (`page`) — they're only
+        // used client-side and shouldn't reach the Apps Script payload.
+        const skipFields = new Set(['website', 'page']);
+        const payload = {};
+        new FormData(form).forEach((value, key) => {
+            if (skipFields.has(key)) return;
+            payload[key] = typeof value === 'string' ? value : '';
+        });
+
+        // Send a clear placeholder when the optional date is blank so the
+        // email row doesn't render empty.
+        if (!payload.when) payload.when = 'Not specified';
+
         try {
+            // (d) Single fetch — not inside any loop, not inside any other
+            //     event handler. One submit event = exactly one POST.
             await fetch(endpoint, {
                 method:  'POST',
                 mode:    'no-cors', // Apps Script returns opaque; trust no-throw as success
@@ -1238,6 +1405,11 @@ const initTmtForm = () => {
         } catch (err) {
             setStatus('Sorry, something went wrong. Please try again or email us directly.', 'error');
         } finally {
+            // (e) Release the lock, stamp the cooldown gate, and restore the
+            //     button. Even after this point the COOLDOWN_MS check above
+            //     blocks any submission for another 1.5s.
+            lastSubmitAt = Date.now();
+            isSubmitting = false;
             if (submitBtn) {
                 submitBtn.disabled    = false;
                 submitBtn.textContent = submitBtn.dataset.label || 'Submit';
@@ -1596,6 +1768,27 @@ const initCookieConsent = () => {
     reopenBtns.forEach((btn) => btn.addEventListener('click', show));
 };
 
+// ── Page Intro: mobile-only Read More / Read Less toggle ────────
+// On <768px the .page-intro__body is hidden by CSS; clicking the toggle
+// button reveals it and swaps the label. Re-clicking collapses it again.
+const initPageIntroToggle = () => {
+    document.querySelectorAll('.page-intro__toggle').forEach((btn) => {
+        const targetId = btn.getAttribute('aria-controls');
+        const body    = targetId ? document.getElementById(targetId) : null;
+        const label   = btn.querySelector('.page-intro__toggle-label');
+        if (!body || !label) return;
+
+        const moreLabel = btn.dataset.moreLabel || 'Read More';
+        const lessLabel = btn.dataset.lessLabel || 'Read Less';
+
+        btn.addEventListener('click', () => {
+            const expanded = body.classList.toggle('is-expanded');
+            btn.setAttribute('aria-expanded', expanded ? 'true' : 'false');
+            label.textContent = expanded ? lessLabel : moreLabel;
+        });
+    });
+};
+
 // Init
 ready(() => {
     const prevPath = initPrevPath();   // must run first — reads then writes prev_path
@@ -1622,5 +1815,6 @@ ready(() => {
     initTourFilter();
     initTourGalleryLightbox();
     initBreadcrumbVariant(prevPath);   // depends on initPrevPath result
+    initPageIntroToggle();
     initCookieConsent();
 });

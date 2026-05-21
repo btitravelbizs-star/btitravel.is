@@ -72,7 +72,7 @@ bti_travel_breadcrumbs();
                     <div class="contact-info__icon">&#128140;</div>
                     <div>
                         <strong><?php esc_html_e( 'Email', 'bti-travel' ); ?></strong>
-                        <p style="margin:0;"><a href="mailto:info@btitravel.com">info@btitravel.com</a></p>
+                        <p style="margin:0;"><a href="mailto:info@btitravel.is">info@btitravel.is</a></p>
                     </div>
                 </div>
 

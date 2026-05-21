@@ -66,8 +66,8 @@ if ( $level === 3 && $category_meta ) {
 // Current page — non-clickable last segment
 $trail[] = [ 'label' => $current_label ];
 ?>
-<div class="bti-breadcrumb-bar px-4 px-xxl-5" data-bc-level="<?php echo $level; ?>">
-    <div class="<?php echo $variant === 'tour-product' ? 'container' : 'container-fluid px-0 px-xxl-5'; ?>">
+<div class="bti-breadcrumb-bar px-3 px-xl-5" data-bc-level="<?php echo $level; ?>">
+    <div class="<?php echo $variant === 'tour-product' ? 'container px-0 px-xxl-5' : 'container-fluid px-0 px-xxl-5'; ?>">
         <nav class="bti-breadcrumb"
              aria-label="<?php esc_attr_e( 'Breadcrumb', 'bti-travel' ); ?>">
             <?php

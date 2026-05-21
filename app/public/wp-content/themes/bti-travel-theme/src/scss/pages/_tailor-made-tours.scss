@@ -66,6 +66,10 @@
         height: 30rem;
         aspect-ratio: 3 / 2;
         margin-right: var(--wg-gap);
+
+        @include bp-sm-down {
+            height: 20rem;
+        }
     }
 
     .footer-gallery__item {
@@ -81,27 +85,23 @@
 // ── Trust strip wrapper (no top padding above body) ──────────
 .tmt-trust-wrap {
     background: $color-white;
-    // padding: 0 0 1.5rem;
 
-    // @include bp-md { padding: 0 0 2rem; }
-    // @include bp-lg { padding: 0 0 2.5rem; }
     .tpv-trust {
+        background: #e1edea;
+        border-top: 1px solid #dee2e6;
+        border-bottom: 1px solid #dee2e6;
+        border-radius: 1rem;
+
         .container-fluid {
-            background: #e1edea;
-            border-top: 1px solid #dee2e6;
-            border-bottom: 1px solid #dee2e6;
-            border-radius: 1rem;
             display: flex;
             flex-wrap: wrap;
-            justify-content: space-between;
+            gap: 0.75rem;
+            justify-content: space-around;
             align-items: center;
             text-align: center;
-            padding: 1.5rem 10rem;
 
             @include bp-sm-down {
-                padding: 1rem;
-                gap: 1rem;
-                padding: 1rem;
+                justify-content: flex-start;
             }
         }
     }
@@ -112,8 +112,8 @@
     background: $color-white;
     // padding: 1rem 0 4rem;
 
-    @include bp-md { padding: 1.5rem 0 5rem; }
-    @include bp-lg { padding: 2rem 0 6rem; }
+    // @include bp-md { padding: 1.5rem 0 5rem; }
+    // @include bp-lg { padding: 2rem 0 6rem; }
 
     &__heading {
         color: $color-primary;
@@ -121,7 +121,10 @@
         font-weight: 900;
         font-style: normal;
         font-size: clamp(4rem, 5vw + 1rem, 5rem);
-        line-height: 90%;
+        line-height: 100%;
+
+        @include bp-lg {font-size: 4.2rem;}
+        @include bp-xxl {font-size: 5rem;}
     }
 
     &__lead {
@@ -308,7 +311,6 @@
     border: 1px solid $color-border;
     border-radius: 1rem;
     padding: 1rem;
-
     @include bp-md { padding: 2rem 3rem; }
 
     &__heading {
@@ -319,7 +321,17 @@
         font-style: normal;
         font-weight: 700;
         line-height: 90%; /* 3rem */
+
+        @include bp-sm-down { font-size: 3rem; }
     }
+}
+
+.tmt-form-head-border {
+    border: 4px solid #2d7a4f;
+    border-radius: 999px;
+    opacity: 1;
+    width: 140px;
+    margin-bottom: 32px;
 }
 
 .tmt-form {
@@ -364,6 +376,27 @@
         textarea {
             resize: vertical;
             min-height: 96px;
+        }
+
+        // Make the entire date field a click target for the calendar. WebKit
+        // restricts the click area to its tiny calendar icon by default, so
+        // we stretch the indicator across the whole input and make it
+        // transparent. JS (`showPicker()`) handles non-WebKit browsers.
+        input[type="date"] {
+            position: relative;
+            cursor: pointer;
+
+            &::-webkit-calendar-picker-indicator {
+                position: absolute;
+                inset: 0;
+                width: auto;
+                height: auto;
+                padding: 0;
+                margin: 0;
+                background: transparent;
+                color: transparent;
+                cursor: pointer;
+            }
         }
 
         // Highlight invalid fields

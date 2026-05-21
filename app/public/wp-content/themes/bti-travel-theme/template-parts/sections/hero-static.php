@@ -90,7 +90,7 @@ if ( $is_rich_layout ) :
 
         <?php if ( $video_url ) : ?>
             <!-- Video background -->
-            <video class="hero-slide__video" autoplay muted loop playsinline preload="auto">
+            <video class="hero-slide__video" autoplay muted loop playsinline preload="metadata">
                 <source src="<?php echo esc_url( $video_url ); ?>" type="video/mp4">
             </video>
         <?php endif; ?>
@@ -125,7 +125,7 @@ if ( $is_rich_layout ) :
                 </div>
 
                 <!-- Right: TripAdvisor award + rating cards (mirrors the homepage hero) -->
-                <div class="hero-slide__right col-12 col-lg-6 p-3 p-xxl-0 text-end text-lg-right">
+                <div class="hero-slide__right col-12 col-lg-6 p-4 p-xxl-0 text-end text-lg-right">
 
                     <!-- Card 1: Tripadvisor Travelers' Choice -->
                     <div class="hbadge hbadge--ta">
@@ -169,15 +169,44 @@ if ( $is_rich_layout ) :
                                     $star_half = esc_url( $img_uri . '/bi-star-half.svg' );
                                     for ( $s = 0; $s < 4; $s++ ) :
                                         ?>
-                                        <img src="<?php echo $star_fill; ?>" alt="" width="22" height="22" aria-hidden="true">
+                                        <img src="<?php echo $star_fill; ?>" alt="" width="22" height="22" aria-hidden="true" loading="lazy" decoding="async">
                                     <?php endfor; ?>
-                                    <img src="<?php echo $star_half; ?>" alt="" width="22" height="22" aria-hidden="true">
+                                    <img src="<?php echo $star_half; ?>" alt="" width="22" height="22" aria-hidden="true" loading="lazy" decoding="async">
                                 </div>
                             </div>
                             <span class="hbadge__label"><?php esc_html_e( "Iceland's Top-rated Experience Provider", 'bti-travel' ); ?></span>
                         </div>
                     </div>
                 </div><!-- /.hero-slide__right -->
+
+                <!-- Mobile variant: simplified two-card layout (toggled by CSS at <768px) -->
+                <div class="hero-slide__right col-12 col-lg-6 px-3 pt-0 pb-4 text-end text-lg-right hbadge-mobile-only">
+
+                    <!-- Card 1: Tripadvisor Travelers' Choice -->
+                    <div class="hbadge hbadge--ta">
+                        <div class="hbadge__logo">
+                            <img src="<?php echo esc_url( "$img_uri/travellerchoice-white-mini.svg" ); ?>"
+                                 alt="Tripadvisor" loading="lazy">
+                        </div>
+                        <div class="hbadge__text text-start">
+                            <span class="hbadge__title"><?php esc_html_e( "Tripadvisor Travelers' Choice 2025", 'bti-travel' ); ?></span>
+                        </div>
+                    </div>
+
+                    <!-- Card 2: Rating -->
+                    <div class="hbadge hbadge--rating">
+                        <div class="hbadge__score-wrap">
+                            <img src="<?php echo esc_url( "$img_uri/review-branch-right.svg" ); ?>"
+                                 class="hbadge__branch2" alt="" aria-hidden="true" loading="lazy">
+                            <span class="hbadge__score2">4.9</span>
+                            <img src="<?php echo esc_url( "$img_uri/review-branch-left.svg" ); ?>"
+                                 class="hbadge__branch2" alt="" aria-hidden="true" loading="lazy">
+                        </div>
+                        <div class="hbadge__review">
+                            <span class="hbadge__count"><?php esc_html_e( '1,000+ Top-rated Experience', 'bti-travel' ); ?></span>
+                        </div>
+                    </div>
+                </div><!-- /.hero-slide__right.hbadge-mobile-only -->
 
             </div><!-- /.hero-slide__bottom -->
         </div><!-- /.hero-slide__contents -->

@@ -12,7 +12,7 @@ $images_uri = get_template_directory_uri() . '/images';
 $heading   = get_field( 'intro_heading' ) ?: __( 'Starring: You, Guide, Minibus and Iceland', 'bti-travel' );
 $body      = get_field( 'intro_body' );
 $image     = get_field( 'intro_image' );
-$image_url = $image['url'] ?? ( $images_uri . '/private-tour-body-image.jpg' );
+$image_url = $image['url'] ?? bti_webp_url( $images_uri . '/private-tour-body-image.jpg' );
 $image_alt = $image['alt'] ?? __( 'Private Tours Tailored', 'bti-travel' );
 
 $cta_label = get_field( 'intro_cta_label' ) ?: __( 'Tailor-made Tours', 'bti-travel' );
@@ -55,7 +55,7 @@ $card_title = __( 'Private Tours Tailored', 'bti-travel' );
                     <span class="pt-intro__ta-rating">
                         <strong>4.9</strong>
                         <img src="<?php echo esc_url( $images_uri . '/review-mini-tripadvisory.svg' ); ?>"
-                             alt="" width="64" height="12" aria-hidden="true">
+                             alt="" width="64" height="12" aria-hidden="true" loading="lazy" decoding="async">
                     </span>
                 </div>
             </div>

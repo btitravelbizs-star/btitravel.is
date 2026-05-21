@@ -32,8 +32,8 @@ $faq_outro_body_html = preg_replace(
 ?>
 
 <!-- ── Intro: heading + description ───────────────────────────── -->
-<section class="faq-intro p-xxl-5">
-    <div class="container-fluid p-xxl-5">
+<section class="faq-intro p-xl-5">
+    <div class="container-fluid p-4 p-xl-0 p-xxl-5">
         <div class="faq-intro__grid">
             <h2 class="faq-intro__heading"><?php echo esc_html( $faq_intro_heading ); ?></h2>
             <p class="faq-intro__body"><?php echo esc_html( $faq_intro_body ); ?></p>
@@ -42,14 +42,14 @@ $faq_outro_body_html = preg_replace(
 </section>
 
 <!-- ── FAQ List (accordion) ───────────────────────────────────── -->
-<section class="faq-list px-xxl-5">
-    <div class="container-fluid px-xxl-5">
+<section class="faq-list px-xl-5">
+    <div class="container-fluid px-xl-0 px-xxl-5">
         <?php if ( $faq_query->have_posts() ) : ?>
         <ul class="faq-list__items" role="list">
             <?php while ( $faq_query->have_posts() ) : $faq_query->the_post(); ?>
-                <li class="faq-item">
+                <li class="faq-item p-4 p-xl-5">
                     <div class="faq-item__head">
-                        <span class="faq-item__icon" aria-hidden="true"><img src="<?php echo esc_url( get_template_directory_uri() . '/images/icon-faq-question.svg' ); ?>" alt="" width="28" height="28"></span>
+                        <span class="faq-item__icon" aria-hidden="true"><img src="<?php echo esc_url( get_template_directory_uri() . '/images/icon-faq-question.svg' ); ?>" alt="" width="28" height="28" loading="lazy" decoding="async"></span>
                         <h3 class="faq-item__q"><?php the_title(); ?></h3>
                     </div>
                     <div class="faq-item__a"><?php the_content(); ?></div>
@@ -61,8 +61,8 @@ $faq_outro_body_html = preg_replace(
 </section>
 
 <!-- ── Outro: contact CTA ─────────────────────────────────────── -->
-<section class="faq-outro p-xxl-5">
-    <div class="container-fluid p-xxl-5">
+<section class="faq-outro p-xl-5">
+    <div class="container-fluid p-4 p-xxl-5">
         <h3 class="faq-outro__heading"><?php echo esc_html( $faq_outro_heading ); ?></h3>
         <p class="faq-outro__body"><?php echo $faq_outro_body_html; ?></p>
     </div>

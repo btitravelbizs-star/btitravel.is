@@ -42,28 +42,28 @@ $timeline = [
         'year'   => '2011',
         'title'  => __( 'The Beginning', 'bti-travel' ),
         'body'   => __( 'Back to Iceland is founded by Antanas and Vida with a passion for sharing Iceland through small group travel experiences.', 'bti-travel' ),
-        'image'  => $about_uri . '/our-history/The Beginning.jpg',
+        'image'  => bti_webp_url( $about_uri . '/our-history/The Beginning.jpg' ),
         'folder' => 'About Us - The Beginning',
     ],
     [
         'year'   => '2011–2025',
         'title'  => __( 'Growing with Travelers', 'bti-travel' ),
-        'body'   => __( 'Over the years, the company welcomes thousands of travelers from around the world through private tours, family adventures, and scheduled minibus day tours.', 'bti-travel' ),
-        'image'  => $about_uri . '/our-history/Growing with Travelers.jpg',
+        'body'   => __( 'Over the years, the company has welcomed thousands of travelers through private tours, family adventures, and minibus day tours.', 'bti-travel' ),
+        'image'  => bti_webp_url( $about_uri . '/our-history/Growing with Travelers.jpg' ),
         'folder' => 'About Us - Growing with Travelers',
     ],
     [
         'year'   => '2025',
         'title'  => __( 'A New Chapter', 'bti-travel' ),
-        'body'   => __( 'Back to Iceland has changed hands but remains a family-run company, entering a new chapter while continuing its legacy and expanding into more personalized private travel experiences. Our goal is simple: to offer thoughtful, personalized journeys that let our guests experience Iceland at their own pace, with comfort, flexibility, and expert local guidance.', 'bti-travel' ),
-        'image'  => $about_uri . '/our-history/A New Chapter.jpg',
+        'body'   => __( 'Back to Iceland remains family-run, continuing its legacy by offering personalized Iceland journeys with comfort, flexibility, and expert local guidance.', 'bti-travel' ),
+        'image'  => bti_webp_url( $about_uri . '/our-history/A New Chapter.jpg' ),
         'folder' => 'About Us - A New Chapter',
     ],
     [
         'year'   => __( 'Today', 'bti-travel' ),
         'title'  => __( 'Focused on Private Iceland', 'bti-travel' ),
         'body'   => __( "Today our focus is creating exceptional private and custom tours designed around each traveler's interests and pace.", 'bti-travel' ),
-        'image'  => $about_uri . '/our-history/Focused on Private Iceland.jpg',
+        'image'  => bti_webp_url( $about_uri . '/our-history/Focused on Private Iceland.jpg' ),
         'folder' => 'About Us - Focused on Private Iceland',
     ],
 ];
@@ -104,6 +104,19 @@ $fleet_load = function ( $dir, $base_url ) {
     if ( ! is_dir( $dir ) ) return [];
     $files = glob( $dir . '/*.{png,jpg,jpeg,webp,PNG,JPG,JPEG,WEBP}', GLOB_BRACE ) ?: [];
     sort( $files );
+
+    // Collapse to one entry per basename, preferring .webp when both exist —
+    // the heavy original is kept on disk as a fallback while the gallery
+    // serves the optimized .webp.
+    $by_stem = [];
+    foreach ( $files as $f ) {
+        $stem = pathinfo( $f, PATHINFO_FILENAME );
+        $ext  = strtolower( pathinfo( $f, PATHINFO_EXTENSION ) );
+        if ( ! isset( $by_stem[ $stem ] ) || $ext === 'webp' ) {
+            $by_stem[ $stem ] = $f;
+        }
+    }
+
     return array_map( function ( $f ) use ( $base_url ) {
         $name = basename( $f );
         return [
@@ -111,7 +124,7 @@ $fleet_load = function ( $dir, $base_url ) {
             'thumb' => $base_url . '/' . rawurlencode( $name ),
             'alt'   => pathinfo( $name, PATHINFO_FILENAME ),
         ];
-    }, $files );
+    }, array_values( $by_stem ) );
 };
 
 $fleet_first  = $fleet_load( $fleet_dir_first,  $fleet_url_first );
@@ -140,8 +153,8 @@ if ( function_exists( 'bti_get_filebird_gallery' ) ) {
 <!-- ============================================================
      ABOUT — Trust strip + "YOUR NEXT ADVENTURE AWAITS" CTA
      ============================================================ -->
-<section class="about-trust section-pad p-4 p-xxl-5 mb-5 mb-xxl-0">
-    <div class="container-fluid p-0 p-xxl-5">
+<section class="about-trust section-pad py-3 p-xl-5">
+    <div class="container-fluid p-4 p-xl-0 p-xxl-5">
 
         <div class="about-trust__row">
             <div class="about-trust__item">
@@ -198,10 +211,9 @@ if ( function_exists( 'bti_get_filebird_gallery' ) ) {
 <!-- ============================================================
      ABOUT — OUR EXPERT GUIDES
      ============================================================ -->
-<section id="about-our-guides" class="about-guides section-pad py-5 px-4 p-xxl-5">
-    <div class="container-fluid p-0 p-xxl-5">
+<section id="about-our-guides" class="about-guides section-pad py-3 p-xl-5">
+    <div class="container-fluid p-4 p-xxl-5">
         <h2 class="section-title about-section-heading"><?php esc_html_e( 'Our Expert Guides', 'bti-travel' ); ?></h2>
-
         <div class="about-guides__grid">
             <?php foreach ( $guides as $g ) : ?>
                 <article class="guide-card">
@@ -221,8 +233,8 @@ if ( function_exists( 'bti_get_filebird_gallery' ) ) {
 <!-- ============================================================
      ABOUT — IN GOOD HANDS (split copy + image)
      ============================================================ -->
-<section class="about-good-hands section-pad p-4 my-4 mb-xxl-0 p-xxl-5">
-    <div class="container-fluid p-0 p-xl-5 p-xxl-5">
+<section class="about-good-hands section-pad py-3 p-xl-5">
+    <div class="container-fluid p-4 p-xl-0 p-xxl-5">
         <div class="row align-items-center">
             <div class="col-12 col-lg-6 m-0 pe-xl-5 pe-xxl-5">
                 <h2 class="section-title about-section-heading"><?php esc_html_e( 'YOUR ARE IN GOOD HANDS!', 'bti-travel' ); ?></h2>
@@ -235,7 +247,7 @@ if ( function_exists( 'bti_get_filebird_gallery' ) ) {
             </div>
             <div class="col-12 col-lg-6 m-0 ps-xl-5 ps-xxl-5">
                 <div class="about-good-hands__image">
-                    <img src="<?php echo esc_url( $about_uri . '/your-are-in-good-hands-img.png' ); ?>" alt="" loading="lazy">
+                    <img src="<?php echo esc_url( bti_webp_url( $about_uri . '/your-are-in-good-hands-img.png' ) ); ?>" alt="<?php esc_attr_e( 'Back to Iceland Travel premium tour vehicle on an Icelandic road', 'bti-travel' ); ?>" loading="lazy" decoding="async">
                 </div>
             </div>
         </div>
@@ -245,16 +257,16 @@ if ( function_exists( 'bti_get_filebird_gallery' ) ) {
 <!-- ============================================================
      ABOUT — YOUR ADVENTURE STARTS HERE
      ============================================================ -->
-<section class="about-adventure section-pad p-4 mb-4 mb-xxl-0 p-xxl-5">
-    <div class="container-fluid p-0 p-xl-5 p-xxl-5">
-        <div class="row g-4 align-items-center">
-            <div class="col-12 col-lg-5 pe-xl-5 pe-xxl-5">
+<section class="about-adventure section-pad py-3 p-xl-5">
+    <div class="container-fluid p-4 p-xl-0 p-xxl-5">
+        <div class="row align-items-center">
+            <div class="col-12 col-lg-6 pe-xl-5 pe-xxl-5">
                 <h2 class="section-title about-section-heading"><?php esc_html_e( 'Your adventure starts here!', 'bti-travel' ); ?></h2>
                 <div class="about-adventure__image">
-                    <img src="<?php echo esc_url( $about_uri . '/your-adventure-starts-here-img.png' ); ?>" alt="" loading="lazy">
+                    <img src="<?php echo esc_url( bti_webp_url( $about_uri . '/your-adventure-starts-here-img.png' ) ); ?>" alt="<?php esc_attr_e( 'Travelers exploring an Icelandic landscape with Back to Iceland Travel', 'bti-travel' ); ?>" loading="lazy" decoding="async">
                 </div>
             </div>
-            <div class="col-12 col-lg-7 ps-xl-5 ps-xxl-5 about-adventure__copy">
+            <div class="col-12 col-lg-6 pt-4 pt-xl-0 ps-xl-5 ps-xxl-5 about-adventure__copy">
                 <p><strong><?php esc_html_e( 'Iceland…', 'bti-travel' ); ?></strong> <?php esc_html_e( "is awesome. But you already know that otherwise, you wouldn't be thinking about coming here.", 'bti-travel' ); ?></p>
                 <p>
                     <?php esc_html_e( "We know that too. We organize tours primarily because we love Iceland. That's why we would like for you to experience Iceland in the best possible way. Not in a crowded, old bus, with a grumpy guide who doesn't give a damn... It could ruin your stay here.", 'bti-travel' ); ?>
@@ -274,9 +286,9 @@ if ( function_exists( 'bti_get_filebird_gallery' ) ) {
 <!-- ============================================================
      ABOUT — READY TO EXPLORE (callout band)
      ============================================================ -->
-<section class="about-cta-band section-pad p-4 px-xxl-5 pt-xxl-5 pb-xxl-0">
-    <div class="container-fluid p-0 p-xxl-5">
-        <div class="about-cta-band__inner" style="background-image: url('<?php echo esc_url( $about_uri . '/cta-bg.jpg' ); ?>');">
+<section class="about-cta-band section-pad pt-3 pt-xl-5 px-xl-5 pb-0">
+    <div class="container-fluid p-4 pt-xl-0 pt-xxl-5">
+        <div class="about-cta-band__inner" style="background-image: url('<?php echo esc_url( bti_webp_url( $about_uri . '/cta-bg.jpg' ) ); ?>');">
             <div class="about-cta-band__overlay" aria-hidden="true"></div>
 
             <div class="about-cta-band__copy">
@@ -294,8 +306,8 @@ if ( function_exists( 'bti_get_filebird_gallery' ) ) {
 
             <div class="about-cta-band__partner">
                 <img class="about-cta-band__partner-mark"
-                     src="<?php echo esc_url( $img_uri . '/auth-dealer.png' ); ?>"
-                     alt="<?php esc_attr_e( 'Authorized by The Icelandic Tourist Board', 'bti-travel' ); ?>" loading="lazy">
+                     src="<?php echo esc_url( bti_webp_url( $img_uri . '/auth-dealer.png' ) ); ?>"
+                     alt="<?php esc_attr_e( 'Authorized by The Icelandic Tourist Board', 'bti-travel' ); ?>" loading="lazy" decoding="async">
                 <p class="about-cta-band__partner-text">
                     <?php esc_html_e( 'BTI Travel is authorised by', 'bti-travel' ); ?><br>
                     <strong><?php esc_html_e( 'The Icelandic Tourist Board', 'bti-travel' ); ?></strong>
@@ -308,13 +320,13 @@ if ( function_exists( 'bti_get_filebird_gallery' ) ) {
 <!-- ============================================================
      ABOUT — PARTNERS BAND (Northern Lights ambient image + logos)
      ============================================================ -->
-<section class="about-partners section-pad p-4 px-xxl-5 pt-xxl-0 pb-xxl-5">
-    <div class="container-fluid p-0 p-xxl-5">
+<section class="about-partners section-pad pt-0 pb-0 pb-xl-5 px-xl-5">
+    <div class="container-fluid px-4 pt-0 pb-4 pt-xl-5 pb-xl-0 pb-xxl-5">
         <div class="about-partners__inner">
             <div class="about-partners__media">
-                <img src="<?php echo esc_url( $about_uri . '/partners-ambient-northern-lights.webp' ); ?>" alt="" loading="lazy">
+                <img src="<?php echo esc_url( $about_uri . '/partners-ambient-northern-lights.webp' ); ?>" alt="<?php esc_attr_e( 'Northern Lights aurora over Iceland', 'bti-travel' ); ?>" loading="lazy">
             </div>
-            <div class="about-partners__copy">
+            <div class="about-partners__copy pt-0 pt-xl-3">
                 <p>
                     <strong><?php esc_html_e( 'Back To Iceland', 'bti-travel' ); ?></strong>
                     <?php esc_html_e( "has a long history of operating small group minibus tours. While our primary focus is now on private travel, we continue to connect travelers with high-quality scheduled tours through a curated selection of trusted partners.", 'bti-travel' ); ?>
@@ -325,8 +337,8 @@ if ( function_exists( 'bti_get_filebird_gallery' ) ) {
 
                 <div class="about-partners__badge">
                     <img class="about-partners__badge-mark"
-                         src="<?php echo esc_url( $img_uri . '/operated-trusted-partners.png' ); ?>"
-                         alt="" loading="lazy">
+                         src="<?php echo esc_url( bti_webp_url( $img_uri . '/operated-trusted-partners.png' ) ); ?>"
+                         alt="" loading="lazy" decoding="async">
                     <span class="about-partners__badge-text">
                         <?php esc_html_e( 'OPERATED BY OUR', 'bti-travel' ); ?><br>
                         <?php esc_html_e( 'TRUSTED LOCAL PARTNER', 'bti-travel' ); ?>
@@ -429,7 +441,7 @@ if ( function_exists( 'bti_get_filebird_gallery' ) ) {
         );
     };
 ?>
-<section class="about-fleet section-pad p-4 mt-3 mt-xxl-0 p-xxl-5">
+<section class="about-fleet section-pad p-4 mt-3 mb-4 mb-xl-0 mt-xl-0 p-xl-5">
     <div class="container-fluid p-0 p-xxl-5">
         <h2 class="about-section-heading"><?php esc_html_e( 'OUR FLEET', 'bti-travel' ); ?></h2>
 
@@ -513,12 +525,16 @@ if ( function_exists( 'bti_get_filebird_gallery' ) ) {
     $grid_count    = 7; // visible tiles in the asymmetric grid (1 + wide + 2 + 2)
     $grid_slides   = array_slice( $gallery_slides, 0, $grid_count );
     $remaining     = max( 0, $gallery_total - count( $grid_slides ) );
+    // Mobile shows 6 tiles (3x2). When the desktop grid is full (7 tiles),
+    // the hidden 7th photo joins `$remaining`, so the 6th tile shows +(N+1).
+    $mobile_more   = ( count( $grid_slides ) >= 7 ) ? ( $remaining + 1 ) : 0;
 ?>
-<section class="about-gallery section-pad p-4 p-xxl-5">
-    <div class="container-fluid p-0 p-xxl-5">
+<section class="about-gallery section-pad py-3 p-xxl-5">
+    <div class="container-fluid p-4 p-xxl-5">
         <h2 class="about-section-heading"><?php esc_html_e( 'GALLERY', 'bti-travel' ); ?></h2>
 
-        <div class="about-gallery__grid" data-gallery="about-gallery">
+        <div class="about-gallery__grid" data-gallery="about-gallery"
+             <?php if ( $mobile_more > 0 ) : ?>style="--mobile-more: '+<?php echo (int) $mobile_more; ?>';"<?php endif; ?>>
             <?php foreach ( $grid_slides as $i => $g ) :
                 $is_wide = ( 1 === $i ); // 2nd tile spans 2x2
                 $is_last = ( $i === count( $grid_slides ) - 1 ) && $remaining > 0;

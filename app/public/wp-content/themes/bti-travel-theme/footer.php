@@ -5,11 +5,11 @@
  */
 $img_uri = get_template_directory_uri() . '/images';
 ?>
-<footer id="colophon" class="site-footer" role="contentinfo">
+<footer id="colophon" class="site-footer py-2 py-xl-0" role="contentinfo">
 
-    <div class="site-footer__upper">
+    <div class="site-footer__upper p-4 p-xl-5">
         <!-- Logo Footer -->
-        <div class="site-footer__logo">
+        <div class="site-footer__logo px-xl-0 px-xxl-5">
             <a href="<?php echo esc_url( home_url( '/' ) ); ?>" aria-label="<?php bloginfo( 'name' ); ?>">
                 <img class="footer-brand__logo"
                         src="<?php echo esc_url( "$img_uri/logo-BTItravel-white-text.webp" ); ?>"
@@ -18,7 +18,7 @@ $img_uri = get_template_directory_uri() . '/images';
         </div>
 
         <!-- Main content -->
-        <div class="site-footer__inner">
+        <div class="site-footer__inner px-xl-0 px-xxl-5">
             <!-- Col 1: Brand + social + payments -->
             <div class="footer-brand">
                 <p class="footer-brand__desc">
@@ -28,13 +28,13 @@ $img_uri = get_template_directory_uri() . '/images';
                     <div class="footer-brand__social">
                         <p class="footer-brand__social-label"><?php esc_html_e( 'FOLLOW US', 'bti-travel' ); ?></p>
                         <div class="footer-brand__social-icons">
-                            <a href="#" aria-label="Facebook">
+                            <a href="https://www.facebook.com/BacktoIcelandtravel/" target="_blank" rel="noopener" aria-label="Facebook">
                                 <img src="<?php echo esc_url( "$img_uri/header-icon-facebook.svg" ); ?>" alt="Facebook" width="24" height="24" loading="lazy">
                             </a>
-                            <a href="#" aria-label="Instagram">
+                            <a href="https://www.instagram.com/backtoiceland/" target="_blank" rel="noopener" aria-label="Instagram">
                                 <img src="<?php echo esc_url( "$img_uri/header-icon-intagram.svg" ); ?>" alt="Instagram" width="24" height="24" loading="lazy">
                             </a>
-                            <a href="#" aria-label="TripAdvisor">
+                            <a href="https://www.tripadvisor.com/Attraction_Review-g189970-d7114387-Reviews-Back_to_Iceland_travel-Reykjavik_Capital_Region.html" target="_blank" rel="noopener" aria-label="TripAdvisor">
                                 <img src="<?php echo esc_url( "$img_uri/footer-icon-tripadvisory.svg" ); ?>" alt="TripAdvisor" width="36" height="24" loading="lazy">
                             </a>
                         </div>
@@ -90,9 +90,9 @@ $img_uri = get_template_directory_uri() . '/images';
                         echo '<ul class="footer-col__list">';
                         $links = [
                             '/faq'          => 'FAQ',
-                            '/about'        => 'About Us',
-                            '/cancellation' => 'Cancellation Policy',
-                            '/terms'        => 'Terms and Conditions',
+                            '/about-us'        => 'About Us',
+                            '/cancellation-policy' => 'Cancellation Policy',
+                            '/terms-and-conditions'        => 'Terms and Conditions',
                         ];
                         foreach ( $links as $path => $label ) {
                             printf( '<li><a href="%s">%s</a></li>', esc_url( home_url( $path ) ), esc_html__( $label, 'bti-travel' ) );
@@ -136,10 +136,10 @@ $img_uri = get_template_directory_uri() . '/images';
             <div class="footer-col">
                 <h4 class="footer-col__heading"><?php esc_html_e( 'CERTIFICATIONS', 'bti-travel' ); ?></h4>
                 <div class="footer-certs">
-                    <img src="<?php echo esc_url( "$img_uri/footer-auth-dealer.png" ); ?>"
-                        alt="Authorized Dealer" width="120" loading="lazy">
+                    <img src="<?php echo esc_url( bti_webp_url( "$img_uri/footer-auth-dealer.png" ) ); ?>"
+                        alt="<?php esc_attr_e( 'Authorized by The Icelandic Tourist Board', 'bti-travel' ); ?>" width="120" loading="lazy" decoding="async">
                     <img src="<?php echo esc_url( "$img_uri/footer-travellerchoice.svg" ); ?>"
-                        alt="Authorized Dealer" width="120" loading="lazy">
+                        alt="<?php esc_attr_e( "Tripadvisor Travellers' Choice — Best of the Best in Iceland", 'bti-travel' ); ?>" width="120" loading="lazy">
                 </div>
             </div>
 
@@ -147,11 +147,11 @@ $img_uri = get_template_directory_uri() . '/images';
     </div>
 
     <!-- Bottom bar -->
-    <div class="site-footer__bottom">
-        <p class="site-footer__copy">
+    <div class="site-footer__bottom p-4 py-xx-3 px-xl-5">
+        <p class="site-footer__copy ps-xl-0 ps-xxl-5">
             &copy; <?php echo esc_html( gmdate( 'Y' ) ); ?> <?php esc_html_e( 'BTI Travel. All Rights Reserved.', 'bti-travel' ); ?>
         </p>
-        <div class="site-footer__legal">
+        <div class="site-footer__legal pe-xl-0 pe-xxl-5">
             <button type="button" class="cookie-reopen js-cookie-open"><i class="bi bi-cookie"></i><?php esc_html_e( 'Cookies', 'bti-travel' ); ?></button>
         </div>
     </div>

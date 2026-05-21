@@ -392,22 +392,56 @@ class BTI_Bokun_API {
         );
 
         // ── Duration ───────────────────────────────────────────
-        $duration_raw = $a['duration'] ?? $a['durationText'] ?? '';
-        // Bokun may return duration as {hours:8,minutes:0} — flatten it
-        if ( is_array( $duration_raw ) ) {
+        // Bokun returns duration in several shapes — normalize to a single,
+        // human-readable string like "2 hours 30 minutes" or "8 hours".
+        // Prefer `durationText` since it is the authoritative pre-formatted
+        // string Bokun's own widgets render (matches the product page).
+        $duration      = '';
+        $h             = 0;
+        $m             = 0;
+        $duration_text = is_string( $a['durationText'] ?? null ) ? trim( $a['durationText'] ) : '';
+        $duration_raw  = $a['duration'] ?? '';
+
+        if ( $duration_text !== '' ) {
+            if ( preg_match( '/(\d+)\s*h/i', $duration_text, $mh ) ) {
+                $h = (int) $mh[1];
+            }
+            if ( preg_match( '/(\d+)\s*m(?:in)?/i', $duration_text, $mm ) ) {
+                $m = (int) $mm[1];
+            }
+            // No numeric parts → keep original (e.g. "Full day", "Half day").
+            if ( $h === 0 && $m === 0 ) {
+                $duration = $duration_text;
+            }
+        } elseif ( is_array( $duration_raw ) ) {
             $h = (int) ( $duration_raw['hours']   ?? $duration_raw['hour']   ?? 0 );
             $m = (int) ( $duration_raw['minutes'] ?? $duration_raw['minute'] ?? 0 );
-            $duration = $h > 0 && $m > 0 ? "{$h}h {$m}m" : ( $h > 0 ? "{$h}h" : ( $m > 0 ? "{$m}m" : '' ) );
-        } else {
-            $duration = (string) $duration_raw;
+        } elseif ( is_numeric( $duration_raw ) ) {
+            // Bokun's numeric `duration` is in minutes.
+            $mins = (int) $duration_raw;
+            $h    = intdiv( $mins, 60 );
+            $m    = $mins % 60;
+        } elseif ( is_string( $duration_raw ) && $duration_raw !== '' ) {
+            if ( preg_match( '/(\d+)\s*h/i', $duration_raw, $mh ) ) {
+                $h = (int) $mh[1];
+            }
+            if ( preg_match( '/(\d+)\s*m(?:in)?/i', $duration_raw, $mm ) ) {
+                $m = (int) $mm[1];
+            }
+            if ( $h === 0 && $m === 0 ) {
+                $duration = trim( $duration_raw );
+            }
         }
 
-        // If duration is in minutes (integer), convert
-        if ( is_numeric( $duration ) && (int) $duration > 0 ) {
-            $mins     = (int) $duration;
-            $duration = $mins >= 60
-                ? sprintf( '%dh %dm', intdiv( $mins, 60 ), $mins % 60 )
-                : "{$mins} min";
+        if ( $duration === '' && ( $h > 0 || $m > 0 ) ) {
+            $parts = [];
+            if ( $h > 0 ) {
+                $parts[] = sprintf( _n( '%d hour', '%d hours', $h, 'bti-travel' ), $h );
+            }
+            if ( $m > 0 ) {
+                $parts[] = sprintf( _n( '%d minute', '%d minutes', $m, 'bti-travel' ), $m );
+            }
+            $duration = implode( ' ', $parts );
         }
 
         // ── Ratings ────────────────────────────────────────────

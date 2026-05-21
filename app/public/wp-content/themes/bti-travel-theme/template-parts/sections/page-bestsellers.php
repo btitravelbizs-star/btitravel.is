@@ -51,7 +51,7 @@ if ( $list_option !== '' ) {
                     <div class="private-tours-listing__trust">
                         <span class="private-tours-listing__trust-pill">
                             <i class="bi bi-shield-check" aria-hidden="true"></i>
-                            <?php esc_html_e( 'Best Practice Guarantee', 'bti-travel' ); ?>
+                            <?php esc_html_e( 'Best Price Guarantee  ', 'bti-travel' ); ?>
                         </span>
                         <span class="private-tours-listing__trust-pill">
                             <i class="bi bi-tag" aria-hidden="true"></i>
@@ -67,10 +67,15 @@ if ( $list_option !== '' ) {
         <?php endif; ?>
 
         <!-- ── Tour grid ── -->
-        <?php if ( ! empty( $tours ) ) : ?>
-            <div class="tour-cards-grid row g-4 my-xxl-5 py-xxl-5">
+        <?php if ( ! empty( $tours ) ) :
+            // Mobile layout: 1 column when there's a single tour, 2 columns otherwise.
+            $is_multi   = count( $tours ) > 1;
+            $col_mobile = $is_multi ? 'col-6' : 'col-12';
+            $grid_mod   = $is_multi ? ' tour-cards-grid--multi' : ' tour-cards-grid--single';
+        ?>
+            <div class="tour-cards-grid row my-xxl-5 py-xxl-5<?php echo esc_attr( $grid_mod ); ?>">
                 <?php foreach ( $tours as $tour ) : ?>
-                    <div class="col-12 col-sm-6 col-lg-4 col-xl-3">
+                    <div class="<?php echo esc_attr( $col_mobile ); ?> col-sm-6 col-lg-4 col-xl-3 h-100">
                         <?php get_template_part( 'template-parts/components/tour-card', null, [
                             'tour'          => $tour,
                             'extra_classes' => 'h-100',

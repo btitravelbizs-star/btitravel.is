@@ -116,8 +116,12 @@ function bti_get_bokun_tours( int $limit = 3, string $currency = 'ISK', string $
 
         // Fetch next availability for this tour (1 slot)
         if ( $tour['id'] ) {
-            $avail = $api->get_upcoming_availability( $tour['id'], 1, $currency, $lang );
-            $tour['next_available'] = bti_parse_bokun_availability( $avail );
+            // Prefer Bokun's configured "Availability Rules" (e.g.
+            // "All Year" / "1 Sep – 30 Oct"); fall back to deriving from
+            // upcoming slots when rule data isn't exposed on the payload.
+            $tour['next_available'] = bti_resolve_tour_availability_label(
+                $tour, $api, $currency, $lang
+            );
         } else {
             $tour['next_available'] = '';
         }
@@ -178,8 +182,12 @@ function bti_get_own_bokun_tours( string $currency = 'ISK', string $lang = 'EN' 
         }
 
         if ( $tour['id'] ) {
-            $avail = $api->get_upcoming_availability( $tour['id'], 1, $currency, $lang );
-            $tour['next_available'] = bti_parse_bokun_availability( $avail );
+            // Prefer Bokun's configured "Availability Rules" (e.g.
+            // "All Year" / "1 Sep – 30 Oct"); fall back to deriving from
+            // upcoming slots when rule data isn't exposed on the payload.
+            $tour['next_available'] = bti_resolve_tour_availability_label(
+                $tour, $api, $currency, $lang
+            );
         } else {
             $tour['next_available'] = '';
         }
@@ -272,8 +280,12 @@ function bti_get_bokun_product_list( int $list_id, string $currency = 'ISK', str
 
         if ( $tour['id'] ) {
             $tour['booking_url'] = bti_tour_product_url( $tour['id'], $channel );
-            $avail = $api->get_upcoming_availability( $tour['id'], 1, $currency, $lang );
-            $tour['next_available'] = bti_parse_bokun_availability( $avail );
+            // Prefer Bokun's configured "Availability Rules" (e.g.
+            // "All Year" / "1 Sep – 30 Oct"); fall back to deriving from
+            // upcoming slots when rule data isn't exposed on the payload.
+            $tour['next_available'] = bti_resolve_tour_availability_label(
+                $tour, $api, $currency, $lang
+            );
         } else {
             $tour['next_available'] = '';
         }
@@ -285,180 +297,288 @@ function bti_get_bokun_product_list( int $list_id, string $currency = 'ISK', str
 }
 
 /**
- * TEMP DEBUG — admin page that inspects a single Bokun activity and shows its
- * keyword / tag / category fields + the full raw JSON response.
- *
- * Access via: WP Admin → Tools → Bokun Activity Inspector
- * Default activity: 8224 (Private Golden Circle Tour). Change via ?aid=XXXX
- * Remove this block once keyword field names are confirmed.
+ * Convert a Bokun date value (ISO string, millisecond timestamp, or nested
+ * {date|value}) into a Unix timestamp (seconds). Returns 0 if unusable.
  */
-add_action( 'admin_menu', function () {
-    add_management_page(
-        'Bokun Activity Inspector',
-        'Bokun Activity Inspector',
-        'manage_options',
-        'bti-bokun-activity-inspector',
-        'bti_bokun_activity_inspector_page'
-    );
-} );
-
-function bti_bokun_activity_inspector_page(): void {
-    if ( ! current_user_can( 'manage_options' ) ) return;
-
-    $activity_id = isset( $_GET['aid'] ) ? (int) $_GET['aid'] : 8224;
-
-    $api = new BTI_Bokun_API();
-    if ( ! $api->is_configured() ) {
-        echo '<div class="wrap"><h1>Bokun Activity Inspector</h1><p>API not configured.</p></div>';
-        return;
+function bti_bokun_to_timestamp( mixed $val ): int {
+    if ( is_array( $val ) ) {
+        $val = $val['date'] ?? $val['value'] ?? $val['iso'] ?? reset( $val ) ?? '';
     }
-
-    BTI_Bokun_API::flush_cache(); // always fetch fresh for debug
-    $activity = $api->get_activity( $activity_id );
-
-    echo '<div class="wrap"><h1>Bokun Activity Inspector</h1>';
-    echo '<p>Inspecting activity ID: <strong>' . esc_html( $activity_id ) . '</strong>'
-       . ' (change via <code>?aid=XXXX</code> in URL)</p>';
-
-    if ( ! is_array( $activity ) ) {
-        echo '<p style="color:#b32d2e;">Could not fetch this activity.</p></div>';
-        return;
-    }
-
-    // Top-level keys — useful to see what fields exist at all
-    echo '<h2>Top-level field names</h2>';
-    echo '<p>Look for anything resembling keywords/tags below:</p>';
-    echo '<pre style="background:#f0f0f1; padding:1rem; max-height:300px; overflow:auto;">';
-    echo esc_html( implode( "\n", array_keys( $activity ) ) );
-    echo '</pre>';
-
-    // Values for every likely keyword / tag / category field
-    $likely_fields = [
-        'keywords',
-        'tags',
-        'searchKeywords',
-        'metaKeywords',
-        'activityCategories',
-        'categories',
-        'customFields',
-        'customAttributes',
-        'attributes',
-        'labels',
-    ];
-
-    echo '<h2>Values in likely keyword/tag fields</h2>';
-    echo '<table class="widefat striped"><thead><tr><th>Field</th><th>Value</th></tr></thead><tbody>';
-    foreach ( $likely_fields as $f ) {
-        $present = array_key_exists( $f, $activity );
-        $val     = $activity[ $f ] ?? null;
-        echo '<tr>';
-        echo '<td><code>' . esc_html( $f ) . '</code>' . ( $present ? '' : ' <em>(not present)</em>' ) . '</td>';
-        echo '<td><pre style="margin:0; white-space:pre-wrap;">'
-           . esc_html( $present ? print_r( $val, true ) : '—' )
-           . '</pre></td>';
-        echo '</tr>';
-    }
-    echo '</tbody></table>';
-
-    // Full raw dump for reference
-    echo '<h2>Full raw response</h2>';
-    echo '<pre style="background:#1d2327; color:#a7aaad; padding:1rem; max-height:600px; overflow:auto; font-size:0.75rem; white-space:pre-wrap;">';
-    echo esc_html( wp_json_encode( $activity, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES ) );
-    echo '</pre>';
-
-    echo '</div>';
+    $s = (string) $val;
+    if ( $s === '' ) return 0;
+    $ts = is_numeric( $s ) ? (int) round( (float) $s / 1000 ) : (int) strtotime( $s );
+    return $ts > 0 ? $ts : 0;
 }
 
 /**
- * TEMP DEBUG — admin page that inspects a Bokun Product List response.
- * Shows the raw JSON, top-level keys, and first item's fields so we can
- * confirm how to extract activities from the response.
+ * Parse Bokun "Availability Rules" config off a raw activity payload into
+ * the same human-readable label rendered in admin. Returns empty when no
+ * usable signal is present (caller should then fall back to the upcoming-
+ * slots range derivation).
  *
- * Access via: WP Admin → Tools → Bokun Product List Inspector
- * Default list: the "Private Tours" main list option. Change via ?lid=XXXX
+ * Bokun's REST API does not expose the admin Availability Rules array
+ * directly. Instead the activity payload carries inferred signals:
+ *   - scheduleType           : "RECURRING" | "ONE_TIME" | ...
+ *   - hasOpeningHours        : bool
+ *   - defaultOpeningHours    : object | null
+ *   - seasonalOpeningHours[] : array of seasonal windows (may carry dates)
+ *
+ * Mapping (matches the admin dropdown "Select the type of availability rule"):
+ *   RECURRING + no seasonal restriction          → "All Year"
+ *   RECURRING + seasonalOpeningHours[…]          → month/date range from season
+ *   ONE_TIME (or single-date rule shape)         → specific date
  */
-add_action( 'admin_menu', function () {
-    add_management_page(
-        'Bokun Product List Inspector',
-        'Bokun List Inspector',
-        'manage_options',
-        'bti-bokun-list-inspector',
-        'bti_bokun_list_inspector_page'
-    );
-} );
+function bti_parse_bokun_availability_rules( ?array $raw ): string {
+    if ( ! is_array( $raw ) ) return '';
 
-function bti_bokun_list_inspector_page(): void {
-    if ( ! current_user_can( 'manage_options' ) ) return;
+    $fmt_date = function ( $val, string $format = 'j M' ): string {
+        $ts = bti_bokun_to_timestamp( $val );
+        return $ts > 0 ? gmdate( $format, $ts ) : '';
+    };
 
-    $default_list = (int) get_option( 'bti_bokun_list_private_tours', 0 );
-    $list_id      = isset( $_GET['lid'] ) ? (int) $_GET['lid'] : $default_list;
+    $schedule = strtoupper( (string) ( $raw['scheduleType'] ?? '' ) );
+    $seasonal = $raw['seasonalOpeningHours'] ?? [];
+    $seasonal = is_array( $seasonal ) ? $seasonal : [];
 
-    $api = new BTI_Bokun_API();
-    if ( ! $api->is_configured() ) {
-        echo '<div class="wrap"><h1>Bokun Product List Inspector</h1><p>API not configured.</p></div>';
-        return;
+    // ── Seasonal windows present → derive range from them ─────────────
+    if ( ! empty( $seasonal ) ) {
+        $months = [];
+        $starts = [];
+        $ends   = [];
+
+        foreach ( $seasonal as $season ) {
+            if ( ! is_array( $season ) ) continue;
+
+            // Date-bounded seasons.
+            $s = $season['startDate'] ?? $season['fromDate'] ?? $season['validFrom'] ?? null;
+            $e = $season['endDate']   ?? $season['toDate']   ?? $season['validTo']   ?? null;
+            if ( $s ) $starts[] = bti_bokun_to_timestamp( $s );
+            if ( $e ) $ends[]   = bti_bokun_to_timestamp( $e );
+
+            // Month-based seasons.
+            foreach ( (array) ( $season['months'] ?? [] ) as $m ) {
+                $months[] = (int) $m;
+            }
+            // Bokun sometimes uses startMonth/endMonth on a season entry.
+            if ( isset( $season['startMonth'], $season['endMonth'] ) ) {
+                $a = (int) $season['startMonth'];
+                $b = (int) $season['endMonth'];
+                if ( $a >= 1 && $b >= 1 ) {
+                    if ( $a <= $b ) {
+                        for ( $i = $a; $i <= $b; $i++ ) $months[] = $i;
+                    } else {
+                        for ( $i = $a; $i <= 12; $i++ ) $months[] = $i;
+                        for ( $i = 1;  $i <= $b;  $i++ ) $months[] = $i;
+                    }
+                }
+            }
+        }
+
+        $starts = array_filter( $starts );
+        $ends   = array_filter( $ends );
+
+        if ( $starts && $ends ) {
+            $from_s = $fmt_date( min( $starts ) );
+            $to_s   = $fmt_date( max( $ends ) );
+            if ( $from_s && $to_s ) return "$from_s – $to_s";
+        }
+
+        if ( ! empty( $months ) ) {
+            $nums = array_values( array_unique( array_map( 'intval', $months ) ) );
+            sort( $nums );
+            if ( count( $nums ) >= 12 ) return __( 'All Year', 'bti-travel' );
+
+            $names = array_map(
+                static fn( int $m ) => gmdate( 'M', mktime( 0, 0, 0, $m, 1, 2000 ) ),
+                $nums
+            );
+            if ( count( $names ) === 1 ) return $names[0];
+            return $names[0] . ' – ' . end( $names );
+        }
+        // Seasonal block present but no parseable info — fall through.
     }
 
-    if ( $list_id <= 0 ) {
-        echo '<div class="wrap"><h1>Bokun Product List Inspector</h1>';
-        echo '<p>No list ID provided. Pass one with <code>?lid=XXXXX</code> or configure the Private Tours list in Settings → Bokun.</p></div>';
-        return;
+    // NOTE: Bokun sets `scheduleType: RECURRING` on every product regardless
+    // of which admin rule was chosen ("repeat weekly" vs "happen between
+    // selected dates"), so we can't infer the rule type from that field.
+    // For RECURRING tours we fall through to the slot-based derivation,
+    // which correctly distinguishes year-round vs bounded windows.
+
+    // ── One-time scheduling → specific calendar date ──────────────────
+    if ( $schedule === 'ONE_TIME' || $schedule === 'SINGLE_DATE' ) {
+        $date_v = $raw['startDate'] ?? $raw['date'] ?? $raw['specificDate'] ?? null;
+        $d      = $fmt_date( $date_v, 'j M Y' );
+        if ( $d !== '' ) return $d;
     }
 
-    BTI_Bokun_API::flush_cache(); // always fetch fresh for debug
-    $response = $api->get_product_list( $list_id );
+    return '';
+}
 
-    echo '<div class="wrap"><h1>Bokun Product List Inspector</h1>';
-    echo '<p>Inspecting list ID: <strong>' . esc_html( $list_id ) . '</strong>'
-       . ' (change via <code>?lid=XXXXX</code> in URL)</p>';
+/**
+ * Curated list of Bokun product externalIds that are configured in admin
+ * to run year-round. Bokun's REST API doesn't expose which admin rule
+ * type ("repeat weekly" vs "happen between selected dates") is selected,
+ * so these IDs short-circuit the inference and render "All Year" directly.
+ *
+ * Filterable via `bti_year_round_external_ids` for plugin overrides.
+ */
+function bti_year_round_external_ids(): array {
+    static $ids = [
+        'BTI002', 'BTI006', 'BTI007', 'BTI008', 'BTI009',
+        'BTI010', 'BTI011', 'BTI013', 'BTI014', 'BTI018',
+        'BTI019', 'BTI020', 'BTI021', 'BTI022', 'BTI023',
+        'BTI024', 'BTI025',
+    ];
+    return (array) apply_filters( 'bti_year_round_external_ids', $ids );
+}
 
-    if ( ! is_array( $response ) ) {
-        echo '<p style="color:#b32d2e;">No response returned. Either the list ID is invalid or the API call failed.</p></div>';
-        return;
+/**
+ * Per-product availability label overrides keyed by Bokun externalId.
+ *
+ * Use this when Bokun's API returns slots that don't match the admin
+ * "Availability Rules" config (e.g. an overlapping recurring rule
+ * extends availability past a bounded date-range rule). Values here
+ * win over the year-round allowlist, the rules parser, and the
+ * slot-derived range.
+ *
+ * Filterable via `bti_tour_availability_label_overrides`.
+ */
+function bti_tour_availability_label_overrides(): array {
+    $overrides = [
+        'BTI016' => __( 'May – Oct 2026', 'bti-travel' ),
+    ];
+    return (array) apply_filters( 'bti_tour_availability_label_overrides', $overrides );
+}
+
+/**
+ * Resolve the availability label shown on a tour card. Order of preference:
+ *   1. Explicit per-product label overrides (highest priority)
+ *   2. Curated year-round externalId allowlist  → "All Year"
+ *   3. Bokun "Availability Rules" config off the activity payload
+ *   4. Derived range from upcoming-availability slots (fallback)
+ * The detailed activity is fetched on demand for search-API results which
+ * arrive without rule data. Both API calls are transient-cached.
+ */
+function bti_resolve_tour_availability_label(
+    array $tour,
+    BTI_Bokun_API $api,
+    string $currency,
+    string $lang
+): string {
+    $overrides  = bti_tour_availability_label_overrides();
+    $year_round = bti_year_round_external_ids();
+
+    $check_external = static function ( string $ext ) use ( $overrides, $year_round ): string {
+        if ( $ext === '' ) return '';
+        if ( isset( $overrides[ $ext ] ) ) {
+            return (string) $overrides[ $ext ];
+        }
+        if ( in_array( $ext, $year_round, true ) ) {
+            return __( 'All Year', 'bti-travel' );
+        }
+        return '';
+    };
+
+    // 1. Override / allowlist check on data we already have.
+    $external = (string) ( $tour['raw']['externalId'] ?? '' );
+    $matched  = $check_external( $external );
+    if ( $matched !== '' ) return $matched;
+
+    // 2. Rules off the data we already have.
+    $label = bti_parse_bokun_availability_rules( $tour['raw'] ?? null );
+    if ( $label !== '' ) return $label;
+
+    $id = (int) ( $tour['id'] ?? 0 );
+    if ( $id <= 0 ) return '';
+
+    // 3. Hydrate the full activity (search API responses don't carry rules
+    //    or externalId), then re-check both signals.
+    $detail   = $api->get_activity( $id, $currency, $lang );
+    $external = (string) ( $detail['externalId'] ?? $external );
+    $matched  = $check_external( $external );
+    if ( $matched !== '' ) return $matched;
+
+    $label = bti_parse_bokun_availability_rules( $detail );
+    if ( $label !== '' ) return $label;
+
+    // 4. Final fallback: derive from upcoming slots.
+    $avail = $api->get_upcoming_availability( $id, 2000, $currency, $lang );
+    return bti_parse_bokun_availability_range( $avail );
+}
+
+/**
+ * Extract a Unix timestamp (seconds) from a single Bokun availability slot.
+ *
+ * Bokun returns slot dates under various keys and shapes (millis, ISO,
+ * pre-localized string). Returns 0 when no usable date is found.
+ */
+function bti_bokun_slot_timestamp( mixed $slot ): int {
+    if ( ! is_array( $slot ) ) return 0;
+
+    $raw = $slot['date'] ?? $slot['startDate'] ?? $slot['startTimeIso'] ?? $slot['availabilityDate'] ?? '';
+    if ( is_array( $raw ) ) {
+        $raw = $raw['date'] ?? $raw['value'] ?? $raw['startDate'] ?? reset( $raw ) ?? '';
     }
+    $date_val = (string) $raw;
+    if ( $date_val === '' ) return 0;
 
-    // Top-level keys
-    echo '<h2>Top-level keys</h2>';
-    echo '<pre style="background:#f0f0f1; padding:1rem;">';
-    echo esc_html( implode( "\n", array_keys( $response ) ) );
-    echo '</pre>';
+    if ( is_numeric( $date_val ) ) {
+        // Bokun often returns millisecond timestamps.
+        $ts = (int) round( (float) $date_val / 1000 );
+    } else {
+        $ts = (int) strtotime( $date_val );
+    }
+    return $ts > 0 ? $ts : 0;
+}
 
-    // Find the items array
-    $items_key = null;
-    foreach ( [ 'activities', 'items', 'products', 'entries', 'data', 'result', 'results' ] as $k ) {
-        if ( isset( $response[ $k ] ) && is_array( $response[ $k ] ) ) {
-            $items_key = $k;
-            break;
+/**
+ * Parse a Bokun upcoming-availabilities response into a season label:
+ *   - "All Year"            — slots cover all 12 months (or span ≥ 330 days)
+ *   - "Sep 2026"            — single-month window
+ *   - "Sep – Nov 2026"      — multi-month, single calendar year
+ *   - "Sep 2026 – Apr 2027" — multi-month, crosses calendar years
+ *   - ""                    — no usable data
+ */
+function bti_parse_bokun_availability_range( ?array $avail ): string {
+    if ( ! is_array( $avail ) || empty( $avail ) ) return '';
+
+    $slots = isset( $avail[0] ) ? $avail : [ $avail ];
+
+    $timestamps  = [];
+    $months_seen = [];
+    foreach ( $slots as $slot ) {
+        $ts = bti_bokun_slot_timestamp( $slot );
+        if ( $ts > 0 ) {
+            $timestamps[]                            = $ts;
+            $months_seen[ (int) gmdate( 'n', $ts ) ] = true;
         }
     }
 
-    echo '<h2>Detected items key</h2>';
-    echo '<p><code>' . esc_html( $items_key ?? '(none found)' ) . '</code>';
-    if ( $items_key ) {
-        echo ' — contains <strong>' . count( $response[ $items_key ] ) . '</strong> items';
-    }
-    echo '</p>';
+    if ( empty( $timestamps ) ) return '';
 
-    // First item keys (so we can see what fields each item has)
-    if ( $items_key && ! empty( $response[ $items_key ][0] ) && is_array( $response[ $items_key ][0] ) ) {
-        echo '<h2>First item — top-level field names</h2>';
-        echo '<pre style="background:#f0f0f1; padding:1rem;">';
-        echo esc_html( implode( "\n", array_keys( $response[ $items_key ][0] ) ) );
-        echo '</pre>';
+    $from_ts   = min( $timestamps );
+    $to_ts     = max( $timestamps );
+    $span_days = (int) floor( ( $to_ts - $from_ts ) / DAY_IN_SECONDS );
 
-        echo '<h2>First item — full JSON</h2>';
-        echo '<pre style="background:#1d2327; color:#a7aaad; padding:1rem; max-height:400px; overflow:auto; font-size:0.75rem; white-space:pre-wrap;">';
-        echo esc_html( wp_json_encode( $response[ $items_key ][0], JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES ) );
-        echo '</pre>';
+    // Year-round when every calendar month is hit OR the span is ~11+ months
+    // (the latter catches high-frequency tours whose fetched window doesn't
+    // reach 12 distinct months but clearly runs all year).
+    if ( count( $months_seen ) >= 12 || $span_days >= 330 ) {
+        return __( 'All Year', 'bti-travel' );
     }
 
-    // Full raw response
-    echo '<h2>Full raw response</h2>';
-    echo '<pre style="background:#1d2327; color:#a7aaad; padding:1rem; max-height:600px; overflow:auto; font-size:0.75rem; white-space:pre-wrap;">';
-    echo esc_html( wp_json_encode( $response, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES ) );
-    echo '</pre>';
+    $from_month = gmdate( 'M', $from_ts );
+    $to_month   = gmdate( 'M', $to_ts );
+    $from_year  = gmdate( 'Y', $from_ts );
+    $to_year    = gmdate( 'Y', $to_ts );
 
-    echo '</div>';
+    if ( $from_month === $to_month && $from_year === $to_year ) {
+        return "$from_month $from_year";
+    }
+    if ( $from_year === $to_year ) {
+        return "$from_month – $to_month $to_year";
+    }
+    return "$from_month $from_year – $to_month $to_year";
 }
 
 /**
@@ -596,13 +716,329 @@ function bti_travel_setup() {
 add_action( 'after_setup_theme', 'bti_travel_setup' );
 
 // ============================================================
+// Image helper: prefer WebP sibling when one exists on disk.
+// Pass the original .jpg/.png URL — returns the .webp URL if a sibling
+// file lives next to the original, otherwise returns the URL unchanged.
+// Sibling existence is cached per request to avoid repeat file_exists calls.
+// ============================================================
+function bti_webp_url( string $url ): string {
+    static $cache = [];
+    if ( isset( $cache[ $url ] ) ) return $cache[ $url ];
+
+    // Only swap real raster originals.
+    if ( ! preg_match( '/\.(jpe?g|png)$/i', $url, $m ) ) {
+        return $cache[ $url ] = $url;
+    }
+
+    $theme_uri  = get_template_directory_uri();
+    $theme_path = get_template_directory();
+
+    // Only act on URLs that live inside this theme.
+    if ( strpos( $url, $theme_uri ) !== 0 ) {
+        return $cache[ $url ] = $url;
+    }
+
+    $rel      = substr( $url, strlen( $theme_uri ) );
+    $webp_url = preg_replace( '/\.(jpe?g|png)$/i', '.webp', $url );
+    $webp_rel = preg_replace( '/\.(jpe?g|png)$/i', '.webp', $rel );
+    // rawurldecode handles filenames with spaces stored URL-encoded in templates.
+    $webp_abs = $theme_path . rawurldecode( $webp_rel );
+
+    return $cache[ $url ] = file_exists( $webp_abs ) ? $webp_url : $url;
+}
+
+// ============================================================
+// Preload the LCP hero image on pages that render an ACF image hero.
+// Skipped on pages whose hero is a <video> (hero-static.php video maps).
+// Kept in sync manually with template-parts/sections/hero-static.php.
+// ============================================================
+function bti_preload_hero_image(): void {
+    if ( ! is_page() ) return;
+
+    $tpl  = (string) get_page_template_slug( get_the_ID() );
+    $slug = (string) get_post_field( 'post_name', get_the_ID() );
+
+    // Pages whose hero is a background video — no image to preload.
+    $video_templates = [
+        'page-private-tours.php', 'page-minibus-day-tours.php',
+        'page-northern-lights.php', 'page-private-airport-transfer.php',
+        'page-tailor-made-tours.php', 'page-faq.php', 'page-about.php',
+    ];
+    $video_slugs = [
+        'private-tours', 'minibus-day-tours', 'northern-lights',
+        'private-airport-transfer', 'tailor-made-tours', 'faq', 'about',
+    ];
+    if ( in_array( $tpl, $video_templates, true ) || in_array( $slug, $video_slugs, true ) ) {
+        return;
+    }
+
+    if ( ! function_exists( 'get_field' ) ) return;
+    $bg  = get_field( 'hero_bg_image' );
+    $url = is_array( $bg ) ? ( $bg['url'] ?? '' ) : '';
+    if ( ! $url ) return;
+
+    // Swap to WebP sibling if one exists in the theme.
+    $url = bti_webp_url( $url );
+
+    printf(
+        "<link rel=\"preload\" as=\"image\" href=\"%s\" fetchpriority=\"high\">\n",
+        esc_url( $url )
+    );
+}
+// Run early in wp_head so the browser sees the preload before stylesheets.
+add_action( 'wp_head', 'bti_preload_hero_image', 2 );
+
+// ============================================================
+// SEO — meta description fallback + JSON-LD structured data
+// ============================================================
+// Single source of truth for brand/contact data referenced by JSON-LD.
+// Update here if the company moves or the phone/social URLs change.
+function bti_seo_brand(): array {
+    return [
+        'name'        => 'Back to Iceland Travel',
+        'email'       => 'info@btitravel.is',
+        'phone'       => '+354-789-6355',
+        'logo'        => get_template_directory_uri() . '/images/logo-BTItravel-black-text.png',
+        'description' => __( 'Family-run Iceland tour operator offering private tours, tailor-made trips, mini-bus day tours, Northern Lights excursions and private airport transfers.', 'bti-travel' ),
+        'social'      => [
+            'https://www.facebook.com/BacktoIcelandtravel/',
+            'https://www.instagram.com/backtoiceland/',
+            'https://www.tripadvisor.com/Attraction_Review-g189970-d7114387-Reviews-Back_to_Iceland_travel-Reykjavik_Capital_Region.html',
+        ],
+        'locality'    => 'Reykjavík',
+        'country'     => 'IS',
+        // Reviews badge shown in the hero ("4.9 / 1,000+"). Keep in sync with the UI copy.
+        'rating'      => [ 'value' => '4.9', 'count' => 1000 ],
+    ];
+}
+
+// ── Meta description fallback ───────────────────────────────────
+// AIOSEO/Yoast emit their own <meta name="description"> when configured.
+// This hook fills the gap when no SEO plugin has set one for the current
+// page. Implemented via output buffering on wp_head so the check is reliable
+// regardless of which plugin runs first.
+function bti_seo_fallback_description(): string {
+    $desc = '';
+
+    if ( is_front_page() ) {
+        $desc = (string) get_bloginfo( 'description' );
+        if ( ! $desc ) {
+            $brand = bti_seo_brand();
+            $desc  = $brand['description'];
+        }
+    } elseif ( is_singular() ) {
+        if ( function_exists( 'get_field' ) ) {
+            $desc = (string) get_field( 'hero_subheading' );
+        }
+        if ( ! $desc ) {
+            $desc = (string) get_the_excerpt();
+        }
+        if ( ! $desc ) {
+            $desc = wp_strip_all_tags( get_the_content() );
+        }
+    } elseif ( is_archive() || is_post_type_archive() || is_tax() ) {
+        $desc = (string) get_the_archive_description();
+    }
+
+    $desc = wp_strip_all_tags( $desc );
+    $desc = preg_replace( '/\s+/', ' ', $desc );
+    $desc = trim( (string) $desc );
+
+    if ( mb_strlen( $desc ) > 160 ) {
+        $desc = rtrim( mb_substr( $desc, 0, 157 ) ) . '…';
+    }
+    return $desc;
+}
+
+// Start a wp_head buffer first thing so we can inspect what other plugins emit.
+function bti_seo_buffer_start(): void { ob_start(); }
+add_action( 'wp_head', 'bti_seo_buffer_start', 0 );
+
+// Inject a fallback meta description only if no other plugin already emitted one.
+function bti_seo_buffer_flush(): void {
+    $head = ob_get_clean();
+    if ( $head === false ) return;
+
+    if ( ! preg_match( '/<meta[^>]+name=["\']description["\']/i', $head ) ) {
+        $desc = bti_seo_fallback_description();
+        if ( $desc !== '' ) {
+            $head .= "\n<meta name=\"description\" content=\"" . esc_attr( $desc ) . "\">\n";
+        }
+    }
+    echo $head;
+}
+add_action( 'wp_head', 'bti_seo_buffer_flush', PHP_INT_MAX );
+
+// ── JSON-LD: helper to emit a script tag ────────────────────────
+function bti_seo_emit_jsonld( array $data ): void {
+    echo "\n<script type=\"application/ld+json\">"
+        . wp_json_encode( $data, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE )
+        . "</script>\n";
+}
+
+// ── JSON-LD: TravelAgency (Organization) on every page ──────────
+// Attaches AggregateRating so star ratings can show in SERP everywhere.
+function bti_seo_jsonld_organization(): void {
+    $b    = bti_seo_brand();
+    $home = home_url( '/' );
+
+    $data = [
+        '@context'    => 'https://schema.org',
+        '@type'       => 'TravelAgency',
+        '@id'         => $home . '#organization',
+        'name'        => $b['name'],
+        'url'         => $home,
+        'logo'        => $b['logo'],
+        'image'       => $b['logo'],
+        'description' => $b['description'],
+        'sameAs'      => $b['social'],
+        'address'     => [
+            '@type'           => 'PostalAddress',
+            'addressLocality' => $b['locality'],
+            'addressCountry'  => $b['country'],
+        ],
+        'contactPoint' => [
+            '@type'             => 'ContactPoint',
+            'telephone'         => $b['phone'],
+            'email'             => $b['email'],
+            'contactType'       => 'customer service',
+            'availableLanguage' => [ 'English' ],
+        ],
+        'aggregateRating' => [
+            '@type'       => 'AggregateRating',
+            'ratingValue' => $b['rating']['value'],
+            'reviewCount' => $b['rating']['count'],
+            'bestRating'  => '5',
+            'worstRating' => '1',
+        ],
+    ];
+
+    bti_seo_emit_jsonld( $data );
+}
+add_action( 'wp_head', 'bti_seo_jsonld_organization', 30 );
+
+// ── JSON-LD: WebSite + SearchAction on home only ────────────────
+function bti_seo_jsonld_website(): void {
+    if ( ! is_front_page() ) return;
+
+    $home = home_url( '/' );
+    $data = [
+        '@context'        => 'https://schema.org',
+        '@type'           => 'WebSite',
+        '@id'             => $home . '#website',
+        'url'             => $home,
+        'name'            => get_bloginfo( 'name' ),
+        'description'     => get_bloginfo( 'description' ) ?: bti_seo_brand()['description'],
+        'publisher'       => [ '@id' => $home . '#organization' ],
+        'inLanguage'      => get_bloginfo( 'language' ),
+        'potentialAction' => [
+            '@type'       => 'SearchAction',
+            'target'      => [
+                '@type'       => 'EntryPoint',
+                'urlTemplate' => $home . '?s={search_term_string}',
+            ],
+            'query-input' => 'required name=search_term_string',
+        ],
+    ];
+
+    bti_seo_emit_jsonld( $data );
+}
+add_action( 'wp_head', 'bti_seo_jsonld_website', 31 );
+
+// ── JSON-LD: BreadcrumbList on every non-home page ──────────────
+// Builds a minimal Home → Current trail. Replace with deeper hierarchy
+// once category/parent relationships matter (e.g., All Tours → tour).
+function bti_seo_jsonld_breadcrumbs(): void {
+    if ( is_front_page() ) return;
+
+    $items = [
+        [
+            '@type'    => 'ListItem',
+            'position' => 1,
+            'name'     => __( 'Home', 'bti-travel' ),
+            'item'     => home_url( '/' ),
+        ],
+    ];
+
+    $pos     = 2;
+    $current = null;
+
+    if ( is_singular() ) {
+        // For pages: walk the post ancestor chain so child pages get a real trail.
+        if ( is_page() ) {
+            $ancestors = array_reverse( get_post_ancestors( get_the_ID() ) );
+            foreach ( $ancestors as $aid ) {
+                $items[] = [
+                    '@type'    => 'ListItem',
+                    'position' => $pos++,
+                    'name'     => get_the_title( $aid ),
+                    'item'     => get_permalink( $aid ),
+                ];
+            }
+        }
+        $current = [
+            'name' => get_the_title(),
+            'url'  => get_permalink(),
+        ];
+    } elseif ( is_post_type_archive() ) {
+        $current = [
+            'name' => post_type_archive_title( '', false ),
+            'url'  => get_post_type_archive_link( get_query_var( 'post_type' ) ?: 'tour' ) ?: '',
+        ];
+    } elseif ( is_category() || is_tax() ) {
+        $current = [
+            'name' => single_term_title( '', false ),
+            'url'  => get_term_link( get_queried_object() ),
+        ];
+    } elseif ( is_search() ) {
+        $current = [
+            'name' => __( 'Search Results', 'bti-travel' ),
+            'url'  => '',
+        ];
+    } elseif ( is_404() ) {
+        $current = [
+            'name' => __( 'Page Not Found', 'bti-travel' ),
+            'url'  => '',
+        ];
+    } elseif ( is_archive() ) {
+        $current = [
+            'name' => wp_strip_all_tags( get_the_archive_title() ),
+            'url'  => '',
+        ];
+    }
+
+    if ( $current && $current['name'] ) {
+        $entry = [
+            '@type'    => 'ListItem',
+            'position' => $pos,
+            'name'     => $current['name'],
+        ];
+        // schema.org allows 'item' to be omitted on the trailing leaf — keep it
+        // when we have a stable URL so the breadcrumb shows it as a link in SERP.
+        if ( ! empty( $current['url'] ) && ! is_wp_error( $current['url'] ) ) {
+            $entry['item'] = $current['url'];
+        }
+        $items[] = $entry;
+    }
+
+    if ( count( $items ) < 2 ) return;
+
+    bti_seo_emit_jsonld( [
+        '@context'        => 'https://schema.org',
+        '@type'           => 'BreadcrumbList',
+        'itemListElement' => $items,
+    ] );
+}
+add_action( 'wp_head', 'bti_seo_jsonld_breadcrumbs', 32 );
+
+// ============================================================
 // Enqueue Styles & Scripts
 // ============================================================
 function bti_travel_scripts() {
     $ver = wp_get_theme()->get( 'Version' );
 
     wp_enqueue_style( 'bti-style',  get_stylesheet_uri(), [], $ver );
-    wp_enqueue_style( 'bti-fonts',  'https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@300;400;600;700;800;900&family=Inter:wght@300;400;500;600&display=swap', [], null );
+    // Fonts are self-hosted via @font-face in src/scss/_fonts.scss (Inter + Trip Sans).
     wp_enqueue_style( 'swiper',     'https://cdn.jsdelivr.net/npm/swiper@12/swiper-bundle.min.css', [], '12' );
     wp_enqueue_style( 'bti-main',   get_template_directory_uri() . '/dist/css/main.min.css', [ 'bti-style', 'swiper' ], $ver );
 
@@ -837,3 +1273,109 @@ function bti_travel_newsletter_signup() {
 }
 add_action( 'wp_ajax_bti_newsletter',        'bti_travel_newsletter_signup' );
 add_action( 'wp_ajax_nopriv_bti_newsletter', 'bti_travel_newsletter_signup' );
+
+// ============================================================
+// TEMP: Bokun inspectors (admin-only).
+// Usage:
+//   ?bti_debug_bokun=<activity_id>          → raw /activity.json/{id}
+//   ?bti_debug_bokun_avail=<activity_id>    → raw upcoming-availabilities
+//   ?bti_debug_bokun_label=<activity_id>    → computed availability label
+// Remove once Availability Rules field mapping is confirmed.
+// ============================================================
+add_action( 'template_redirect', function () {
+    if ( ! isset( $_GET['bti_debug_bokun_label'] ) ) {
+        return;
+    }
+    if ( ! current_user_can( 'manage_options' ) ) {
+        return;
+    }
+
+    $id = (int) $_GET['bti_debug_bokun_label'];
+    if ( $id <= 0 ) {
+        wp_die( 'bti_debug_bokun_label requires a numeric activity id.' );
+    }
+
+    $api = new BTI_Bokun_API();
+    if ( ! $api->is_configured() ) {
+        wp_die( 'Bokun API not configured.' );
+    }
+
+    BTI_Bokun_API::flush_cache();
+
+    $detail   = $api->get_activity( $id, 'ISK', 'EN' );
+    $external = (string) ( $detail['externalId'] ?? '' );
+    $year_round = bti_year_round_external_ids();
+
+    $avail = $api->get_upcoming_availability( $id, 2000, 'ISK', 'EN' );
+
+    $slots       = is_array( $avail ) ? $avail : [];
+    $timestamps  = [];
+    $months_seen = [];
+    foreach ( $slots as $slot ) {
+        $ts = bti_bokun_slot_timestamp( $slot );
+        if ( $ts > 0 ) {
+            $timestamps[] = $ts;
+            $months_seen[ (int) gmdate( 'n', $ts ) ] = true;
+        }
+    }
+    sort( $timestamps );
+
+    $summary = [
+        'activity_id'        => $id,
+        'external_id'        => $external,
+        'matches_year_round' => in_array( $external, $year_round, true ),
+        'rules_label'        => bti_parse_bokun_availability_rules( $detail ),
+        'slot_count'         => count( $slots ),
+        'timestamp_count'    => count( $timestamps ),
+        'first_slot'         => $timestamps ? gmdate( 'Y-m-d', $timestamps[0] ) : null,
+        'last_slot'          => $timestamps ? gmdate( 'Y-m-d', end( $timestamps ) ) : null,
+        'months_seen'        => array_keys( $months_seen ),
+        'span_days'          => $timestamps
+            ? (int) floor( ( end( $timestamps ) - $timestamps[0] ) / DAY_IN_SECONDS )
+            : 0,
+        'range_label'        => bti_parse_bokun_availability_range( $avail ),
+        'final_label'        => bti_resolve_tour_availability_label(
+            [ 'id' => $id, 'raw' => $detail ], $api, 'ISK', 'EN'
+        ),
+    ];
+
+    nocache_headers();
+    header( 'Content-Type: application/json; charset=utf-8' );
+    echo wp_json_encode( $summary, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE );
+    exit;
+} );
+
+
+add_action( 'template_redirect', function () {
+    $is_activity = isset( $_GET['bti_debug_bokun'] );
+    $is_avail    = isset( $_GET['bti_debug_bokun_avail'] );
+    if ( ! $is_activity && ! $is_avail ) {
+        return;
+    }
+    if ( ! current_user_can( 'manage_options' ) ) {
+        return;
+    }
+
+    $id = (int) ( $_GET['bti_debug_bokun'] ?? $_GET['bti_debug_bokun_avail'] ?? 0 );
+    if ( $id <= 0 ) {
+        wp_die( 'Debug inspector requires a numeric activity id.' );
+    }
+
+    $api = new BTI_Bokun_API();
+    if ( ! $api->is_configured() ) {
+        wp_die( 'Bokun API not configured.' );
+    }
+
+    if ( $is_avail ) {
+        // Bust the transient cache so we see fresh slot data.
+        BTI_Bokun_API::flush_cache();
+        $payload = $api->get_upcoming_availability( $id, 2000, 'ISK', 'EN' );
+    } else {
+        $payload = $api->get_activity( $id, 'ISK', 'EN' );
+    }
+
+    nocache_headers();
+    header( 'Content-Type: application/json; charset=utf-8' );
+    echo wp_json_encode( $payload, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE );
+    exit;
+} );

@@ -73,7 +73,7 @@
   background: #F9F9F9;
   border: 1px solid#efefef;
   border-radius: 1rem;
-  padding: 1.5rem 3rem;
+  // padding: 1.5rem 3rem;
 
   // @include bp-md { padding: 1.75rem 2rem; }
 
@@ -81,7 +81,7 @@
     display: flex;
     align-items: center;
     gap: 1rem;
-    padding-bottom: 1rem;
+    padding-bottom: 1.5rem;
     border-bottom: 1px solid $color-border;
   }
 
@@ -106,12 +106,13 @@
     line-height: 120%; /* 1.5rem */
     color: $color-text;
 
+    @include bp-sm-down { font-size: 1rem; }
     @include bp-md { font-size: 1.0625rem; }
   }
 
   &__a {
     margin: 0;
-    padding-top: 1rem;
+    padding-top: 1.5rem;
     color: $color-text;
     font-size: 1rem;
     font-style: normal;
@@ -126,7 +127,7 @@
 // Outro CTA
 // ----------------------------------------------------------------
 .faq-outro {
-  padding-block: 0 4rem;
+  // padding-block: 0 4rem;
   @include bp-md { padding-block: 0 5rem; }
 
   &__heading {

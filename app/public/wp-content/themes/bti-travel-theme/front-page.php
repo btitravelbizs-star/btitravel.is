@@ -36,7 +36,7 @@ $slides = [
     ],
     [
         'video'    => $videos_uri . '/hero-private-transfer.mp4',
-        'title'    => __( 'Private Transfer', 'bti-travel' ),
+        'title'    => __( 'Private Airport Transfer', 'bti-travel' ),
         'desc'     => __( 'Start your Iceland adventure the right way with a private airport transfer to your accommodation in Reykjavik. Reliable, comfortable, and personal.', 'bti-travel' ),
         'cta_text' => __( 'Explore Private Airport Transfer', 'bti-travel' ),
         'cta_href' => home_url( '/private-airport-transfer' ),
@@ -57,35 +57,35 @@ $slides = [
             </video>
 
             <!-- Hero contents -->
-            <div class="hero-slide__contents container-fluid text-center">
+            <div class="hero-slide__contents hero-slide__contents-front container-fluid text-center">
                 <div class="row">
                     <div class="col-12">
                         <!-- Top: DISCOVER ICELAND + subtitle -->
-                        <div class="hero-slide__top mt-3 mt-xxl-0 pt-5 pt-xxl-0 <?php echo $i > 0 ? ' hero-slide__top--visible' : ''; ?>">
-                            <h1 class="hero-slide__discover m-0 p-0"><?php esc_html_e( 'Discover Iceland', 'bti-travel' ); ?></h1>
+                        <div class="hero-slide__top mt-5 mt-xxl-0 pt-5 pt-xxl-0 <?php echo $i > 0 ? ' hero-slide__top--visible' : ''; ?>">
+                            <h1 class="hero-slide__discover m-0 px-0 mt-xl-5 pt-xxl-5"><?php esc_html_e( 'Discover Iceland', 'bti-travel' ); ?></h1>
                             <p class="hero-slide__sub pt-3 pt-xxl-4"><?php esc_html_e( 'All adventures departing from', 'bti-travel' ); ?> <i class="bi bi-geo"></i> <?php esc_html_e( 'Reykjavik to the most beautiful places in Iceland', 'bti-travel' ); ?></p>
                         </div>
                         <div class="hero-slide__social mx-auto pt-4 <?php echo $i > 0 ? ' hero-slide__social--visible' : ''; ?>" aria-label="<?php esc_attr_e( 'Follow us on social media', 'bti-travel' ); ?>">
-                            <a href="#" aria-label="Facebook">
-                                <img src="<?php echo esc_url( "$img/header-icon-facebook.svg" ); ?>" alt="Facebook" width="24" height="24">
+                            <a href="https://www.facebook.com/BacktoIcelandtravel/" target="_blank" rel="noopener" aria-label="Facebook">
+                                <img src="<?php echo esc_url( "$img/header-icon-facebook.svg" ); ?>" alt="Facebook" width="24" height="24" loading="lazy" decoding="async">
                             </a>
-                            <a href="#" aria-label="Instagram">
-                                <img src="<?php echo esc_url( "$img/footer-icon-intragram.svg" ); ?>" alt="Instagram" width="24" height="24">
+                            <a href="https://www.instagram.com/backtoiceland/" target="_blank" rel="noopener" aria-label="Instagram">
+                                <img src="<?php echo esc_url( "$img/footer-icon-intragram.svg" ); ?>" alt="Instagram" width="24" height="24" loading="lazy" decoding="async">
                             </a>
-                            <a href="#" aria-label="TripAdvisor">
-                                <img src="<?php echo esc_url( "$img/header-icon-tripadvisory.svg" ); ?>" alt="TripAdvisor" width="36" height="24">
+                            <a href="https://www.tripadvisor.com/Attraction_Review-g189970-d7114387-Reviews-Back_to_Iceland_travel-Reykjavik_Capital_Region.html" target="_blank" rel="noopener" aria-label="TripAdvisor">
+                                <img src="<?php echo esc_url( "$img/header-icon-tripadvisory.svg" ); ?>" alt="TripAdvisor" width="36" height="24" loading="lazy" decoding="async">
                             </a>
-                            <a href="mailto:info@backtoiceland.is" aria-label="Email">
-                                <img src="<?php echo esc_url( "$img/header-icon-email.svg" ); ?>" alt="Email" width="24" height="24">
+                            <a href="mailto:info@btitravel.is" aria-label="Email">
+                                <img src="<?php echo esc_url( "$img/header-icon-email.svg" ); ?>" alt="Email" width="24" height="24" loading="lazy" decoding="async">
                             </a>
                         </div>
                     </div>
                 </div>
                 <!-- Bottom bar -->
-                <div class="hero-slide__bottom row align-items-end py-5 px-3 p-xxl-5">
+                <div class="hero-slide__bottom row align-items-end mb-3 mb-xl-0 mb-xxl-5 py-5 px-3 p-xl-5">
                 
                     <!-- Left: slide-specific content -->
-                    <div class="hero-slide__left col-12 col-lg-6 pt-0 px-0 pb-3 pb-xxl-0 text-start text-lg-left">
+                    <div class="hero-slide__left col-12 col-lg-6 pt-0 px-0 pb-3 ps-xxl-5 pb-xxl-0 text-start text-lg-left">
                         <h2 class="hero-slide__title hero-slide__home-title pb-xxl-3 pb-2 m-0"><?php echo esc_html( $slide['title'] ); ?></h2>
                         <p class="hero-slide__desc pb-xxl-4"><?php echo esc_html( $slide['desc'] ); ?></p>
                         <a href="<?php echo esc_url( $slide['cta_href'] ); ?>" class="hero-slide__cta">
@@ -101,7 +101,7 @@ $slides = [
                     </div>
 
                     <!-- Right: TripAdvisor award + rating -->
-                    <div class="hero-slide__right col-12 col-lg-6 p-0 text-end text-lg-right">
+                    <div class="hero-slide__right col-12 col-lg-6 p-0 pe-xxl-5 text-end text-lg-right">
                         <?php $img_uri = get_template_directory_uri() . '/images'; ?>
 
                         <!-- Card 1: Tripadvisor Travelers' Choice -->
@@ -149,13 +149,44 @@ $slides = [
                                         $star_half = esc_url( get_template_directory_uri() . '/images/bi-star-half.svg' );
                                         for ( $s = 0; $s < 4; $s++ ):
                                         ?>
-                                        <img src="<?php echo $star_fill; ?>" alt="" width="22" height="22" aria-hidden="true">
+                                        <img src="<?php echo $star_fill; ?>" alt="" width="22" height="22" aria-hidden="true" loading="lazy" decoding="async">
                                         <?php endfor; ?>
-                                        <img src="<?php echo $star_half; ?>" alt="" width="22" height="22" aria-hidden="true">
+                                        <img src="<?php echo $star_half; ?>" alt="" width="22" height="22" aria-hidden="true" loading="lazy" decoding="async">
                                     </div>
                                 </div>
                                 <!-- Row 2: label -->
                                 <span class="hbadge__label"><?php esc_html_e( "Iceland's Top-rated Experience Provider", 'bti-travel' ); ?></span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="hero-slide__right col-12 col-lg-6 mb-2 mb-xl-0 p-0 pe-xxl-5 text-end text-lg-right hbadge-mobile-only">
+                        <?php $img_uri = get_template_directory_uri() . '/images'; ?>
+
+                        <!-- Card 1: Tripadvisor Travelers' Choice -->
+                        <div class="hbadge hbadge--ta">
+                            <div class="hbadge__logo">
+                                <img src="<?php echo esc_url( "$img_uri/travellerchoice-white-mini.svg" ); ?>"
+                                    alt="Tripadvisor" loading="lazy">
+                            </div>
+                            <div class="hbadge__text text-start">
+                                <span class="hbadge__title"><?php esc_html_e( "Tripadvisor Travelers' Choice 2025", 'bti-travel' ); ?></span>
+                            </div>
+                        </div>
+
+                        <!-- Card 2: Rating -->
+                        <div class="hbadge hbadge--rating">
+                            <!-- Score + laurel branches -->
+                            <div class="hbadge__score-wrap">
+                                <img src="<?php echo esc_url( "$img_uri/review-branch-right.svg" ); ?>"
+                                    class="hbadge__branch2" alt="" aria-hidden="true" loading="lazy">
+                                <span class="hbadge__score2">4.9</span>
+                                <img src="<?php echo esc_url( "$img_uri/review-branch-left.svg" ); ?>"
+                                    class="hbadge__branch2" alt="" aria-hidden="true" loading="lazy">
+                            </div>
+                            <!-- Review block -->
+                            <div class="hbadge__review">
+                                <span class="hbadge__count">1,000+ Top-rated Experience</span>
                             </div>
                         </div>
                     </div><!-- /.hero-slide__right -->
@@ -188,15 +219,15 @@ $featured_img_id = 34; // back-to-iceland_1573665808.webp
 $all_puffin_ids  = bti_get_filebird_gallery( 'Puffin Section' );
 $puffin_slide_ids = array_filter( $all_puffin_ids, fn( $id ) => $id !== $featured_img_id );
 ?>
-<section class="puffin-section">
+<section class="puffin-section py-3 py-xl-0">
 
     <!-- ① Action row -->
-    <div class="puffin-section__action p-4 mx-0 my-0 mt-xl-5 mb-xl-0 mx-xl-5 p-xl-5 js-reveal">
+    <div class="puffin-section__action p-4 mx-0 my-0 mt-xl-5 mb-xl-0 mx-xl-0 mx-xxl-5 p-xl-5 js-reveal">
         <h2 class="puffin-section__headline">
             <?php esc_html_e( 'YOUR JOURNEY', 'bti-travel' ); ?><br>
             <?php esc_html_e( 'OUR EXPERTISE', 'bti-travel' ); ?>
         </h2>
-        <a href="<?php echo esc_url( home_url( '/about' ) ); ?>" class="puffin-section__cta">
+        <a href="<?php echo esc_url( home_url( '/about-us' ) ); ?>" class="puffin-section__cta">
             <div class="puffin-section__cta-icon" aria-hidden="true">
                 <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none">
                     <path fill-rule="evenodd" clip-rule="evenodd" d="M1.5 12C1.5 11.8011 1.57902 11.6103 1.71967 11.4697C1.86032 11.329 2.05109 11.25 2.25 11.25H19.9395L15.219 6.53003C15.0782 6.38921 14.9991 6.1982 14.9991 5.99903C14.9991 5.79987 15.0782 5.60886 15.219 5.46803C15.3598 5.3272 15.5508 5.24808 15.75 5.24808C15.9492 5.24808 16.1402 5.3272 16.281 5.46803L22.281 11.468C22.3508 11.5376 22.4063 11.6204 22.4441 11.7115C22.4819 11.8026 22.5013 11.9003 22.5013 11.999C22.5013 12.0977 22.4819 12.1954 22.4441 12.2865C22.4063 12.3776 22.3508 12.4604 22.281 12.53L16.281 18.53C16.1402 18.6708 15.9492 18.7499 15.75 18.7499C15.5508 18.7499 15.3598 18.6708 15.219 18.53C15.0782 18.3892 14.9991 18.1982 14.9991 17.999C14.9991 17.7998 15.0782 17.6088 15.219 17.468L19.9395 12.75H2.25C2.05109 12.75 1.86032 12.671 1.71967 12.5303C1.57902 12.3897 1.5 12 1.5 12Z" fill="#228257"/>
@@ -251,9 +282,9 @@ $puffin_slide_ids = array_filter( $all_puffin_ids, fn( $id ) => $id !== $feature
                             <span class="puffin-section__rating-score">4.9</span>
                             <div class="puffin-section__stars" aria-hidden="true">
                                 <?php for ( $i = 0; $i < 4; $i++ ) : ?>
-                                <img src="<?php echo esc_url( "$img_uri/bi-star-fill.svg" ); ?>" alt="" width="16" height="16">
+                                <img src="<?php echo esc_url( "$img_uri/bi-star-fill.svg" ); ?>" alt="" width="16" height="16" loading="lazy" decoding="async">
                                 <?php endfor; ?>
-                                <img src="<?php echo esc_url( "$img_uri/bi-star-half.svg" ); ?>" alt="" width="16" height="16">
+                                <img src="<?php echo esc_url( "$img_uri/bi-star-half.svg" ); ?>" alt="" width="16" height="16" loading="lazy" decoding="async">
                             </div>
                         </div>
                     </div>
@@ -308,7 +339,7 @@ $puffin_slide_ids = array_filter( $all_puffin_ids, fn( $id ) => $id !== $feature
                     <?php esc_html_e( "Travelers' Choice", 'bti-travel' ); ?><br>
                     <?php esc_html_e( 'Awards 2025', 'bti-travel' ); ?>
                 </p>
-                <a href="https://www.tripadvisor.com/Attraction_Review-g189970-d3249527-Reviews-Back_to_Iceland_Travel.html"
+                <a href="https://www.tripadvisor.com/Attraction_Review-g189970-d7114387-Reviews-Back_to_Iceland_travel-Reykjavik_Capital_Region.html"
                    class="puffin-section__ta-visit"
                    target="_blank" rel="noopener noreferrer">
                     <span><?php esc_html_e( 'VISIT US', 'bti-travel' ); ?></span>
@@ -384,11 +415,11 @@ $puffin_slide_ids = array_filter( $all_puffin_ids, fn( $id ) => $id !== $feature
 <!-- ============================================================
      GEMS OF ICELAND
      ============================================================ -->
-<section class="gems-section" id="gems">
-    <div class="container-fluid p-0">
+<section class="gems-section py-2 p-xl-0 p-xxl-5" id="gems">
+    <div class="container-fluid p-4 p-xl-5">
 
-        <div class="gems-section__header">
-            <h1 class="headline"><?php esc_html_e( 'Gems of Iceland', 'bti-travel' ); ?></h2>
+        <div class="gems-section__header pb-4 pb-xl-5">
+            <h2 class="headline"><?php esc_html_e( 'Gems of Iceland', 'bti-travel' ); ?></h2>
         </div>
 
         <?php
@@ -425,6 +456,9 @@ $puffin_slide_ids = array_filter( $all_puffin_ids, fn( $id ) => $id !== $feature
 
             $grid_ids  = array_slice( $image_ids, 0, $grid_count );
             $remaining = max( 0, count( $all_images ) - $grid_count );
+            // Mobile shows 6 tiles (3x2). When the desktop grid is full (8 tiles),
+            // the 2 hidden tiles join `$remaining`, so the 6th tile shows +(N+2).
+            $mobile_more = ( count( $grid_ids ) >= 8 ) ? ( $remaining + 2 ) : 0;
         }
         ?>
 
@@ -476,7 +510,8 @@ $puffin_slide_ids = array_filter( $all_puffin_ids, fn( $id ) => $id !== $feature
         <script>window.gemsGalleryImages=<?php echo wp_json_encode( array_values( $all_images ) ); ?>;</script>
 
         <!-- ── Gallery grid (8 items, last shows +N) ────────────── -->
-        <div class="gems-gallery" data-gallery="gems">
+        <div class="gems-gallery" data-gallery="gems"
+             <?php if ( ! empty( $mobile_more ) ) : ?>style="--mobile-more: '+<?php echo (int) $mobile_more; ?>';"<?php endif; ?>>
             <?php foreach ( $grid_ids as $i => $img_id ) :
                 $thumb_src = wp_get_attachment_image_url( $img_id, 'bti-card' );
                 if ( ! $thumb_src ) continue;
@@ -518,7 +553,7 @@ $puffin_slide_ids = array_filter( $all_puffin_ids, fn( $id ) => $id !== $feature
 <!-- ============================================================
      GOOD TO KNOW
      ============================================================ -->
-<section class="good-to-know good-to-know--home p-0 p-lg-5" id="good-to-know" aria-label="<?php esc_attr_e( 'Good to Know', 'bti-travel' ); ?>">
+<section class="good-to-know good-to-know--home py-2 p-xl-0 p-xxl-5" id="good-to-know" aria-label="<?php esc_attr_e( 'Good to Know', 'bti-travel' ); ?>">
 
     <!-- Video background -->
     <video class="good-to-know__video" autoplay muted loop playsinline preload="none"
@@ -527,9 +562,9 @@ $puffin_slide_ids = array_filter( $all_puffin_ids, fn( $id ) => $id !== $feature
     </video>
     <div class="good-to-know__overlay" aria-hidden="true"></div>
 
-    <div class="good-to-know__inner m-0 m-md-0 m-lg-0 m-xxl-5 p-4 p-lg-5">
+    <div class="good-to-know__inner p-4 p-xl-5">
 
-        <h2 class="headline headline--light good-to-know__heading mx-0 px-0 mb-4 my-md-4 my-lg-4 my-xxl-5 pb-0 pb-xxl-5 js-reveal">
+        <h2 class="headline headline--light good-to-know__heading pb-4 pb-xl-5 js-reveal">
             <?php esc_html_e( 'Good to Know', 'bti-travel' ); ?>
         </h2>
 
@@ -559,7 +594,11 @@ $puffin_slide_ids = array_filter( $all_puffin_ids, fn( $id ) => $id !== $feature
                 ],
                 [
                     'title' => __( 'Baby Seats', 'bti-travel' ),
-                    'text'  => __( 'Baby seats or booster seats provided for free. Please contact us: info@btitravel.is', 'bti-travel' ),
+                    'text'  => sprintf(
+                        /* translators: %s is the contact email link */
+                        __( 'Baby seats or booster seats provided for free. Please contact us: %s', 'bti-travel' ),
+                        '<a href="mailto:info@btitravel.is">info@btitravel.is</a>'
+                    ),
                     'img'   => $gti_uri . '/baby-seats.jpg',
                 ],
                 [
@@ -572,13 +611,13 @@ $puffin_slide_ids = array_filter( $all_puffin_ids, fn( $id ) => $id !== $feature
             ?>
             <div class="good-to-know__item js-reveal">
                 <div class="gk-card__img">
-                    <img src="<?php echo esc_url( $item['img'] ); ?>"
+                    <img src="<?php echo esc_url( bti_webp_url( $item['img'] ) ); ?>"
                          alt="<?php echo esc_attr( $item['title'] ); ?>"
-                         loading="lazy">
+                         loading="lazy" decoding="async">
                 </div>
                 <div class="gk-card__body">
-                    <h3 class="gk-card__title m-0"><?php echo esc_html( $item['title'] ); ?></h3>
-                    <p class="gk-card__text"><?php echo esc_html( $item['text'] ); ?></p>
+                    <h3 class="gk-card__title mt-3 mx-0 mb-0 mt-xl-1 mt-xxl-2"><?php echo esc_html( $item['title'] ); ?></h3>
+                    <p class="gk-card__text"><?php echo wp_kses( $item['text'], [ 'a' => [ 'href' => [], 'class' => [], 'aria-label' => [] ] ] ); ?></p>
                 </div>
             </div>
             <?php endforeach; ?>

@@ -23,11 +23,11 @@ $tmt_form_to     = get_field( 'tmt_form_recipient' )     ?: 'info@btitravel.is';
 $img_uri = get_template_directory_uri() . '/images';
 $tel_url = 'tel:+3547896355';
 $faq_url = home_url( '/faq' );
-$bus_url = home_url( '/bus-stops' );
+$bus_url = home_url( '/reykjavik-bus-stops-where-can-i-find-them-and-which-one-to-choose-for-my-tour-pickup/' );
 $mailto  = 'mailto:' . $tmt_form_to . '?subject=' . rawurlencode( 'Tailor-Made Tour Enquiry' );
 
 // Google Apps Script Web App endpoint (Sheet logger).
-$tmt_form_endpoint = 'https://script.google.com/macros/s/AKfycbxqqWxiJUtta_L9-AfihXAvAgni4Axh4j8ipnmNb8l7d5M-Rs5P8eEbTX0ESlpjuR9G/exec';
+$tmt_form_endpoint = 'https://script.google.com/macros/s/AKfycbx5l8zjMeJhDFg5WeNk3udlkMUZMoYcjy-qONKYmcCq3XKy3oTZ9qxkG5m7L1LUdb4/exec';
 ?>
 
 <!-- ============================================================
@@ -49,9 +49,9 @@ $tmt_form_endpoint = 'https://script.google.com/macros/s/AKfycbxqqWxiJUtta_L9-Af
 
 <!-- ── Trust strip ─────────────────────────────────────────────── -->
 <section class="tmt-trust-wrap section-pad p-xxl-5">
-    <div class="container-fluid p-4 px-xxl-5 pt-xxl-5">
-        <div class="tpv-trust">
-            <div class="container-fluid">
+    <div class="container-fluid px-4 pt-5 pb-0 px-xxl-5 pt-xxl-5">
+        <div class="tpv-trust py-3">
+            <div class="container-fluid px-3 px-xl-5">
                 <span class="tpv-trust__item"><i class="bi bi-shield-check" aria-hidden="true"></i><?php esc_html_e( 'Fast & Secure Payments', 'bti-travel' ); ?></span>
                 <span class="tpv-trust__item"><i class="bi bi-tag" aria-hidden="true"></i><?php esc_html_e( 'Best Price Guarantee', 'bti-travel' ); ?></span>
                 <span class="tpv-trust__item"><i class="bi bi-credit-card" aria-hidden="true"></i><?php esc_html_e( 'Flexible Cancellation', 'bti-travel' ); ?></span>
@@ -65,11 +65,11 @@ $tmt_form_endpoint = 'https://script.google.com/macros/s/AKfycbxqqWxiJUtta_L9-Af
      TAILOR-MADE TOURS — BODY (left content + right form/cards)
      ============================================================ -->
 <section class="tmt-body section-pad px-xxl-5">
-    <div class="container-fluid p-4 p-xxl-5">
-        <div class="row px-xxl-5">
+    <div class="container-fluid p-4 p-xl-5">
+        <div class="row">
 
             <!-- ── Left column: copy + partners + brochure ──────── -->
-            <div class="col-12 col-lg-6 pe-xxl-5 tmt-body__left">
+            <div class="col-12 col-lg-6 pe-xl-5 tmt-body__left">
                 <h2 class="tmt-body__heading"><?php echo esc_html( $tmt_d_heading ); ?></h2>
 
                 <?php if ( $tmt_d_intro ) : ?>
@@ -120,7 +120,7 @@ $tmt_form_endpoint = 'https://script.google.com/macros/s/AKfycbxqqWxiJUtta_L9-Af
 
                <a class="tmt-brochure" href="<?php echo esc_url( $b_url ); ?>" target="_blank" rel="noopener">
                     <span class="tmt-brochure__icon">
-                         <img src="<?php echo esc_url( $img_uri . '/pdf-document.svg' ); ?>" alt="" aria-hidden="true">
+                         <img src="<?php echo esc_url( $img_uri . '/pdf-document.svg' ); ?>" alt="" aria-hidden="true" loading="lazy" decoding="async">
                     </span>
                     <span class="tmt-brochure__name"><?php echo esc_html( $b_title ); ?></span>
                     <span class="tmt-brochure__action">
@@ -132,8 +132,10 @@ $tmt_form_endpoint = 'https://script.google.com/macros/s/AKfycbxqqWxiJUtta_L9-Af
             </div>
 
             <!-- ── Right column: form + tip cards ───────────────── -->
-            <div class="col-12 col-lg-6 mt-5 mt-xxl-0 ps-xxl-5 tmt-body__right">
+            <div class="col-12 col-lg-6 pt-5 pt-xl-0 ps-xxl-5 tmt-body__right">
                 <div class="tmt-form-card">
+                    <hr class="tmt-form-head-border">
+
                     <h3 class="tmt-form-card__heading"><?php echo esc_html( $tmt_form_head ); ?></h3>
 
                     <form class="tmt-form"
@@ -245,7 +247,7 @@ $tmt_form_endpoint = 'https://script.google.com/macros/s/AKfycbxqqWxiJUtta_L9-Af
                                      alt="" aria-hidden="true" loading="lazy">
                             </div>
                             <div class="tour-tips__body">
-                                <h3 class="tour-tips__card-title"><?php esc_html_e( 'This is a PRIVATE TOUR', 'bti-travel' ); ?></h3>
+                                <h3 class="tour-tips__card-title"><?php esc_html_e( 'Private Tour', 'bti-travel' ); ?></h3>
                                 <p>
                                     <?php esc_html_e(
                                         'It means there will be only you and your group on the bus with our driver/guide. We can customize this tour for you within the estimated time, free of charge. Of course, we can make it longer, just keep in mind it will cost a little more. Please send us an email',

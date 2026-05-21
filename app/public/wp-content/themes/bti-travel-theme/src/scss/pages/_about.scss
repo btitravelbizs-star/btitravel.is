@@ -8,7 +8,6 @@
     font-size: clamp(2.75rem, 5vw, 4.5rem);
     line-height: 1.04;
     font-weight: 900;
-    letter-spacing: -0.02em;
     text-transform: uppercase;
     margin-bottom: 2rem;
 
@@ -107,7 +106,7 @@
 
     
     @include bp-sm-down {
-        gap: 4rem;
+        gap: 3rem;
     }
 
     @include bp-md {
@@ -249,9 +248,9 @@
 .about-guides {
     background: $color-white-fade;
 
-    @include bp-sm-down {
-        margin-bottom: 1.5rem;
-    }
+    // @include bp-sm-down {
+    //     margin-bottom: 1.5rem;
+    // }
 
     &__grid {
         display: grid;
@@ -407,6 +406,8 @@
         @include bp-lg { font-size: 1.25rem; line-height: 140%; }
         @include bp-xxl { font-size: 1.5rem; line-height: 120%; }
 
+        &:last-child { margin: 0; }
+
         strong { color: $color-primary; font-weight: 700; }
     }
 }
@@ -529,10 +530,8 @@
         z-index: 1;
         display: flex;
         flex-direction: column;
-        align-items: flex-start;
+        align-items: center;
         gap: 1.25rem;
-
-
 
         @include bp-md-down {
             align-items: center;
@@ -556,6 +555,7 @@
         font-style: normal;
         font-weight: 400;
         line-height: 120%; /* 2.1rem */
+        text-align: center;
 
         strong {
             display: inline-block;
@@ -684,9 +684,28 @@
     background: $color-white-fade;
     overflow-x: auto;
     overflow-y: hidden;
-    -webkit-overflow-scrolling: touch;
-    overscroll-behavior-inline: contain;
-    scroll-snap-type: x proximity;
+    // Default (desktop / tablet): keep `pan-x` so trackpad horizontal swipes work
+    // natively on the timeline.
+    touch-action: pan-x pinch-zoom;
+
+    // Mobile (< md): release horizontal capture entirely. iOS Safari's
+    // gesture-lock on overflow-x scrollers traps vertical pans even with
+    // `touch-action: pan-x`. Setting `pan-y` here lets vertical swipes
+    // propagate naturally to the page; horizontal swipes are then handled
+    // by the JS touch listeners in initTimelineDragScroll().
+    @include bp-md-down { touch-action: pan-y pinch-zoom; }
+    // Explicitly allow vertical scroll chaining to the parent (the page).
+    overscroll-behavior-x: contain;
+    overscroll-behavior-y: auto;
+    // -webkit-overflow-scrolling: touch  (removed — deprecated since iOS 13
+    // and known to interact unpredictably with touch-action on some builds)
+    //
+    // scroll-snap-type is documented to cause iOS Safari to ignore
+    // touch-action: pan-x and trap vertical pans inside the scroller. Restore
+    // it only at viewports wide enough that the timeline doesn't dominate the
+    // viewport (≥ md). On phones (< md) the cleaner UX is no snap, plus
+    // unblocked vertical pass-through.
+    @include bp-md { scroll-snap-type: x proximity; }
     // Reveal the next card on the right so users see the horizontal-scroll affordance.
     // padding-right: 6rem;
 
@@ -816,7 +835,7 @@
     }
 
     &__image {
-        margin-top: auto;
+        // margin-top: auto;
         border-radius: 1rem;
         overflow: hidden;
         aspect-ratio: 16 / 10;
@@ -961,6 +980,17 @@
         grid-auto-rows: 170px;
         gap: 0.5rem;
 
+        // Mobile: cap at 6 tiles (clean 3x2). Hide the 7th and shift the
+        // "+N more" treatment onto the 6th tile via the `--mobile-more`
+        // CSS variable set by PHP.
+        @include bp-sm-down {
+            .about-gallery__tile:nth-child(n + 7) { display: none; }
+
+            .about-gallery__tile:nth-child(6) {
+                .about-gallery__more-overlay { display: none; }
+            }
+        }
+
         @include bp-md {
             grid-template-columns: repeat(5, 1fr);
             grid-auto-rows: 200px;
@@ -970,6 +1000,36 @@
 
         @include bp-lg {
             grid-auto-rows: 240px;
+        }
+    }
+
+    // Mobile-only "+N" overlay drawn on the 6th tile when --mobile-more is set.
+    @include bp-sm-down {
+        &__grid[style*="--mobile-more"] {
+            .about-gallery__tile:nth-child(6) {
+                img { filter: brightness(0.55); }
+
+                &::after {
+                    content: var(--mobile-more);
+                    position: absolute;
+                    inset: 0;
+                    display: flex;
+                    align-items: center;
+                    justify-content: center;
+                    color: #fff;
+                    font-family: $font-display;
+                    font-size: clamp(1.75rem, 6vw, 2.5rem);
+                    font-weight: 700;
+                    letter-spacing: -0.02em;
+                    text-shadow: 0 2px 8px rgba(0, 0, 0, 0.5);
+                    pointer-events: none;
+                }
+
+                &:hover img {
+                    transform: scale(1.04);
+                    filter: brightness(0.45);
+                }
+            }
         }
     }
 

@@ -27,7 +27,7 @@ $card_title = get_field( 'intro_card_title' ) ?: ( $heading ?: '' );
 if ( ! $heading && ! $body ) return;
 ?>
 
-<section class="page-intro section-pad p-4 p-xxl-5">
+<section class="page-intro section-pad p-3 p-xxl-5">
     <div class="container-fluid p-0 p-xxl-5">
         <div class="page-intro__inner">
 
@@ -38,42 +38,55 @@ if ( ! $heading && ! $body ) return;
                 <?php endif; ?>
 
                 <?php if ( $heading ) : ?>
-                    <h2 class="page-intro__heading mt-3 mb-5"><?php echo esc_html( $heading ); ?></h2>
+                    <h2 class="page-intro__heading my-3 pb-3"><?php echo esc_html( $heading ); ?></h2>
                 <?php endif; ?>
 
                 <?php if ( $subheading ) : ?>
                     <h3 class="page-intro__subheading"><?php echo esc_html( $subheading ); ?></h3>
                 <?php endif; ?>
 
-                <?php if ( $body ) : ?>
-                    <div class="page-intro__body">
-                        <?php echo wp_kses_post( $body ); ?>
-                    </div>
-                <?php endif; ?>
-
                 <?php
-                // ── Mini Bus Day Tours only: trusted local partner block ──
-                $bti_tpl  = is_page() ? get_page_template_slug( get_the_ID() ) : '';
-                $bti_slug = is_page() ? get_post_field( 'post_name', get_the_ID() ) : '';
-                if ( $bti_tpl === 'page-minibus-day-tours.php' || $bti_slug === 'minibus-day-tours' ) :
+                // Mini Bus Day Tours: show the trusted-partner block as the
+                // last item inside .page-intro__body so it collapses/expands
+                // together with the body via the mobile Read More toggle.
+                $bti_tpl       = is_page() ? get_page_template_slug( get_the_ID() ) : '';
+                $bti_slug      = is_page() ? get_post_field( 'post_name', get_the_ID() ) : '';
+                $bti_is_minibus = ( $bti_tpl === 'page-minibus-day-tours.php' || $bti_slug === 'minibus-day-tours' );
                 ?>
-                    <div class="page-intro__partners">
-                        <div class="page-intro__partners-badge">
-                            <img src="<?php echo esc_url( $images_uri . '/operated-trusted-partners.png' ); ?>"
-                                 alt="<?php esc_attr_e( 'Operated by our trusted local partner', 'bti-travel' ); ?>"
-                                 width="96" height="96" loading="lazy">
-                            <span class="page-intro__partners-label">
-                                <?php esc_html_e( 'OPERATED BY OUR', 'bti-travel' ); ?><br>
-                                <?php esc_html_e( 'TRUSTED LOCAL PARTNER', 'bti-travel' ); ?>
-                            </span>
-                        </div>
-                        <div class="page-intro__partners-logos">
-                            <img src="<?php echo esc_url( $images_uri . '/eastwest-logo.svg' ); ?>"
-                                 alt="East West" loading="lazy">
-                            <img src="<?php echo esc_url( $images_uri . '/troll-is-logo.svg' ); ?>"
-                                 alt="Troll.is" loading="lazy">
-                        </div>
+                <?php if ( $body ) : ?>
+                    <?php $body_id = 'page-intro-body-' . uniqid(); ?>
+                    <div id="<?php echo esc_attr( $body_id ); ?>" class="page-intro__body<?php echo $bti_is_minibus ? ' page-intro__body--has-partners' : ''; ?>">
+                        <?php echo wp_kses_post( $body ); ?>
+
+                        <?php if ( $bti_is_minibus ) : ?>
+                            <div class="page-intro__partners">
+                                <div class="page-intro__partners-badge">
+                                    <img src="<?php echo esc_url( bti_webp_url( $images_uri . '/operated-trusted-partners.png' ) ); ?>"
+                                         alt="<?php esc_attr_e( 'Operated by our trusted local partner', 'bti-travel' ); ?>"
+                                         width="96" height="96" loading="lazy" decoding="async">
+                                    <span class="page-intro__partners-label">
+                                        <?php esc_html_e( 'OPERATED BY OUR', 'bti-travel' ); ?><br>
+                                        <?php esc_html_e( 'TRUSTED LOCAL PARTNER', 'bti-travel' ); ?>
+                                    </span>
+                                </div>
+                                <div class="page-intro__partners-logos">
+                                    <img src="<?php echo esc_url( $images_uri . '/eastwest-logo.svg' ); ?>"
+                                         alt="East West" loading="lazy">
+                                    <img src="<?php echo esc_url( $images_uri . '/troll-is-logo.svg' ); ?>"
+                                         alt="Troll.is" loading="lazy">
+                                </div>
+                            </div>
+                        <?php endif; ?>
                     </div>
+                    <button type="button"
+                            class="page-intro__toggle"
+                            aria-controls="<?php echo esc_attr( $body_id ); ?>"
+                            aria-expanded="false"
+                            data-more-label="<?php esc_attr_e( 'Read More', 'bti-travel' ); ?>"
+                            data-less-label="<?php esc_attr_e( 'Read Less', 'bti-travel' ); ?>">
+                        <span class="page-intro__toggle-label"><?php esc_html_e( 'Read More', 'bti-travel' ); ?></span>
+                        <i class="bi bi-chevron-down page-intro__toggle-icon" aria-hidden="true"></i>
+                    </button>
                 <?php endif; ?>
 
                 <!-- <?php if ( $cta_label && $cta_url ) : ?>

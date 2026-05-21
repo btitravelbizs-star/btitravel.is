@@ -1,0 +1,16 @@
+# Dependencies
+node_modules/
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Build artifacts
+dist/css/*.map
+dist/js/*.map
+
+# Editor
+.idea/
+.vscode/
+*.swp
+*~

@@ -5,28 +5,17 @@
 // ============================================================
 @use '../variables' as *;
 
-// Pin the page title to the top while the user scrolls through the long
-// legal copy below. Scoped to Cancellation Policy and Terms only — Cookies
-// is intentionally excluded even though it shares `body.legal-page`.
-body.page-template-page-cancellation,
-body.page-template-page-terms {
-  main.section .entry-header {
-    position: sticky;
-    top: 0;
-    z-index: 5;
-    background: $color-white;
-    padding-block: 1rem;
-  }
-}
-
 body.legal-page {
 
   // ----------------------------------------------------------------
-  // Header — sit in document flow, locked to the solid (scrolled)
-  // appearance. No scroll-triggered transitions on these pages.
+  // Header — sticky so it stays visible while scrolling through the
+  // long legal copy. Locked to the solid (scrolled) appearance; no
+  // scroll-triggered transitions on these pages.
   // ----------------------------------------------------------------
   .site-header {
-    position: relative;
+    position: sticky;
+    top: 0;
+    z-index: 1000;
     height: $nav-height;
     background: $color-white;
     box-shadow: 0 1px 10px rgba(0, 0, 0, 0.10);
@@ -60,6 +49,8 @@ body.legal-page {
     border-bottom: 1px solid $color-border;
     font-size: 0.875rem;
     color: $color-text-muted;
+
+    @include bp-sm-down  { display: flow-root; }
 
     @include bp-md  { padding-inline: 2.5rem; }
     @include bp-lg  { padding-inline: 3rem; }

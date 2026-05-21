@@ -40,13 +40,13 @@ if ( empty( $bokun_tours ) ) {
 }
 ?>
 
-<section class="home-bestsellers container-fluid" id="<?php echo esc_attr( $section_id ); ?>">
-
+<section class="home-bestsellers py-3 p-xl-0 p-xxl-5" id="<?php echo esc_attr( $section_id ); ?>">
+    <div class="container-fluid p-0 p-xl-5">
         <!-- ── Two-column section header ── -->
-        <div class="home-bestsellers__header container-fluid p-0 m-0 js-reveal">
+        <div class="home-bestsellers__header p-4 pb-xl-5 js-reveal">
             <div class="row align-items-center p-0 m-0">
                 <div class="col-12 col-lg-6 p-0">
-                    <h2 class="section-title private-tours__heading mb-xxl-0">
+                    <h2 class="section-title private-tours__heading m-xl-0">
                         <?php echo esc_html( $heading_top ); ?><?php if ( $heading_main ) : ?><br><?php echo esc_html( $heading_main ); ?><?php endif; ?>
                     </h2>
                 </div>
@@ -69,20 +69,20 @@ if ( empty( $bokun_tours ) ) {
                         </div>
                     </div>
 
-                    <div class="col-12 col-lg-3 pt-5 pb-0 px-0 ps-xl-3 px-xxl-5">
+                    <div class="col-12 col-lg-3 p-4 pt-xl-0 ps-xl-4">
                         <div class="private-tours__cta">
                             <?php if ( 'minibus-bestsellers' === $section_id ) :
                                 $images_uri = get_stylesheet_directory_uri() . '/images';
                             ?>
                                 <div class="private-tours__partners">
                                     <img class="private-tours__partners-badge"
-                                         src="<?php echo esc_url( $images_uri . '/operated-trusted-partners.png' ); ?>"
-                                         alt="<?php esc_attr_e( 'Operated by our trusted local partner', 'bti-travel' ); ?>" />
+                                            src="<?php echo esc_url( bti_webp_url( $images_uri . '/operated-trusted-partners.png' ) ); ?>"
+                                            alt="<?php esc_attr_e( 'Operated by our trusted local partner', 'bti-travel' ); ?>" loading="lazy" decoding="async" />
                                     <div class="private-tours__partners-logos">
-                                        <img src="<?php echo esc_url( $images_uri . '/eastwest-logo.svg' ); ?>"
-                                             alt="<?php esc_attr_e( 'East West', 'bti-travel' ); ?>" />
                                         <img src="<?php echo esc_url( $images_uri . '/troll-is-logo.svg' ); ?>"
-                                             alt="<?php esc_attr_e( 'Troll.is', 'bti-travel' ); ?>" />
+                                                alt="<?php esc_attr_e( 'Troll.is', 'bti-travel' ); ?>" loading="lazy" decoding="async" />
+                                        <img src="<?php echo esc_url( $images_uri . '/eastwest-logo.svg' ); ?>"
+                                                alt="<?php esc_attr_e( 'East West', 'bti-travel' ); ?>" loading="lazy" decoding="async" />
                                     </div>
                                 </div>
                             <?php endif; ?>
@@ -105,10 +105,10 @@ if ( empty( $bokun_tours ) ) {
                 </div>
             </div>
 
-            <div class="trust-badges">
+            <div class="trust-badges p-4 p-xl-0">
                 <div class="badge-item">
                     <i class="bi bi-shield-check"></i>
-                    <?php esc_html_e( 'Best Practice Guarantee', 'bti-travel' ); ?>
+                    <?php esc_html_e( 'Best Price Guarantee  ', 'bti-travel' ); ?>
                 </div>
                 <div class="badge-item">
                     <i class="bi bi-tag"></i>
@@ -120,5 +120,5 @@ if ( empty( $bokun_tours ) ) {
                 </div>
             </div>
         </div>
-
+    </div>
 </section>

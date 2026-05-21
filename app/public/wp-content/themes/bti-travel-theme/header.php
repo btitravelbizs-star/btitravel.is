@@ -3,6 +3,26 @@
 <head>
     <meta charset="<?php bloginfo( 'charset' ); ?>">
     <meta name="viewport" content="width=device-width, initial-scale=1">
+
+    <title>Minibus Tours &amp; Private Tours in Iceland | Back To Iceland Travel</title>
+    <meta name="description" content="BTI travel is a family run company that specializes in tourism in Iceland and has an excellent reputation in the tourist industry in Iceland.">
+
+    <!-- Open Graph -->
+    <meta property="og:title" content="Minibus Tours &amp; Private Tours in Iceland | Back To Iceland Traveloy">
+    <meta property="og:description" content="BTI travel is a family run company that specializes in tourism in Iceland and has an excellent reputation in the tourist industry in Iceland.">
+    <meta property="og:image" content="<?php echo esc_url( get_template_directory_uri() . '/images/preview.jpg' ); ?>">
+    <meta property="og:url" content="<?php echo esc_url( home_url( '/' ) ); ?>">
+    <meta property="og:type" content="website">
+
+    <!-- Twitter -->
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Minibus Tours &amp; Private Tours in Iceland | Back To Iceland Travel">
+    <meta name="twitter:description" content="BTI travel is a family run company that specializes in tourism in Iceland and has an excellent reputation in the tourist industry in Iceland.">
+    <meta name="twitter:image" content="<?php echo esc_url( get_template_directory_uri() . '/images/preview.jpg' ); ?>">
+
+    <!-- Canonical -->
+    <link rel="canonical" href="<?php echo esc_url( home_url( '/' ) ); ?>">
+
     <?php wp_head(); ?>
 </head>
 
@@ -99,8 +119,8 @@ $bti_header_classes     = 'site-header px-xxl-5' . ( $bti_force_solid_header ? '
                         // About Us
                         printf(
                             '<li class="menu-item%s"><a href="%s">%s</a></li>',
-                            $current_path === '/about' ? ' current-menu-item' : '',
-                            esc_url( home_url( '/about' ) ),
+                            $current_path === '/about-us' ? ' current-menu-item' : '',
+                            esc_url( home_url( '/about-us' ) ),
                             esc_html__( 'About Us', 'bti-travel' )
                         );
 
